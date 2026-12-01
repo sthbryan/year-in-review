@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { parseTheme, resolveTheme, type Theme } from '../lib/theme';
+import { prefersReducedMotion, withViewTransition } from '../lib/viewTransition';
 
 const KEY = 'yir-theme';
 
@@ -26,5 +27,8 @@ export function useTheme(): { theme: Theme; set: (t: Theme) => void } {
     try { localStorage.setItem(KEY, theme); } catch { /* no storage: the choice just won't persist */ }
   }, [theme, resolved]);
 
-  return { theme, set: setTheme };
+  // A theme change repaints the whole page: crossfade it instead of blinking.
+  const set = (next: Theme) => withViewTransition(document, prefersReducedMotion(), () => setTheme(next));
+
+  return { theme, set };
 }
