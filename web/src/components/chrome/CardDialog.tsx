@@ -43,7 +43,7 @@ export function CardDialog({ model, filename, t, onClose }: {
       <div class="card-dlg" role="dialog" aria-modal="true" aria-label={t('shareCard')} tabIndex={-1} ref={panel}>
         {url ? <img src={url} alt={t('cardAlt', { y: model.year })} width="1200" height="630" /> : <div class="card-load" aria-hidden="true"></div>}
         <div class="card-bar">
-          <div class="seg" role="group" aria-label={t('theme')}>
+          <div class="card-seg" role="group" aria-label={t('theme')}>
             <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>{t('themeLight')}</button>
             <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>{t('themeDark')}</button>
           </div>

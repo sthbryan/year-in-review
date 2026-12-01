@@ -64,11 +64,11 @@ nav.years button.on{background:var(--surface);color:var(--text);font-weight:500;
 .card-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .card-bar .sp{flex:1}
 .card-hint{font:10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--raised)}
-.seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 10px;border-radius:6px;
+.card-seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--raised)}
+.card-seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 10px;border-radius:6px;
   font:10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);transition:color .15s}
-.seg button:hover{color:var(--ink2)}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--border)}
-.seg button:focus-visible{outline:2px solid var(--chart);outline-offset:1px}
+.card-seg button:hover{color:var(--ink2)}
+.card-seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--border)}
+.card-seg button:focus-visible{outline:2px solid var(--chart);outline-offset:1px}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.backdrop{animation:none}}
