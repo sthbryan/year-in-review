@@ -39,7 +39,7 @@ If an instance is already running on that port, it opens its URL and exits.
 ```
 main.go                  binary: flags, listener and embed of web/dist
 internal/
-  cache/                 on-disk cache: current year 7 days, past years 30 days
+  cache/                 on-disk cache: current year 24 hours, past years 30 days
   github/                types, gh/GraphQL client, orgs, PRs, commits, year assembly
   server/                /api/meta, /api/review handlers and statics with SPA fallback
   update/                `yir update`: latest release, checksum, self-replace
@@ -64,7 +64,7 @@ passes ~200, split the component or package.
 ## Cache
 
 One JSON file per login/org/year in the OS cache dir. The current year refreshes
-every **7 days** and previous years every **30 days** (PRs can close or be
+every **24 hours** and previous years every **30 days** (PRs can close or be
 reviewed late). `Refresh from GitHub` in the sidebar forces a re-read.
 
 ## Development

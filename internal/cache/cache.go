@@ -1,5 +1,5 @@
 // Package cache stores a year's reads on disk and decides whether they are
-// still fresh. Policy: current year 7 days, previous years 30 days.
+// still fresh. Policy: the year in progress 24 hours, past years 30 days.
 package cache
 
 import (
@@ -16,14 +16,14 @@ import (
 const Version = "v4"
 
 const (
-	TTLCcurrent = 7 * 24 * time.Hour
-	TTLPast     = 30 * 24 * time.Hour
+	TTLCurrent = 24 * time.Hour
+	TTLPast    = 30 * 24 * time.Hour
 )
 
 // TTL returns how long a read of year lasts given the current date.
 func TTL(year int, now time.Time) time.Duration {
 	if year >= now.Year() {
-		return TTLCcurrent
+		return TTLCurrent
 	}
 	return TTLPast
 }

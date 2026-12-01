@@ -25,7 +25,7 @@ The binary is `yir`.
 
 ## Architecture and size limits
 
-- `internal/cache`: sole owner of the freshness policy (7d current year, 30d past).
+- `internal/cache`: sole owner of the freshness policy (24h current year, 30d past).
 - `internal/github`: types, `gh` client, `Orgs`, PRs, commits and `assemble` (pure function).
 - `internal/server`: HTTP + one job per org+year; knows nothing about GraphQL or disk directly.
 - `internal/update`: `yir update`. Parsing and version rules are pure and tested;
