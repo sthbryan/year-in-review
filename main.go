@@ -16,7 +16,11 @@ import (
 	"yearinreview/internal/server"
 )
 
-//go:embed web/dist
+// all: so the committed web/dist/.gitkeep placeholder counts as embeddable; a
+// fresh clone then builds and serves the "front not built" hint instead of
+// failing to compile.
+//
+//go:embed all:web/dist
 var dist embed.FS
 
 var version = "dev"
