@@ -9,6 +9,8 @@ import { Diverging } from '../charts/Diverging';
 import { Legend, LegendLines } from '../charts/Legend';
 import type { Seg } from '../charts/types';
 import { DitherVeil } from '../art/DitherVeil';
+import { SummaryButton } from '../chrome/SummaryButton';
+import { summary, summaryFilename } from '../../lib/summary';
 import { ProjectRows } from './ProjectRows';
 import type { Lang } from '../../i18n';
 
@@ -52,6 +54,13 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
         <div class="eyebrow rise">{t('eyebrowYear', { org: data.org })}</div>
         <h1 class="rise" style={{ '--d': '60ms' }}>{year}</h1>
         <p class="story rise" style={{ '--d': '140ms' }} dangerouslySetInnerHTML={{ __html: story }}></p>
+        {/* A summary of numbers still arriving would be a lie. */}
+        {pending ? null : (
+          <div class="hero-act rise" style={{ '--d': '180ms' }}>
+            <SummaryButton text={summary(data, year, lang, t)} filename={summaryFilename(data, year)}
+              label={t('download')} />
+          </div>
+        )}
       </header>
       {/* Until the PR list lands these numbers are unknown, not zero. */}
       <StatsRow lang={lang} items={[

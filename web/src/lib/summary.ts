@@ -1,0 +1,79 @@
+// The year as a file: the report's numbers in Markdown, ready for a README, a
+// post or a message. Pure string building — no DOM, so it is testable.
+import type { Review } from '../api';
+import type { Lang } from '../i18n';
+import { agg, monthPRs, monthTotals, projects, yearPRs, yearTotals } from './aggregate';
+import { big, fmt, mName, shortDate } from './format';
+
+type T = (k: string, v?: Record<string, string>) => string;
+
+// A cell may not carry a pipe or a newline: either one breaks the table.
+const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').trim();
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/** yir-2025-acme.md, or yir-2025-login-org.md when the org is not the login. */
+export function summaryFilename(rv: Review, year: number): string {
+  const name = rv.login && rv.login !== rv.org ? `${rv.login}-${rv.org}` : rv.org || rv.login;
+  return `yir-${year}-${slug(name) || 'year'}.md`;
+}
+
+/** Markdown summary of one year inside one organization. */
+export function summary(rv: Review, year: number, lang: Lang, t: T): string {
+  const prs = yearPRs(rv, year), a = agg(prs), tt = yearTotals(rv, year);
+  const months = [...Array(12)].map((_, m) => ({ m, a: agg(monthPRs(rv, year, m)), t: monthTotals(rv, year, m) }));
+  const projs = projects(prs, rv.commitRepos);
+  const top = projs[0];
+  const busiest = months.reduce((b, x) => (x.t.total > b.t.total ? x : b), months[0]);
+  const biggest = prs.reduce(
+    (b, p) => ((p.additions + p.deletions) > (b ? b.additions + b.deletions : -1) ? p : b),
+    null as (typeof prs)[number] | null,
+  );
+  const out: string[] = [];
+
+  out.push(`# ${year} — @${rv.login} · ${rv.org}`, '');
+  out.push([
+    `${fmt(tt.total, lang)} ${t('contributionsWord')}`,
+    `${fmt(a.total, lang)} ${t('prsH').toLowerCase()}`,
+    `${fmt(a.merged, lang)} ${t('statusMerged').toLowerCase()}`,
+    `+${big(a.add)} / −${big(a.del)} ${t('lines')}`,
+    `${fmt(tt.commits, lang)} ${t('commitsW').toLowerCase()}`,
+  ].join(' · '), '');
+
+  out.push(`## ${t('months')}`, '');
+  out.push(`| ${t('months')} | ${t('contribsW')} | ${t('prsH')} | ${t('commitsW')} | ${t('reviewsW')} | + | − |`);
+  out.push('|---|--:|--:|--:|--:|--:|--:|');
+  for (const x of months) {
+    out.push(`| ${mName(x.m, lang)} | ${fmt(x.t.total, lang)} | ${fmt(x.a.total, lang)} | `
+      + `${fmt(x.t.commits, lang)} | ${fmt(x.t.reviews, lang)} | ${fmt(x.a.add, lang)} | ${fmt(x.a.del, lang)} |`);
+  }
+  out.push('');
+
+  out.push(`## ${t('highlights')}`, '');
+  out.push(`- **${t('busiest')}** — ${mName(busiest.m, lang)}: ${fmt(busiest.t.total, lang)} `
+    + `${t('contributionsWord')}, ${fmt(busiest.a.total, lang)} ${t('prWord')}`);
+  if (top) {
+    out.push(`- **${t('mainProject')}** — ${top.repo}: ${fmt(top.prs, lang)} ${t('prWord')}, `
+      + `${fmt(top.commits, lang)} ${t('commitsW').toLowerCase()}`);
+  }
+  if (biggest) {
+    out.push(`- **${t('biggestPR')}** — [#${biggest.number} ${cell(biggest.title)}](${biggest.url}): `
+      + `+${fmt(biggest.additions, lang)} −${fmt(biggest.deletions, lang)}`);
+  }
+  out.push('');
+
+  if (projs.length) {
+    out.push(`## ${t('projects')}`, '');
+    out.push(`| ${t('projects')} | ${t('prsH')} | ${t('commitsW')} | + | − |`);
+    out.push('|---|--:|--:|--:|--:|');
+    for (const x of projs) {
+      // A zero stays a zero: "+0 / −0" reads like a bug, not like a quiet repo.
+      out.push(`| ${cell(x.repo)} | ${fmt(x.prs, lang)} | ${fmt(x.commits, lang)} | `
+        + `${x.add ? '+' + big(x.add) : '0'} | ${x.del ? '−' + big(x.del) : '0'} |`);
+    }
+    out.push('');
+  }
+
+  out.push(`_Year in Review · ${rv.org} · ${shortDate(rv.fetchedAt, lang)}_`, '');
+  return out.join('\n');
+}

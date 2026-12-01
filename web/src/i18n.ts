@@ -39,7 +39,8 @@ const en = {
   filterMerged: 'Merged', filterOpen: 'Open', filterDraft: 'Draft', filterClosed: 'Closed',
   tableCreated: 'Created', tableTitle: 'Title', tableRepo: 'Repo', tableStatus: 'Status', tableAdd: '+', tableDel: '−', tableFiles: 'Files',
   nothingFilter: 'Nothing matches this filter.', showingOf: '{n} of {total}', clearFilter: 'Clear project filter',
-  prWord: 'PRs', contributionsWord: 'contributions', peak: 'Peak', theme: 'Theme', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
+  prWord: 'PRs', contributionsWord: 'contributions', peak: 'Peak', theme: 'Theme',
+  download: 'Download summary', downloadHint: 'The year as a Markdown file', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
   footYear: 'Contributions = PRs created + commits + PRs from others you reviewed + issues, inside {org}. Reviews count by the PR\'s last update. Lines count PRs only. Months use UTC.',
   footMonth: 'Contributions = PRs created + commits + PRs from others you reviewed + issues, inside {org}. Reviews count by the PR\'s last update. Lines count PRs only.',
 };
@@ -83,7 +84,8 @@ const es: Dict = {
   filterMerged: 'Merged', filterOpen: 'Abiertas', filterDraft: 'Draft', filterClosed: 'Cerradas',
   tableCreated: 'Creado', tableTitle: 'Título', tableRepo: 'Repo', tableStatus: 'Estado', tableAdd: '+', tableDel: '−', tableFiles: 'Archivos',
   nothingFilter: 'Nada con este filtro.', showingOf: '{n} de {total}', clearFilter: 'Quitar filtro de proyecto',
-  prWord: 'PRs', contributionsWord: 'aportaciones', peak: 'Pico', theme: 'Tema', themeAuto: 'Auto', themeLight: 'Claro', themeDark: 'Oscuro',
+  prWord: 'PRs', contributionsWord: 'aportaciones', peak: 'Pico', theme: 'Tema',
+  download: 'Descargar resumen', downloadHint: 'El año como archivo Markdown', themeAuto: 'Auto', themeLight: 'Claro', themeDark: 'Oscuro',
   footYear: 'Aportaciones = PRs creados + commits + PRs de otros que revisaste + issues, dentro de {org}. Las revisiones se cuentan por la última actualización del PR. Las líneas cuentan solo PRs. Los meses usan UTC.',
   footMonth: 'Aportaciones = PRs creados + commits + PRs de otros que revisaste + issues, dentro de {org}. Las revisiones se cuentan por la última actualización del PR. Las líneas cuentan solo PRs.',
 };
