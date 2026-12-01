@@ -35,14 +35,31 @@ nav.years{display:flex;flex-direction:column;gap:2px}
 nav.years button{all:unset;cursor:pointer;padding:7px 10px;border-radius:7px;color:var(--ink2);font-size:14px;transition:background .15s,color .15s;min-block-size:32px}
 nav.years button:hover{background:var(--raised);color:var(--text)}
 nav.years button.on{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 0 0 1px var(--border)}
-.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
-.fetched{font-size:12px;color:var(--muted);padding:0 10px}
-.btn{all:unset;cursor:pointer;font-size:13px;padding:8px 12px;border-radius:7px;background:var(--surface);color:var(--ink2);box-shadow:0 0 0 1px var(--border);text-align:center;transition:box-shadow .15s,color .15s;min-block-size:32px}
+/* Colophon: language, when it was read, refresh. No boxes — the year list above
+   is the only thing in the sidebar that should look like a control surface. */
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding:14px 10px 0;border-top:1px solid var(--rule)}
+.lang{display:flex;align-items:center;gap:3px;font:11px/1 var(--mono);letter-spacing:.08em}
+.lang button{all:unset;box-sizing:border-box;cursor:pointer;color:var(--muted);padding:6px 3px;border-radius:4px;transition:color .15s}
+.lang button:hover{color:var(--ink2)}
+.lang button[aria-pressed=true]{color:var(--text)}
+.lang button:focus-visible{outline:2px solid var(--chart);outline-offset:1px}
+.lang span{color:#c9c7c2}
+.fetched{font:10.5px/1.6 var(--mono);color:var(--ink2);padding:4px 0 0;white-space:nowrap}
+.fetched span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.refresh{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);padding:7px 3px 7px 0;min-block-size:28px;transition:color .15s}
+.refresh svg{width:13px;height:13px;flex:none;transition:transform .45s var(--ease)}
+.refresh:hover{color:var(--text)}
+.refresh:hover svg{transform:rotate(-180deg)}
+.refresh:focus-visible{outline:2px solid var(--chart);outline-offset:1px;border-radius:4px}
+.refresh:disabled{opacity:.55;cursor:progress}
+.refresh.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .refresh svg,.refresh.busy svg{animation:none;transition:none}
+}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;padding:8px 12px;border-radius:7px;background:var(--surface);color:var(--ink2);box-shadow:0 0 0 1px var(--border);text-align:center;transition:box-shadow .15s,color .15s;min-block-size:32px}
 .btn:hover{color:var(--text);box-shadow:0 0 0 1px var(--text)}
 .btn:disabled{opacity:.5;cursor:progress}
-.lang{display:flex;gap:4px;padding:0 10px}
-.lang button{all:unset;cursor:pointer;font-size:12px;color:var(--muted);padding:6px;border-radius:5px;min-inline-size:32px;text-align:center}
-.lang button.on{color:var(--text);background:var(--surface);box-shadow:0 0 0 1px var(--border)}
 main{padding:40px 48px 80px;min-width:0;max-width:1180px}
 .crumbs{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);min-height:20px;flex-wrap:wrap}
 .crumbs button{all:unset;cursor:pointer;color:var(--ink2)}

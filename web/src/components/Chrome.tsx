@@ -26,13 +26,19 @@ export function Sidebar({ org, login, years, year, data, lang, t, onOrg, onYear,
           <button key={y} class={y === year ? 'on' : ''} aria-current={y === year ? 'true' : undefined} onClick={() => onYear(y)}>{y}</button>
         ))}
       </nav>
+      {/* Colophon: quiet controls, no boxes competing with the year list. */}
       <div class="side-foot">
         <div class="lang" role="group" aria-label="Language">
-          <button class={lang === 'en' ? 'on' : ''} onClick={() => onLang('en')}>EN</button>
-          <button class={lang === 'es' ? 'on' : ''} onClick={() => onLang('es')}>ES</button>
+          <button aria-pressed={lang === 'en'} onClick={() => onLang('en')}>EN</button>
+          <span aria-hidden="true">/</span>
+          <button aria-pressed={lang === 'es'} onClick={() => onLang('es')}>ES</button>
         </div>
-        <div class="fetched">{data ? `${data.cached ? t('fetchedCache') : t('fetchedNow')} ${readAt(data.fetchedAt, lang)}` : ''}</div>
-        <button class="btn" disabled={refreshing} onClick={onRefresh}>{refreshing ? t('refreshing') : t('refresh')}</button>
+        {/* Label above value, like the org and the user: one line each, no wrap. */}
+        <div class="fetched">{data ? <><span>{data.cached ? t('fetchedCache') : t('fetchedNow')}</span>{readAt(data.fetchedAt, lang)}</> : ''}</div>
+        <button class={`refresh ${refreshing ? 'busy' : ''}`} disabled={refreshing} onClick={onRefresh}>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M13.4 8a5.4 5.4 0 1 1-1.58-3.82" /><path d="M13.6 1.9v3.1h-3.1" /></svg>
+          {refreshing ? t('refreshing') : t('refresh')}
+        </button>
       </div>
     </aside>
   );
