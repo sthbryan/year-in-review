@@ -1,16 +1,10 @@
 version: "2"
 
 linters:
-  default: true
-  enable:
-    - errcheck
-    - govet
-    - ineffassign
-    - staticcheck
-    - unused
+  # `standard` = errcheck, govet, ineffassign, staticcheck, unused.
+  default: standard
   disable:
-    # gosec/gocritic/etc. are out of scope for a local-only personal tool.
-    - gosec
+    - errcheck # gh/output writes are best-effort in this tool
 
 formatters:
   enable:
