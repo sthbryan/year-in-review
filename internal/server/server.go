@@ -27,12 +27,26 @@ type progress struct {
 }
 
 type job struct {
-	mu     sync.Mutex
-	prog   progress
-	data   *github.Review
-	cached bool
-	done   bool
-	err    string
+	mu      sync.Mutex
+	prog    progress
+	data    *github.Review
+	partial *github.Review // the aggregate, before the PR list arrives
+	cached  bool
+	done    bool
+	err     string
+}
+
+// setPartial is called by the reader as soon as the aggregate is available.
+func (j *job) setPartial(rv *github.Review) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.partial = rv
+}
+
+func (j *job) partialNow() *github.Review {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.partial
 }
 
 func (j *job) report(phase string, done, total int, detail string) {
@@ -129,8 +143,8 @@ func (a *App) getJob(org string, year int, refresh bool) *job {
 		}
 	}
 	// Start with a real phase and total: a 0/0 progress rendered as 0% and
-	// looked like a stuck job until the first month finished.
-	j := &job{prog: progress{Phase: "prs", Done: 0, Total: 12}}
+	// looked like a stuck job until the first query finished.
+	j := &job{prog: progress{Phase: "totals", Done: 0, Total: 1}}
 	a.jobs[key] = j
 	go a.run(org, year, j, refresh)
 	return j
@@ -144,7 +158,7 @@ func (a *App) run(org string, year int, j *job, refresh bool) {
 			return
 		}
 	}
-	rv, err := github.FetchReview(a.Login, org, year, j.report)
+	rv, err := github.FetchReview(a.Login, org, year, j.report, j.setPartial)
 	if err != nil {
 		j.fail(err)
 		return

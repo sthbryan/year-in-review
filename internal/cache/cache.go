@@ -13,7 +13,7 @@ import (
 )
 
 // Version bumps when the on-disk data format changes.
-const Version = "v3"
+const Version = "v4"
 
 const (
 	TTLCcurrent = 7 * 24 * time.Hour

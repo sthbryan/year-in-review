@@ -15,19 +15,3 @@ func AccountKind(name string) (string, error) {
 	}
 	return strings.TrimSpace(s), nil
 }
-
-// qualifier is the search scope for an account: "user:me" or "org:acme".
-func qualifier(kind, name string) string {
-	if strings.EqualFold(kind, "User") {
-		return "user:" + name
-	}
-	return "org:" + name
-}
-
-// reposPath is the REST path that lists an account's repositories.
-func reposPath(kind, name string) string {
-	if strings.EqualFold(kind, "User") {
-		return "users/" + name + "/repos"
-	}
-	return "orgs/" + name + "/repos"
-}

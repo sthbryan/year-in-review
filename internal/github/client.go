@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os/exec"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -62,34 +61,4 @@ func graphql(query string, vars map[string]string) (string, error) {
 		args = append(args, "-F", k+"="+v)
 	}
 	return retryAPI(func() (string, error) { return GH(args...) })
-}
-
-// parallel runs fn(0..n-1) with workers at once and reports each finished step.
-func parallel(n, workers int, fn func(i int) error, onDone func(i, done int)) error {
-	sem := make(chan struct{}, workers)
-	var wg sync.WaitGroup
-	var mu sync.Mutex
-	var firstErr error
-	finished := 0
-	for i := 0; i < n; i++ {
-		wg.Add(1)
-		sem <- struct{}{}
-		go func(i int) {
-			defer wg.Done()
-			defer func() { <-sem }()
-			err := fn(i)
-			mu.Lock()
-			if err != nil && firstErr == nil {
-				firstErr = err
-			}
-			finished++
-			d := finished
-			mu.Unlock()
-			if onDone != nil {
-				onDone(i, d)
-			}
-		}(i)
-	}
-	wg.Wait()
-	return firstErr
 }
