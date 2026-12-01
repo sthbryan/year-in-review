@@ -131,12 +131,24 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 .proj .pb span{display:block;height:100%;transform-origin:left;animation:fillx .9s var(--ease) both}
 .proj .pm{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
 .proj .pm b{color:var(--text);font-weight:500}
-.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.seg button{all:unset;cursor:pointer;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--surface);color:var(--ink2);box-shadow:0 0 0 1px var(--border);transition:box-shadow .15s,background .15s;min-block-size:32px}
-.seg button:hover{box-shadow:0 0 0 1px var(--text);color:var(--text)}
-.seg button.on{background:var(--text);color:#fff;box-shadow:none}
-.seg small{opacity:.6;margin-left:6px}
-.seg .pill-x{background:var(--chart);color:#fff;box-shadow:none}
+/* Filters read as an index, not as buttons: mono labels over a rule, the
+   current one marked by an ink underline instead of a filled pill. */
+.seg{display:flex;flex-wrap:wrap;gap:2px 20px;margin-bottom:14px;align-items:baseline}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:baseline;gap:7px;
+  font:11px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  padding:9px 0 7px;border-bottom:1.5px solid transparent;
+  transition:color .15s,border-color .15s;min-block-size:32px}
+.seg button:hover{color:var(--text)}
+.seg button:focus-visible{outline:2px solid var(--chart);outline-offset:2px}
+.seg button.on{color:var(--text);font-weight:500;border-bottom-color:var(--text)}
+.seg small{margin:0;font-size:10px;letter-spacing:.02em;color:var(--muted);transition:color .15s}
+.seg button:hover small,.seg button.on small{color:var(--ink2)}
+/* The picked repo is a tag you can clear, so it keeps a box — small and quiet. */
+.seg .pill-x{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:baseline;gap:6px;
+  font:10.5px/1 var(--mono);letter-spacing:.06em;text-transform:none;color:var(--ink2);
+  padding:6px 8px 5px;border:1px solid var(--border);border-radius:5px;background:var(--surface);
+  transition:border-color .15s,color .15s}
+.seg .pill-x:hover{border-color:var(--text);color:var(--text)}
 /* Tabla: wrapper con scroll y region, headers sticky en desktop. */
 .tblwrap{overflow:auto;max-block-size:min(70vh,720px);background:var(--surface);border-radius:var(--radius);box-shadow:0 0 0 1px var(--border);container-type:inline-size}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
