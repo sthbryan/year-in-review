@@ -4,6 +4,20 @@ Your year on GitHub — PRs, commits and reviews by month and project — in a s
 Go binary with the front embedded. Data comes from the `gh` CLI, so it uses your
 session (`gh auth login`) and manages no tokens.
 
+## Install
+
+The repo is private, so installs go through your `gh` session:
+
+```sh
+sh install.sh                  # latest release into ~/.local/bin
+BIN_DIR=/usr/local/bin sh install.sh
+VERSION=v0.1.0 sh install.sh    # pin a version
+```
+
+The script verifies `checksums.txt` before installing. Without `gh`, set
+`GITHUB_TOKEN` and it uses the API instead. Or build from source (`make build`)
+or grab a binary from Releases.
+
 ## Usage
 
 ```sh
@@ -13,7 +27,8 @@ make run        # builds front + binary and opens http://127.0.0.1:8765
 ```
 
 Flags: `--org` (organization to review, default `Abaco-Tech`), `--port`,
-`--no-open`. If an instance is already running, it opens its URL and exits.
+`--no-open`, `--version`. If an instance is already running, it opens its URL and
+exits.
 
 ## Architecture
 
@@ -45,6 +60,21 @@ reviewed late). `?refresh=1` forces a re-read from GitHub.
 make web     # front only
 make test    # go test ./... + vitest
 make dev     # hot Vite front (proxies /api -> :8765, needs a running binary)
+```
+
+## CI and releases
+
+- `.github/workflows/ci.yml` runs on every PR and push to `main`:
+  `golangci-lint` (`.golangci.yml`), `go vet`, `go test`, and for `web/`
+  `bun run typecheck`, `oxlint`, `vitest` and `bun run build`. Run the same
+  locally with `make lint` and `make test`.
+- `.github/workflows/release.yml` only fires for `v*` tags, and only for tags
+  that point at `main` (it fails early otherwise). It builds the front, then five
+  binaries (darwin/linux/windows × amd64/arm64) with the version stamped via
+  `-ldflags`, and publishes them plus `checksums.txt` in a GitHub release.
+
+```sh
+git tag -a v0.2.0 -m "v0.2.0: ..." && git push origin v0.2.0
 ```
 
 ## Commits (Conventional Commits)

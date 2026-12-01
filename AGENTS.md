@@ -22,6 +22,17 @@ The front is embedded from `web/dist`; `make build` builds it before Go.
 - If a file exceeds those limits, split the package/component instead of
   growing it. No giant files.
 
+## CI and releases
+
+- `.github/workflows/ci.yml`: `golangci-lint` + `go vet` + `go test`, then
+  `bun run typecheck`, `oxlint`, `vitest` and `bun run build` in `web/`.
+  Reproduce with `make lint` / `make test` before pushing.
+- `.github/workflows/release.yml`: only `v*` tags **on main**. Builds the front,
+  then 5 GOOS/GOARCH binaries with `-X main.version` and publishes a release
+  with `checksums.txt`. `install.sh` downloads through `gh` (private repo) and
+  verifies those checksums — keep both in sync with the asset names.
+- Never tag from a side branch: the release job checks the tag is on `main`.
+
 ## Tests
 
 - Go: `go test ./...` (cache, assemble, handlers). No network, no real `gh`.
