@@ -72,6 +72,21 @@ describe('summary', () => {
     expect(md.trimEnd().endsWith('_Year in Review · acme · Dec 31_')).toBe(true);
   });
 
+  it('never names a private repository, in the table or the highlights', () => {
+    const secret: Review = {
+      ...rv,
+      prs: [{ ...rv.prs[0], repository: { nameWithOwner: 'acme/api', isPrivate: true } }, rv.prs[1]],
+      commitRepos: Array(12).fill([]),
+    };
+    const md = summary(secret, 2025, 'en', t);
+    expect(md).toContain('- **Main project** — a private project: 1 PRs, 0 commits');
+    expect(md).toContain('| a private project | 1 | 0 | +100 | −10 |');
+    expect(md).toContain('- **Biggest PR** — #12: +100 −10');
+    expect(md).toContain('| acme/web | 1 | 0 | +5 | −1 |');
+    expect(md).not.toContain('acme/api');
+    expect(md).not.toContain('Fix | the thing');
+  });
+
   it('prints a zero as a zero, not as +0', () => {
     const quiet: Review = {
       ...rv, prs: [{ ...rv.prs[0], additions: 0, deletions: 0, repository: { nameWithOwner: 'acme/quiet' } }],

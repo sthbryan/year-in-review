@@ -10,6 +10,10 @@ type T = (k: string, v?: Record<string, string>) => string;
 // A cell may not carry a pipe or a newline: either one breaks the table.
 const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').trim();
 
+// The card's rule, applied to the file: a private repository is not named in
+// something the user is about to hand over.
+const name = (repo: string, isPrivate: boolean | undefined, t: T) => (isPrivate ? t('privateProject') : repo);
+
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 /** yir-2025-acme.md, or yir-2025-login-org.md when the org is not the login. */
@@ -53,11 +57,15 @@ export function summary(rv: Review, year: number, lang: Lang, t: T): string {
   out.push(`- **${t('busiest')}** — ${mName(busiest.m, lang)}: ${fmt(busiest.t.total, lang)} `
     + `${t('contributionsWord')}, ${fmt(busiest.a.total, lang)} ${t('prWord')}`);
   if (top) {
-    out.push(`- **${t('mainProject')}** — ${top.repo}: ${fmt(top.prs, lang)} ${t('prWord')}, `
+    out.push(`- **${t('mainProject')}** — ${name(top.repo, top.private, t)}: ${fmt(top.prs, lang)} ${t('prWord')}, `
       + `${fmt(top.commits, lang)} ${t('commitsW').toLowerCase()}`);
   }
   if (biggest) {
-    out.push(`- **${t('biggestPR')}** — [#${biggest.number} ${cell(biggest.title)}](${biggest.url}): `
+    // Its title and its URL both spell the repo out, so a private one keeps only the number.
+    const ref = biggest.repository.isPrivate
+      ? `#${biggest.number}`
+      : `[#${biggest.number} ${cell(biggest.title)}](${biggest.url})`;
+    out.push(`- **${t('biggestPR')}** — ${ref}: `
       + `+${fmt(biggest.additions, lang)} −${fmt(biggest.deletions, lang)}`);
   }
   out.push('');
@@ -68,7 +76,7 @@ export function summary(rv: Review, year: number, lang: Lang, t: T): string {
     out.push('|---|--:|--:|--:|--:|');
     for (const x of projs) {
       // A zero stays a zero: "+0 / −0" reads like a bug, not like a quiet repo.
-      out.push(`| ${cell(x.repo)} | ${fmt(x.prs, lang)} | ${fmt(x.commits, lang)} | `
+      out.push(`| ${cell(name(x.repo, x.private, t))} | ${fmt(x.prs, lang)} | ${fmt(x.commits, lang)} | `
         + `${x.add ? '+' + big(x.add, lang) : '0'} | ${x.del ? '−' + big(x.del, lang) : '0'} |`);
     }
     out.push('');
