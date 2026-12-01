@@ -3,9 +3,14 @@ import type { Project } from '../../lib/aggregate';
 import { fmt, fmtK, short } from '../../lib/format';
 import type { Lang } from '../../i18n';
 
+/**
+ * The project ranking. With `onPick` the rows filter the pull requests below
+ * (the month view); without it they are a ranking and not a button, so nothing
+ * pretends to respond to a click.
+ */
 export function ProjectRows({ list, repo, lang, t, onPick }: {
-  list: Project[]; repo: string | null; lang: Lang;
-  t: (k: string, v?: Record<string, string>) => string; onPick: (r: string | null) => void;
+  list: Project[]; repo?: string | null; lang: Lang;
+  t: (k: string, v?: Record<string, string>) => string; onPick?: (r: string | null) => void;
 }): JSX.Element {
   if (!list.length) return <div class="empty-msg">—</div>;
   const top = (list[0].prs + list[0].commits) || 1;
@@ -14,9 +19,8 @@ export function ProjectRows({ list, repo, lang, t, onPick }: {
       {list.map((x, i) => {
         const tot = x.prs + x.commits, w = Math.max(2, (tot / top) * 100);
         const pw = (x.prs / Math.max(tot, 1)) * w;
-        return (
-          <button key={x.repo} class={`proj${repo === x.repo ? ' on' : ''} rise`} style={{ '--d': `${i * 30}ms` }}
-            onClick={() => onPick(repo === x.repo ? null : x.repo)}>
+        const body = (
+          <>
             <span class="pn">{short(x.repo)}<small>{x.repo.split('/')[0]} ·{" "}
               <span class={`pt${x.private ? ' priv' : ''}`}>{x.private ? t('repoPrivate') : t('repoPublic')}</span>
             </small></span>
@@ -26,8 +30,13 @@ export function ProjectRows({ list, repo, lang, t, onPick }: {
             </span>
             <span class="pm"><b>{fmt(x.prs, lang)}</b> {t('prWord')} · <b>{fmt(x.commits, lang)}</b> commits<br />
               <span class="pos">+{fmtK(x.add)}</span> <span class="neg">−{fmtK(x.del)}</span></span>
-          </button>
+          </>
         );
+        const delay = { '--d': `${i * 30}ms` } as JSX.CSSProperties;
+        return onPick
+          ? <button key={x.repo} class={`proj${repo === x.repo ? ' on' : ''} rise`} style={delay}
+              onClick={() => onPick(repo === x.repo ? null : x.repo)}>{body}</button>
+          : <div key={x.repo} class="proj plain rise" style={delay}>{body}</div>;
       })}
     </div>
   );

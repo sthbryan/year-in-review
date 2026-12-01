@@ -87,7 +87,9 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
       </section>
       <section>
         <div class="sec rise" style={{ '--d': '460ms' }}><h2>{t('projects')}</h2><span class="hint">{t('projectsWeek')}</span></div>
-        <div class="card rise" style={{ '--d': '500ms' }}><ProjectRows list={projs} repo={repo} lang={lang} t={t} onPick={onRepo} /></div>
+        <div class="card rise" style={{ '--d': '500ms' }}>
+          <ProjectRows list={projs} repo={repo} lang={lang} t={t} onPick={onRepo} />
+        </div>
       </section>
       <section>
         <div class="sec rise" style={{ '--d': '540ms' }}><h2>{t('prsH')}</h2><span class="hint">{t('showingOf', { n: fmt(shown.length, lang), total: fmt(base.length, lang) })}</span></div>

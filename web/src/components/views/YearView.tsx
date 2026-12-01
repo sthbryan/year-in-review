@@ -17,6 +17,8 @@ import { summary, summaryFilename } from '../../lib/summary';
 import { ProjectRows } from './ProjectRows';
 import type { Lang } from '../../i18n';
 
+const TOP_PROJECTS = 5;
+
 const SEG_YEAR: Seg[] = [
   { key: 'prs', name: 'prsH', color: 'var(--chart)' },
   { key: 'commits', name: 'commitsW', color: 'var(--seg-commits)' },
@@ -28,16 +30,17 @@ const SEG_YEAR: Seg[] = [
 // printed as tonal steps so the stack reads as one dithered ramp.
 const DITHER_YEAR: Record<string, number> = { commits: 0.72, reviews: 0.45, issues: 0.22 };
 
-export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
+export function YearView({ data, year, lang, t, onGo, pending }: {
   data: Review; year: number; lang: Lang; pending?: boolean;
-  t: (k: string, v?: Record<string, string>) => string;
-  onGo: (path: string) => void; repo: string | null; onRepo: (r: string | null) => void;
+  t: (k: string, v?: Record<string, string>) => string; onGo: (path: string) => void;
 }): JSX.Element {
   const [card, setCard] = useState<ReturnType<typeof cardModel> | null>(null);
   const cardBtn = useRef<HTMLButtonElement>(null);
+  const [allProj, setAllProj] = useState(false);
   const prs = yearPRs(data, year), a = agg(prs), tt = yearTotals(data, year);
   const months = [...Array(12)].map((_, m) => ({ m, a: agg(monthPRs(data, year, m)), t: monthTotals(data, year, m) }));
   const projs = projects(prs, data.commitRepos);
+  const shownProj = allProj ? projs : projs.slice(0, TOP_PROJECTS);
   const top = projs[0];
   const busiest = months.reduce((b, x) => (x.t.total > b.t.total ? x : b), months[0]);
   const bigPR = prs.reduce((b, p) => ((p.additions + p.deletions) > (b ? b.additions + b.deletions : -1) ? p : b), null as typeof prs[number] | null);
@@ -116,8 +119,19 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
         </div>
       </section>
       <section>
-        <div class="sec rise" style={{ '--d': '620ms' }}><h2>{t('projects')}</h2><span class="hint">{t('projectsHint')}</span></div>
-        <div class="card rise" style={{ '--d': '660ms' }}><ProjectRows list={projs} repo={repo} lang={lang} t={t} onPick={onRepo} /></div>
+        <div class="sec rise" style={{ '--d': '620ms' }}><h2>{t('projects')}</h2>
+          <span class="hint">{allProj ? t('projectsAll', { n: fmt(projs.length, lang) }) : t('projectsTop', { n: fmt(shownProj.length, lang) })}</span>
+        </div>
+        {/* The year has no PR table to filter, so these rows are a ranking and
+            not a control; the month view is where clicking does something. */}
+        <div class="card rise" style={{ '--d': '660ms' }}><ProjectRows list={shownProj} lang={lang} t={t} /></div>
+        {projs.length > TOP_PROJECTS ? (
+          <div class="more-row rise" style={{ '--d': '700ms' }}>
+            <button class="more" type="button" onClick={() => setAllProj(!allProj)}>
+              {allProj ? t('showTop') : t('showAll', { n: fmt(projs.length, lang) })}
+            </button>
+          </div>
+        ) : null}
       </section>
       <section>
         <div class="sec rise" style={{ '--d': '700ms' }}><h2>{t('months')}</h2><span class="hint">{t('monthsHint')}</span></div>

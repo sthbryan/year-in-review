@@ -119,7 +119,7 @@ export function App(): JSX.Element {
             : <>
                 {!full ? <ReadingBar progress={progress} lang={lang} t={t} /> : null}
                 {route.month == null
-                  ? <YearView data={view} year={route.year} lang={lang} t={t} onGo={go} repo={repo} onRepo={setRepo} pending={!full} />
+                  ? <YearView data={view} year={route.year} lang={lang} t={t} onGo={go} pending={!full} />
                   : <MonthView data={view} year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go}
                       filter={filter} onFilter={setFilter} repo={repo} onRepo={setRepo} />}
               </>}
