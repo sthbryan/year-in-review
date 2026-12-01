@@ -17,7 +17,7 @@
   --tip-bg:#171512; --tip-fg:#fffdf9;
   --ink-bg:#141310; --ink-fg:#fffdf9;
   --ink-dim:rgba(255,253,249,.55); --ink-dim2:rgba(255,253,249,.72); --ink-line:rgba(255,253,249,.35);
-  --dot-hover:rgba(20,19,16,.18);
+  --dot-hover:rgba(20,19,16,.18); --backdrop:rgba(20,19,16,.42);
   --shadow-lg:0 30px 60px -40px rgba(20,19,16,.55);
   --shadow-raise:0 10px 24px -12px rgba(20,19,16,.25);
   --radius:10px;
@@ -41,7 +41,7 @@
   --tip-bg:#2b2825; --tip-fg:#f4f1ea;
   --ink-bg:#f4f1ea; --ink-fg:#121110;
   --ink-dim:rgba(18,17,16,.55); --ink-dim2:rgba(18,17,16,.72); --ink-line:rgba(18,17,16,.4);
-  --dot-hover:rgba(255,255,255,.12);
+  --dot-hover:rgba(255,255,255,.12); --backdrop:rgba(0,0,0,.62);
   --shadow-lg:0 30px 60px -34px rgba(0,0,0,.9);
   --shadow-raise:0 10px 24px -12px rgba(0,0,0,.6);
 }

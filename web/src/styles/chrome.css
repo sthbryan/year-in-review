@@ -51,4 +51,24 @@ nav.years button.on{background:var(--surface);color:var(--text);font-weight:500;
 .crumbs b{color:var(--text);font-weight:500}
 .btn{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;padding:8px 12px;border-radius:7px;background:var(--surface);color:var(--ink2);box-shadow:0 0 0 1px var(--border);text-align:center;transition:box-shadow .15s,color .15s;min-block-size:32px}
 .btn:hover{color:var(--text);box-shadow:0 0 0 1px var(--text)}
-.btn:disabled{opacity:.5;cursor:progress}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:progress}
+.btn-primary{background:var(--chart);color:var(--on-chart);box-shadow:none;font-weight:500;text-decoration:none;display:inline-flex;align-items:center}
+.btn-primary:hover{color:var(--on-chart);box-shadow:none;filter:brightness(1.08)}
+
+/* ---- Share card: the image before it leaves the page ---------------------- */
+.backdrop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--backdrop);animation:fade .16s ease both}
+.card-dlg{width:min(100%,880px);display:flex;flex-direction:column;gap:12px;padding:14px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg),0 0 0 1px var(--border)}
+.card-dlg:focus,.card-dlg:focus-visible{outline:none}
+.card-dlg img{display:block;width:100%;height:auto;border-radius:9px;box-shadow:0 0 0 1px var(--border)}
+.card-load{aspect-ratio:1200/630;border-radius:9px;background:var(--raised);animation:pulse 1.2s ease-in-out infinite}
+.card-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-bar .sp{flex:1}
+.card-hint{font:10.5px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--raised)}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 10px;border-radius:6px;
+  font:10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);transition:color .15s}
+.seg button:hover{color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--border)}
+.seg button:focus-visible{outline:2px solid var(--chart);outline-offset:1px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.backdrop{animation:none}}

@@ -1,3 +1,4 @@
+import { useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import type { Review } from '../../api';
 import { agg, monthPRs, monthTotals, projects, SCOLOR, STATUSES, yearPRs, yearTotals } from '../../lib/aggregate';
@@ -10,6 +11,8 @@ import { Legend, LegendLines } from '../charts/Legend';
 import type { Seg } from '../charts/types';
 import { DitherVeil } from '../art/DitherVeil';
 import { SummaryButton } from '../chrome/SummaryButton';
+import { CardDialog } from '../chrome/CardDialog';
+import { cardFilename, cardModel } from '../../lib/card';
 import { summary, summaryFilename } from '../../lib/summary';
 import { ProjectRows } from './ProjectRows';
 import type { Lang } from '../../i18n';
@@ -30,6 +33,8 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
   t: (k: string, v?: Record<string, string>) => string;
   onGo: (path: string) => void; repo: string | null; onRepo: (r: string | null) => void;
 }): JSX.Element {
+  const [card, setCard] = useState<ReturnType<typeof cardModel> | null>(null);
+  const cardBtn = useRef<HTMLButtonElement>(null);
   const prs = yearPRs(data, year), a = agg(prs), tt = yearTotals(data, year);
   const months = [...Array(12)].map((_, m) => ({ m, a: agg(monthPRs(data, year, m)), t: monthTotals(data, year, m) }));
   const projs = projects(prs, data.commitRepos);
@@ -54,11 +59,18 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
         <div class="eyebrow rise">{t('eyebrowYear', { org: data.org })}</div>
         <h1 class="rise" style={{ '--d': '60ms' }}>{year}</h1>
         <p class="story rise" style={{ '--d': '140ms' }} dangerouslySetInnerHTML={{ __html: story }}></p>
-        {/* A summary of numbers still arriving would be a lie. */}
+        {/* A card of numbers still arriving would be a lie. */}
         {pending ? null : (
           <div class="hero-act rise" style={{ '--d': '180ms' }}>
+            <button class="dl" type="button" ref={cardBtn} onClick={() => setCard(cardModel(data, year, lang, t))}>
+              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none"
+                stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2.5v6.5M5.2 6.4 8 9.2l2.8-2.8M2.5 13.2h11" />
+              </svg>
+              {t('shareCard')}
+            </button>
             <SummaryButton text={summary(data, year, lang, t)} filename={summaryFilename(data, year)}
-              label={t('download')} />
+              label={t('markdown')} quiet />
           </div>
         )}
       </header>
@@ -124,6 +136,10 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
         </div>
       </section>
       <p class="foot">{t('footYear', { org: data.org })}</p>
+      {card ? (
+        <CardDialog model={card} filename={cardFilename(data, year)} t={t}
+          onClose={() => { setCard(null); cardBtn.current?.focus(); }} />
+      ) : null}
     </div>
   );
 }
