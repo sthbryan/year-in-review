@@ -46,19 +46,19 @@ jobs:
             [ "$goos" = "windows" ] && ext=".exe"
             GOOS=$goos GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
               -ldflags="-s -w -X main.version=$VERSION" \
-              -o "dist/year-in-review-$goos-$arch$ext" ./main.go
+              -o "dist/yir-$goos-$arch$ext" ./main.go
           }
           build darwin arm64
           build darwin amd64
           build linux amd64
           build linux arm64
           build windows amd64
-          cd dist && sha256sum year-in-review-* > checksums.txt && cat checksums.txt
+          cd dist && sha256sum yir-* > checksums.txt && cat checksums.txt
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/year-in-review-* dist/checksums.txt \
-            --title "Year in Review $GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" dist/yir-* dist/checksums.txt \
+            --title "yir $GITHUB_REF_NAME" \
             --notes "Single binary with the front embedded. Install on macOS/Linux with install.sh, or download the binary for your platform and run it. Windows: rename the .exe as needed."

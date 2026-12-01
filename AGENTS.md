@@ -1,7 +1,18 @@
-# year-in-review — instructions for agents
+# yir — instructions for agents
 
 Stack: Go binary (stdlib only) + Preact + Vite + TypeScript front in `web/`.
 The front is embedded from `web/dist`; `make build` builds it before Go.
+The binary is `yir`.
+
+## No defaults
+
+- Never hardcode an organization, a user, a repo or an owner anywhere — not in
+  flags, not in the front, not in tests, not in the README examples' behaviour.
+  The user comes from `gh api user` and the org from `gh api user/orgs`.
+- The org travels in the request: `/api/review?org=…&year=…`. The server has no
+  fallback org; `--org` only preselects in the UI.
+- The picker is the first screen when no org is stored, and a full-screen view
+  (never a modal over an empty dashboard) when the user changes org.
 
 ## Git rules
 
@@ -15,10 +26,12 @@ The front is embedded from `web/dist`; `make build` builds it before Go.
 ## Architecture and size limits
 
 - `internal/cache`: sole owner of the freshness policy (7d current year, 30d past).
-- `internal/github`: types, `gh` client, PRs, commits and `assemble` (pure function).
-- `internal/server`: HTTP + per-year jobs; knows nothing about GraphQL or disk directly.
+- `internal/github`: types, `gh` client, `Orgs`, PRs, commits and `assemble` (pure function).
+- `internal/server`: HTTP + one job per org+year; knows nothing about GraphQL or disk directly.
 - `web/src/lib`: pure DOM-free logic (formatting, aggregations) — tests live here.
-- `web/src/components`: one component per file, < ~200 lines; views in `YearView`/`MonthView`.
+- `web/src/components`: one component per file, < ~200 lines; views in `YearView`/`MonthView`, `OrgPicker` for selection.
+- Visual values come from `DESIGN.md` and its CSS tokens; read it before
+  changing colour, type, spacing or motion.
 - If a file exceeds those limits, split the package/component instead of
   growing it. No giant files.
 
@@ -28,8 +41,8 @@ The front is embedded from `web/dist`; `make build` builds it before Go.
   `bun run typecheck`, `oxlint`, `vitest` and `bun run build` in `web/`.
   Reproduce with `make lint` / `make test` before pushing.
 - `.github/workflows/release.yml`: only `v*` tags **on main**. Builds the front,
-  then 5 GOOS/GOARCH binaries with `-X main.version` and publishes a release
-  with `checksums.txt`. `install.sh` installs into `~/.local/bin` by default and
+  then 5 `yir-<os>-<arch>` binaries with `-X main.version` and publishes a
+  release with `checksums.txt`. `install.sh` installs into `~/.local/bin` by default and
   verifies those checksums — keep both in sync with the asset names.
 - The repo is public, so `install.sh` works anonymously via
   `curl -fsSL .../main/install.sh | sh`. It resolves assets through

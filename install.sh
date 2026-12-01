@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Installs the latest year-in-review release into ~/.local/bin.
+# Installs the latest yir release into ~/.local/bin.
 #
 #   sh install.sh                                # latest
 #   VERSION=v0.1.0 sh install.sh                 # pin a release
@@ -83,7 +83,7 @@ asset_url() {
   ' "$TMP/release.json"
 }
 
-ASSET="year-in-review-$OS-$ARCH"
+ASSET="yir-$OS-$ARCH"
 URL="$(asset_url "$ASSET")"
 SUM_URL="$(asset_url checksums.txt)"
 [ -n "$URL" ] || { echo "Asset $ASSET not found in $TAG" >&2; exit 1; }
@@ -104,10 +104,10 @@ fi
 
 chmod +x "$TMP/$ASSET"
 mkdir -p "$BIN_DIR"
-mv "$TMP/$ASSET" "$BIN_DIR/year-in-review"
+mv "$TMP/$ASSET" "$BIN_DIR/yir"
 
-echo "Installed $TAG to $BIN_DIR/year-in-review"
+echo "Installed $TAG to $BIN_DIR/yir"
 case ":$PATH:" in
-  *":$BIN_DIR:"*) "$BIN_DIR/year-in-review" --version ;;
-  *) echo "Add $BIN_DIR to your PATH, then run: year-in-review" ;;
+  *":$BIN_DIR:"*) "$BIN_DIR/yir" --version ;;
+  *) echo "Add $BIN_DIR to your PATH, then run: yir" ;;
 esac
