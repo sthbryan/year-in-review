@@ -13,7 +13,7 @@ export function Sidebar({ org, login, years, year, data, lang, t, onOrg, onYear,
     <aside>
       <div class="brand">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d5fbf" /><rect x="7" y="7" width="8" height="8" rx="2.5" fill="#fff" /><rect x="17" y="7" width="8" height="8" rx="2.5" fill="#fff" opacity=".5" /><rect x="7" y="17" width="8" height="8" rx="2.5" fill="#fff" opacity=".5" /><rect x="17" y="17" width="8" height="8" rx="2.5" fill="#fff" /></svg>
-        <span>yir</span>
+        <span>Year in Review</span>
       </div>
       <button class="org-switch" onClick={onOrg}>
         <span class="os-l">{t('orgLabel')}</span>

@@ -53,7 +53,7 @@ export function App(): JSX.Element {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = org ? `yir · ${org}` : 'yir';
+    document.title = org ? `Year in Review · ${org}` : 'Year in Review';
     try { localStorage.setItem('yir-lang', lang); } catch { /* no storage */ }
   }, [lang, org]);
 
