@@ -3,6 +3,12 @@ export type Lang = 'en' | 'es';
 
 const en = {
   orgLabel: 'Organization', userLabel: 'User', refresh: 'Refresh from GitHub', refreshing: 'Refreshing…',
+  pickTitle: 'Pick an organization', pickSub: 'Everything is read from your signed-in gh session. Nothing here is hardcoded.',
+  pickSearch: 'Filter organizations', pickAccount: 'Your account', pickOrg: 'Organization',
+  pickEmpty: 'Nothing matches “{q}”.', pickNone: 'Your gh session has no organizations. You can still open your own account.',
+  pickHint: '↑ ↓ to move · Enter to open', pickErr: 'Could not list organizations: {e}', change: 'Change',
+  pickEyebrow: 'yir · gh session',
+  pickBack: 'Back',
   fetchedCache: 'From cache', fetchedNow: 'Read at',
   loadTitle: 'Reading your year', loadSub: 'The first read of a year takes about a minute. After that it opens instantly.',
   phasePRs: 'Pull requests · {m}', phaseCounts: 'Reviews and issues · {m}', phaseCommits: 'Commits · {repo}', phaseDone: 'Done',
@@ -35,6 +41,12 @@ const en = {
 type Dict = typeof en;
 const es: Dict = {
   orgLabel: 'Organización', userLabel: 'Usuario', refresh: 'Actualizar desde GitHub', refreshing: 'Actualizando…',
+  pickTitle: 'Elige una organización', pickSub: 'Todo se lee de tu sesión gh. Aquí no hay nada fijo.',
+  pickSearch: 'Filtrar organizaciones', pickAccount: 'Tu cuenta', pickOrg: 'Organización',
+  pickEmpty: 'Nada coincide con “{q}”.', pickNone: 'Tu sesión gh no tiene organizaciones. Aún puedes abrir tu cuenta.',
+  pickHint: '↑ ↓ para moverte · Enter para abrir', pickErr: 'No pude listar organizaciones: {e}', change: 'Cambiar',
+  pickEyebrow: 'yir · sesión gh',
+  pickBack: 'Volver',
   fetchedCache: 'Desde caché', fetchedNow: 'Leído a las',
   loadTitle: 'Leyendo tu año', loadSub: 'La primera lectura de un año tarda como un minuto. Después se abre al instante.',
   phasePRs: 'Pull requests · {m}', phaseCounts: 'Revisiones e issues · {m}', phaseCommits: 'Commits · {repo}', phaseDone: 'Listo',

@@ -13,17 +13,33 @@ import (
 func testApp(t *testing.T) *App {
 	t.Helper()
 	// No embedded assets: only the API handlers are tested.
-	a := &App{Login: "sthbryan", Org: "Abaco-Tech", Now: func() time.Time { return time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC) }, jobs: map[int]*job{}}
-	return a
+	return &App{
+		Login:    "sthbryan",
+		Now:      func() time.Time { return time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC) },
+		LoadOrgs: func() ([]string, error) { return []string{"Abaco-Tech", "other-org"}, nil },
+		jobs:     map[string]*job{},
+	}
 }
 
 func TestReviewInvalidYear(t *testing.T) {
 	a := testApp(t)
 	for _, q := range []string{"", "abc", "1999", "2027"} {
 		rec := httptest.NewRecorder()
-		a.review(rec, httptest.NewRequest(http.MethodGet, "/api/review?year="+q, nil))
+		a.review(rec, httptest.NewRequest(http.MethodGet, "/api/review?org=acme&year="+q, nil))
 		if rec.Code != http.StatusBadRequest {
 			t.Errorf("year=%q: status = %d, want 400", q, rec.Code)
+		}
+	}
+}
+
+// The org is required: there is no server-side default to fall back to.
+func TestReviewRequiresOrg(t *testing.T) {
+	a := testApp(t)
+	for _, q := range []string{"", "?year=2026", "?org=%20&year=2026"} {
+		rec := httptest.NewRecorder()
+		a.review(rec, httptest.NewRequest(http.MethodGet, "/api/review"+q, nil))
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("query=%q: status = %d, want 400", q, rec.Code)
 		}
 	}
 }
@@ -36,15 +52,36 @@ func TestMeta(t *testing.T) {
 		t.Fatalf("status = %d", rec.Code)
 	}
 	var body struct {
-		Login string `json:"login"`
-		Org   string `json:"org"`
-		Years []int  `json:"years"`
+		Login string   `json:"login"`
+		Orgs  []string `json:"orgs"`
+		Years []int    `json:"years"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 		t.Fatal(err)
 	}
-	if body.Login != "sthbryan" || body.Org != "Abaco-Tech" || len(body.Years) == 0 || body.Years[0] != 2026 {
+	if body.Login != "sthbryan" || len(body.Orgs) != 2 || body.Orgs[0] != "Abaco-Tech" {
 		t.Fatalf("meta = %+v", body)
+	}
+	if len(body.Years) == 0 || body.Years[0] != 2026 {
+		t.Fatalf("years = %v", body.Years)
+	}
+}
+
+// A failed org lookup keeps the response usable and reports the reason.
+func TestMetaOrgsError(t *testing.T) {
+	a := testApp(t)
+	a.LoadOrgs = func() ([]string, error) { return nil, errOrgs }
+	rec := httptest.NewRecorder()
+	a.meta(rec, httptest.NewRequest(http.MethodGet, "/api/meta", nil))
+	var body struct {
+		Orgs []string `json:"orgs"`
+		Err  string   `json:"orgsError"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Orgs == nil || body.Err == "" {
+		t.Fatalf("want an empty list and an error, got %+v", body)
 	}
 }
 
@@ -53,8 +90,31 @@ func TestJobFreshFromCache(t *testing.T) {
 	a := testApp(t)
 	j := &job{data: &github.Review{Year: 2025, LoadedAt: time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)}, cached: true, done: true}
 	j.prog = progress{Phase: "done", Done: 1, Total: 1}
-	a.jobs[2025] = j
-	if got := a.getJob(2025, false); got != j {
+	a.jobs[jobKey("acme", 2025)] = j
+	if got := a.getJob("acme", 2025, false); got != j {
 		t.Fatal("expected the same fresh 2025 job")
 	}
 }
+
+// The same year in two orgs is two independent jobs.
+func TestJobsAreScopedByOrg(t *testing.T) {
+	a := testApp(t)
+	j := &job{data: &github.Review{Year: 2025, LoadedAt: a.Now()}, cached: true, done: true}
+	j.prog = progress{Phase: "done", Done: 1, Total: 1}
+	a.jobs[jobKey("acme", 2025)] = j
+	if got := a.getJob("acme", 2025, false); got != j {
+		t.Fatal("expected the cached acme job")
+	}
+	a.LoadOrgs = nil
+	// A different org must not reuse it; the new job starts empty (and its read
+	// fails fast in this fake app, which is fine — we only compare identity).
+	if got := a.getJob("other-org", 2025, false); got == j {
+		t.Fatal("other-org must not share acme's job")
+	}
+}
+
+type orgsErr struct{}
+
+func (orgsErr) Error() string { return "gh: not logged in" }
+
+var errOrgs = orgsErr{}

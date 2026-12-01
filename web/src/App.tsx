@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { DICT, detectLang, type Lang } from './i18n';
 import { fetchMeta, loadReview, type Meta, type Progress, type Review } from './api';
+import { readOrg } from './lib/pick';
 import { Sidebar, Crumbs } from './components/Chrome';
+import { OrgPicker } from './components/OrgPicker';
 import { Loader, ErrorView } from './components/Loader';
 import { YearView } from './components/YearView';
 import { MonthView } from './components/MonthView';
@@ -22,9 +24,18 @@ const go = (path: string) => {
   if (location.hash !== h) location.hash = h;
 };
 
+const saveOrg = (org: string | null) => {
+  try {
+    if (org) localStorage.setItem('yir-org', org);
+    else localStorage.removeItem('yir-org');
+  } catch { /* no storage: the choice just won't persist */ }
+};
+
 export function App(): JSX.Element {
   const [lang, setLang] = useState<Lang>(detectLang);
   const [meta, setMeta] = useState<Meta | null>(null);
+  const [org, setOrg] = useState<string | null>(() => readOrg((k) => localStorage.getItem(k)));
+  const [picking, setPicking] = useState(false);
   const [data, setData] = useState<Review | null>(null);
   const [route, setRoute] = useState<Route>(parseHash);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -42,19 +53,19 @@ export function App(): JSX.Element {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = `${lang === 'es' ? 'Your year on GitHub' : 'Year in Review'} · Abaco-Tech`;
-    try { localStorage.setItem('yir-lang', lang); } catch { /* sin storage */ }
-  }, [lang]);
+    document.title = org ? `yir · ${org}` : 'yir';
+    try { localStorage.setItem('yir-lang', lang); } catch { /* no storage */ }
+  }, [lang, org]);
 
   useEffect(() => {
     fetchMeta().then(setMeta).catch((e) => setError(e.message));
   }, []);
 
-  const load = useCallback(async (year: number, refresh: boolean) => {
+  const load = useCallback(async (target: string, year: number, refresh: boolean) => {
     const my = ++reqId.current;
     setError(null);
     try {
-      const j = await loadReview(year, refresh, (p) => { if (my === reqId.current) setProgress(p); });
+      const j = await loadReview(target, year, refresh, (p) => { if (my === reqId.current) setProgress(p); });
       if (my !== reqId.current) return;
       setData(j);
       setProgress(null);
@@ -70,25 +81,52 @@ export function App(): JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (!data || data.year !== route.year) void load(route.year, false);
+    if (!org) return;
+    if (!data || data.org !== org || data.year !== route.year) void load(org, route.year, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route.year, data?.year]);
+  }, [org, route.year, data?.org, data?.year]);
+
+  const pick = (next: string) => {
+    saveOrg(next);
+    setData(null);
+    setProgress(null);
+    setError(null);
+    setRepo(null);
+    setFilter('all');
+    setOrg(next);
+    setPicking(false);
+    go(String(parseHash().year));
+  };
 
   const onRefresh = async () => {
+    if (!org) return;
     setRefreshing(true);
-    await load(route.year, true);
+    await load(org, route.year, true);
     setRefreshing(false);
   };
+
+  // Nothing chosen yet (first run, or the user asked to change org): the picker
+  // is the whole screen, not an overlay on top of an empty dashboard.
+  if (!org || (picking && meta)) {
+    return (
+      <OrgPicker
+        login={meta?.login ?? ''} orgs={meta?.orgs ?? []} orgsError={meta?.orgsError}
+        lang={lang} t={t} onPick={pick}
+        onCancel={org ? () => setPicking(false) : undefined}
+      />
+    );
+  }
 
   return (
     <div class="app">
       <a class="skip-link" href="#content">{t('loadTitle')}</a>
-      <Sidebar org={meta?.org ?? '—'} login={meta?.login ?? '—'} years={meta?.years ?? []} year={route.year}
-        data={data} lang={lang} t={t} onYear={(y) => go(`${y}`)} onLang={setLang} onRefresh={onRefresh} refreshing={refreshing} />
+      <Sidebar org={org} login={meta?.login ?? '—'} years={meta?.years ?? []} year={route.year}
+        data={data} lang={lang} t={t} onOrg={() => setPicking(true)}
+        onYear={(y) => go(`${y}`)} onLang={setLang} onRefresh={onRefresh} refreshing={refreshing} />
       <main id="content" tabIndex={-1}>
         <Crumbs year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go} />
-        {error ? <ErrorView error={error} t={t} onRetry={() => { setData(null); void load(route.year, false); }} />
-          : !data || data.year !== route.year ? <Loader progress={progress} lang={lang} t={t} />
+        {error ? <ErrorView error={error} t={t} onRetry={() => { setData(null); void load(org, route.year, false); }} />
+          : !data || data.org !== org || data.year !== route.year ? <Loader progress={progress} lang={lang} t={t} />
           : route.month == null
             ? <YearView data={data} year={route.year} lang={lang} t={t} onGo={go} repo={repo} onRepo={setRepo} />
             : <MonthView data={data} year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go}

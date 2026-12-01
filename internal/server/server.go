@@ -66,23 +66,40 @@ func (j *job) stale(now time.Time) bool {
 	return j.data != nil && j.cached && !cache.Fresh(j.data.Year, j.data.LoadedAt, now)
 }
 
-// App is the server: one read job per year, disk cache and assets.
+// App is the server: one read job per org+year, disk cache and assets. There is
+// no default organization: the front asks for one and the org travels in the
+// request, so one binary can serve any user and any org.
 type App struct {
 	Login string
-	Org   string
 	Now   func() time.Time
-	mu    sync.Mutex
-	jobs  map[int]*job
-	dist  fs.FS
+	// LoadOrgs lists the orgs the gh session can see (injectable for tests).
+	LoadOrgs func() ([]string, error)
+
+	mu   sync.Mutex
+	jobs map[string]*job
+
+	orgsMu sync.Mutex
+	orgs   []string
+	orgsAt time.Time
+
+	dist fs.FS
 }
 
+const orgsTTL = 10 * time.Minute
+
 // New creates the server with the embedded assets (web/dist).
-func New(login, org string, dist embed.FS) (*App, error) {
+func New(login string, dist embed.FS) (*App, error) {
 	sub, err := fs.Sub(dist, "web/dist")
 	if err != nil {
 		return nil, err
 	}
-	return &App{Login: login, Org: org, Now: time.Now, jobs: map[int]*job{}, dist: sub}, nil
+	return &App{
+		Login:    login,
+		Now:      time.Now,
+		LoadOrgs: github.Orgs,
+		jobs:     map[string]*job{},
+		dist:     sub,
+	}, nil
 }
 
 // Handler returns the full mux (API + statics with SPA fallback).
@@ -94,10 +111,15 @@ func (a *App) Handler() http.Handler {
 	return mux
 }
 
-func (a *App) getJob(year int, refresh bool) *job {
+func jobKey(org string, year int) string {
+	return org + "|" + strconv.Itoa(year)
+}
+
+func (a *App) getJob(org string, year int, refresh bool) *job {
+	key := jobKey(org, year)
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if j, ok := a.jobs[year]; ok {
+	if j, ok := a.jobs[key]; ok {
 		_, _, _, done, errMsg := j.state()
 		running := !done
 		fresh := done && errMsg == "" && !refresh && !j.stale(a.Now())
@@ -106,20 +128,20 @@ func (a *App) getJob(year int, refresh bool) *job {
 		}
 	}
 	j := &job{prog: progress{Phase: "prs"}}
-	a.jobs[year] = j
-	go a.run(year, j, refresh)
+	a.jobs[key] = j
+	go a.run(org, year, j, refresh)
 	return j
 }
 
-func (a *App) run(year int, j *job, refresh bool) {
-	p := cache.Path(a.Login, a.Org, year)
+func (a *App) run(org string, year int, j *job, refresh bool) {
+	p := cache.Path(a.Login, org, year)
 	if !refresh {
 		if rv, ok := cache.Read(p, year, a.Now()); ok {
 			j.finish(rv, true)
 			return
 		}
 	}
-	rv, err := github.FetchReview(a.Login, a.Org, year, j.report)
+	rv, err := github.FetchReview(a.Login, org, year, j.report)
 	if err != nil {
 		j.fail(err)
 		return
@@ -128,12 +150,15 @@ func (a *App) run(year int, j *job, refresh bool) {
 	j.finish(rv, false)
 }
 
-// Prefetch reads the current and previous year in the background.
-func (a *App) Prefetch() {
+// Prefetch reads the current and previous year in the background for org.
+func (a *App) Prefetch(org string) {
+	if org == "" {
+		return
+	}
 	go func() {
 		now := a.Now().Year()
 		for _, y := range []int{now, now - 1} {
-			j := a.getJob(y, false)
+			j := a.getJob(org, y, false)
 			for {
 				_, _, _, done, _ := j.state()
 				if done {
@@ -145,22 +170,64 @@ func (a *App) Prefetch() {
 	}()
 }
 
+// Organizations returns the orgs visible to the gh session, cached for orgsTTL.
+// An error is reported alongside a stale list when it can still be served.
+func (a *App) Organizations() ([]string, string) {
+	a.orgsMu.Lock()
+	if a.orgs != nil && a.Now().Sub(a.orgsAt) < orgsTTL {
+		list := a.orgs
+		a.orgsMu.Unlock()
+		return list, ""
+	}
+	a.orgsMu.Unlock()
+
+	load := a.LoadOrgs
+	if load == nil {
+		load = github.Orgs
+	}
+	list, err := load()
+	msg := ""
+	if err != nil {
+		msg = err.Error()
+	}
+
+	a.orgsMu.Lock()
+	defer a.orgsMu.Unlock()
+	if err == nil {
+		a.orgs, a.orgsAt = list, a.Now()
+	} else if a.orgs == nil {
+		a.orgs = []string{}
+	}
+	return a.orgs, msg
+}
+
 func (a *App) meta(w http.ResponseWriter, r *http.Request) {
 	years := []int{}
 	for y := a.Now().Year(); y >= 2020; y-- {
 		years = append(years, y)
 	}
-	writeJSON(w, 200, map[string]any{"login": a.Login, "org": a.Org, "years": years})
+	orgs, errMsg := a.Organizations()
+	out := map[string]any{"login": a.Login, "orgs": orgs, "years": years}
+	if errMsg != "" {
+		out["orgsError"] = errMsg
+	}
+	writeJSON(w, 200, out)
 }
 
 // review: 200 with the year's data, or 202 with progress while reading.
+// The organization is required; there is no server-side default.
 func (a *App) review(w http.ResponseWriter, r *http.Request) {
+	org := strings.TrimSpace(r.URL.Query().Get("org"))
+	if org == "" {
+		writeJSON(w, 400, map[string]string{"error": "missing org"})
+		return
+	}
 	year, err := strconv.Atoi(r.URL.Query().Get("year"))
 	if err != nil || year < 2000 || year > a.Now().Year() {
 		writeJSON(w, 400, map[string]string{"error": "invalid year"})
 		return
 	}
-	j := a.getJob(year, r.URL.Query().Get("refresh") == "1")
+	j := a.getJob(org, year, r.URL.Query().Get("refresh") == "1")
 	prog, rv, cached, done, errMsg := j.state()
 	if errMsg != "" {
 		writeJSON(w, 500, map[string]string{"error": errMsg})
@@ -182,7 +249,7 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 	}
 	b, err := fs.ReadFile(a.dist, name)
 	if err != nil {
-		// Fallback SPA: cualquier ruta no-API sirve el index.
+		// SPA fallback: any non-API path serves index.html.
 		b, err = fs.ReadFile(a.dist, "index.html")
 		if err != nil {
 			http.Error(w, "front not built: run `make web`", http.StatusServiceUnavailable)

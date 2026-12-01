@@ -4,18 +4,23 @@ import { readAt, mName } from '../lib/format';
 import { weekLabel } from '../lib/aggregate';
 import type { Review } from '../api';
 
-export function Sidebar({ org, login, years, year, data, lang, t, onYear, onLang, onRefresh, refreshing }: {
+export function Sidebar({ org, login, years, year, data, lang, t, onOrg, onYear, onLang, onRefresh, refreshing }: {
   org: string; login: string; years: number[]; year: number; data: Review | null; lang: Lang;
   t: (k: string, v?: Record<string, string>) => string;
-  onYear: (y: number) => void; onLang: (l: Lang) => void; onRefresh: () => void; refreshing: boolean;
+  onOrg: () => void; onYear: (y: number) => void; onLang: (l: Lang) => void; onRefresh: () => void; refreshing: boolean;
 }): JSX.Element {
   return (
     <aside>
       <div class="brand">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d5fbf" /><rect x="7" y="7" width="8" height="8" rx="2.5" fill="#fff" /><rect x="17" y="7" width="8" height="8" rx="2.5" fill="#fff" opacity=".5" /><rect x="7" y="17" width="8" height="8" rx="2.5" fill="#fff" opacity=".5" /><rect x="17" y="17" width="8" height="8" rx="2.5" fill="#fff" /></svg>
-        <span>Year in Review</span>
+        <span>yir</span>
       </div>
-      <div class="scope"><span>{t('orgLabel')}</span><br /><b>{org}</b><br /><span>{t('userLabel')}</span><br /><b>{login}</b></div>
+      <button class="org-switch" onClick={onOrg}>
+        <span class="os-l">{t('orgLabel')}</span>
+        <span class="os-v">{org}</span>
+        <span class="os-x" aria-hidden="true">{t('change')}</span>
+      </button>
+      <div class="scope"><span>{t('userLabel')}</span><br /><b>{login}</b></div>
       <nav class="years" aria-label="Years">
         {[...years].reverse().map((y) => (
           <button key={y} class={y === year ? 'on' : ''} aria-current={y === year ? 'true' : undefined} onClick={() => onYear(y)}>{y}</button>

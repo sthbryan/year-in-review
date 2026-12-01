@@ -1,6 +1,7 @@
-// Year in Review: your year on GitHub (PRs, commits, reviews) by month and project.
+// yir: your year on GitHub (PRs, commits, reviews) by month and project.
 // A single binary: the front is embedded and data comes from the `gh` CLI, so it
-// uses your GitHub session (`gh auth login`) and manages no tokens.
+// uses your GitHub session (`gh auth login`) and manages no tokens. Nothing is
+// hardcoded — the user comes from gh and the organization is picked in the UI.
 package main
 
 import (
@@ -27,13 +28,13 @@ var version = "dev"
 
 func main() {
 	port := flag.Int("port", 8765, "local port")
-	org := flag.String("org", "Abaco-Tech", "GitHub organization to review")
+	org := flag.String("org", "", "organization to preselect (default: ask in the UI)")
 	noOpen := flag.Bool("no-open", false, "don't open the browser")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 
 	if *showVersion {
-		fmt.Printf("year-in-review %s\n", version)
+		fmt.Printf("yir %s\n", version)
 		return
 	}
 
@@ -41,7 +42,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("Could not read your user with gh (did you run `gh auth login`?): %v", err)
 	}
-	app, err := server.New(login, *org, dist)
+	app, err := server.New(login, dist)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -50,7 +51,7 @@ func main() {
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))
 	if err != nil {
 		if alreadyRunning(url) {
-			fmt.Printf("Year in Review is already running → %s\n", url)
+			fmt.Printf("yir is already running → %s\n", url)
 			if !*noOpen {
 				server.OpenBrowser(url)
 			}
@@ -59,11 +60,11 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Printf("Year in Review → %s  (%s · %s)   Ctrl+C to quit\n", url, app.Login, app.Org)
+	fmt.Printf("yir → %s  (%s)   Ctrl+C to quit\n", url, app.Login)
 	if !*noOpen {
 		go func() { time.Sleep(400 * time.Millisecond); server.OpenBrowser(url) }()
 	}
-	app.Prefetch()
+	app.Prefetch(*org)
 	log.Fatal(http.Serve(ln, app.Handler()))
 }
 

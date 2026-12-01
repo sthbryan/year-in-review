@@ -1,4 +1,5 @@
-// HTTP client for the Go binary's /api/*. Pure and testable without a DOM.
+// HTTP client for the Go binary's /api/*. The organization is always explicit:
+// the server has no default, so every read names the org it belongs to.
 export interface PR {
   number: number; title: string; state: string; isDraft: boolean;
   createdAt: string; mergedAt: string | null; closedAt: string | null;
@@ -12,7 +13,9 @@ export interface Review {
   prs: PR[]; contrib: MonthContrib[]; commitRepos: RepoCount[][];
   dayCommits: Record<string, number>;
 }
-export interface Meta { login: string; org: string; years: number[] }
+export interface Meta {
+  login: string; orgs: string[]; years: number[]; orgsError?: string;
+}
 export interface Progress { phase: string; done: number; total: number; detail: string }
 
 export async function fetchMeta(): Promise<Meta> {
@@ -26,9 +29,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Reads a year; while the server answers 202, reports progress and retries. */
 export async function loadReview(
-  year: number, refresh: boolean, onProgress?: (p: Progress) => void,
+  org: string, year: number, refresh: boolean, onProgress?: (p: Progress) => void,
 ): Promise<Review> {
-  let url = `/api/review?year=${year}${refresh ? '&refresh=1' : ''}`;
+  const base = `/api/review?org=${encodeURIComponent(org)}&year=${year}`;
+  let url = refresh ? `${base}&refresh=1` : base;
   for (;;) {
     const r = await fetch(url);
     const j = await r.json();
@@ -36,7 +40,7 @@ export async function loadReview(
     if (r.status === 202) {
       onProgress?.(j.progress as Progress);
       await sleep(700);
-      url = `/api/review?year=${year}`;
+      url = base;
       continue;
     }
     throw new Error(j.error || `HTTP ${r.status}`);
