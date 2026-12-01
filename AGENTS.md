@@ -28,6 +28,8 @@ The binary is `yir`.
 - `internal/cache`: sole owner of the freshness policy (7d current year, 30d past).
 - `internal/github`: types, `gh` client, `Orgs`, PRs, commits and `assemble` (pure function).
 - `internal/server`: HTTP + one job per org+year; knows nothing about GraphQL or disk directly.
+- `internal/update`: `yir update`. Parsing and version rules are pure and tested;
+  only `Run`/`replace` touch the network and the filesystem.
 - `web/src/lib`: pure DOM-free logic (formatting, aggregations) — tests live here.
 - `web/src/components`: one component per file, < ~200 lines; views in `YearView`/`MonthView`, `OrgPicker` for selection.
 - Visual values come from `DESIGN.md` and its CSS tokens; read it before
@@ -51,6 +53,9 @@ The binary is `yir`.
   from `GITHUB_TOKEN` / `GH_TOKEN` / `gh auth token`; when absent, the auth header
   must be omitted entirely — an empty `Authorization: Bearer ` gets a 401.
 - Never tag from a side branch: the release job checks the tag is on `main`.
+- Asset names live in three places — `release.yml`, `install.sh` and
+  `update.AssetName` — and must stay `yir-<os>-<arch>[.exe]`. `yir update`
+  verifies `checksums.txt` before replacing the binary.
 
 ## Tests
 

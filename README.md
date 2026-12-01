@@ -29,6 +29,7 @@ Or `make build` from source, or download a binary from Releases.
 yir                       # opens http://127.0.0.1:8765 and asks for an org
 yir --org Zovaris          # preselect an org (the UI still lets you change it)
 yir --port 9000 --no-open --version
+yir update                # replace itself with the latest release
 ```
 
 If an instance is already running on that port, it opens its URL and exits.
@@ -41,6 +42,7 @@ internal/
   cache/                 on-disk cache: current year 7 days, past years 30 days
   github/                types, gh/GraphQL client, orgs, PRs, commits, year assembly
   server/                /api/meta, /api/review handlers and statics with SPA fallback
+  update/                `yir update`: latest release, checksum, self-replace
 web/                     Preact + Vite + TypeScript front
   src/api.ts             HTTP client with progress polling (202)
   src/i18n.ts            EN/ES dictionary
@@ -85,6 +87,10 @@ make dev     # hot Vite front (proxies /api -> :8765, needs a running binary)
   `-ldflags`, and publishes `yir-<os>-<arch>` plus `checksums.txt`.
 - `install.sh` resolves the tag through the GitHub API (`/releases/latest` or
   `VERSION`) and downloads through the asset API.
+- `yir update` does the same in the binary: compares `-ldflags` version against
+  `/releases/latest`, verifies `checksums.txt`, then writes a temp file next to
+  the current binary and renames it into place, so a failed download never
+  leaves a truncated `yir`. A `dev` build counts as older than any release.
 
 ```sh
 git tag -a v0.3.0 -m "v0.3.0: ..." && git push origin v0.3.0

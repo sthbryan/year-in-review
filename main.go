@@ -11,10 +11,12 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"time"
 
 	"yearinreview/internal/github"
 	"yearinreview/internal/server"
+	"yearinreview/internal/update"
 )
 
 // all: so the committed web/dist/.gitkeep placeholder counts as embeddable; a
@@ -27,6 +29,15 @@ var dist embed.FS
 var version = "dev"
 
 func main() {
+	// Subcommand before flags: `yir update` replaces this binary with the latest
+	// release and exits.
+	if len(os.Args) > 1 && os.Args[1] == "update" {
+		if err := update.Run(version, os.Stdout); err != nil {
+			log.Fatalf("update failed: %v", err)
+		}
+		return
+	}
+
 	port := flag.Int("port", 8765, "local port")
 	org := flag.String("org", "", "organization to preselect (default: ask in the UI)")
 	noOpen := flag.Bool("no-open", false, "don't open the browser")
