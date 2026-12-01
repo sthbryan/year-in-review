@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import type { Review } from '../api';
-import { agg, dayOf, daysIn, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, status, STATUS_KEY, weekIdx, weekLabel, weekPRs } from '../lib/aggregate';
+import { agg, dayOf, daysIn, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, status, STATUS_KEY, weekLabel, weekPRs } from '../lib/aggregate';
 import { big, dayLabel, fmt, mName, short, shortDate } from '../lib/format';
 import { StatsRow } from './Stats';
 import { Bars, Diverging, Legend, LegendLines, type Seg } from './Charts';
