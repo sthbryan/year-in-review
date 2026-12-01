@@ -1,0 +1,64 @@
+name: Release
+
+# Only fires for v* tags that point at main. A tag on another branch fails early.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify the tag points at main
+        run: |
+          git fetch origin main
+          if ! git branch -r --contains "$GITHUB_REF" | grep -q "origin/main"; then
+            echo "::error::Tag $GITHUB_REF_NAME is not on main; refusing to release."
+            exit 1
+          fi
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Build front
+        working-directory: web
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Build binaries
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          build() {
+            goos=$1; arch=$2; ext=""
+            [ "$goos" = "windows" ] && ext=".exe"
+            GOOS=$goos GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
+              -ldflags="-s -w -X main.version=$VERSION" \
+              -o "dist/year-in-review-$goos-$arch$ext" ./main.go
+          }
+          build darwin arm64
+          build darwin amd64
+          build linux amd64
+          build linux arm64
+          build windows amd64
+          cd dist && sha256sum year-in-review-* > checksums.txt && cat checksums.txt
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/year-in-review-* dist/checksums.txt \
+            --title "Year in Review $GITHUB_REF_NAME" \
+            --notes "Single binary with the front embedded. Install on macOS/Linux with install.sh, or download the binary for your platform and run it. Windows: rename the .exe as needed."

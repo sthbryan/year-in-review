@@ -1,0 +1,17 @@
+version: "2"
+
+linters:
+  default: true
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+  disable:
+    # gosec/gocritic/etc. are out of scope for a local-only personal tool.
+    - gosec
+
+formatters:
+  enable:
+    - gofmt

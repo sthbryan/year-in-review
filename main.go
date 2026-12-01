@@ -19,11 +19,19 @@ import (
 //go:embed web/dist
 var dist embed.FS
 
+var version = "dev"
+
 func main() {
-	port := flag.Int("port", 8765, "puerto local")
+	port := flag.Int("port", 8765, "local port")
 	org := flag.String("org", "Abaco-Tech", "GitHub organization to review")
-	noOpen := flag.Bool("no-open", false, "no abrir el navegador")
+	noOpen := flag.Bool("no-open", false, "don't open the browser")
+	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
+
+	if *showVersion {
+		fmt.Printf("year-in-review %s\n", version)
+		return
+	}
 
 	login, err := github.CurrentUser()
 	if err != nil {
