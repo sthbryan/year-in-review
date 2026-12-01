@@ -52,6 +52,11 @@ const en = {
   footDates: 'All dates are UTC. A late night counts as tomorrow.',
   footSig: 'Read from your own GitHub session. Nothing leaves this machine.',
   footTop: 'Back to top',
+  rhythm: 'Rhythm', rhythmHint: 'Days with at least one commit · UTC',
+  longestStreak: 'Longest streak', streakDays: '{n} days', streakOne: '{n} day',
+  activeDays: 'Active days', activeSub: '{n} of the year',
+  busiestWeekday: 'Busiest weekday', weekdaySub: '{n} commits', weekdayChart: 'Commits by weekday',
+  wd0: 'Mon', wd1: 'Tue', wd2: 'Wed', wd3: 'Thu', wd4: 'Fri', wd5: 'Sat', wd6: 'Sun',
 };
 
 type Dict = typeof en;
@@ -106,6 +111,11 @@ const es: Dict = {
   footDates: 'Todo va en UTC: una noche larga cuenta como el día siguiente.',
   footSig: 'Leído desde tu propia sesión de GitHub. Nada sale de esta máquina.',
   footTop: 'Volver arriba',
+  rhythm: 'Ritmo', rhythmHint: 'Días con al menos un commit · UTC',
+  longestStreak: 'Racha más larga', streakDays: '{n} días', streakOne: '{n} día',
+  activeDays: 'Días activos', activeSub: '{n} del año',
+  busiestWeekday: 'Día más activo', weekdaySub: '{n} commits', weekdayChart: 'Commits por día',
+  wd0: 'Lun', wd1: 'Mar', wd2: 'Mié', wd3: 'Jue', wd4: 'Vie', wd5: 'Sáb', wd6: 'Dom',
 };
 
 export const DICT: Record<Lang, Dict> = { en, es };

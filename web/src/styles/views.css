@@ -227,3 +227,13 @@ td.nw{white-space:nowrap}
   .stat:nth-child(2n){border-right:0}
   .stat:nth-last-child(-n+3){border-bottom:1px solid var(--rule)}
   .stat:nth-last-child(-n+2){border-bottom:0}}
+
+/* ---- Rhythm: three facts and the shape of a week -------------------------- */
+.rh{display:flex;flex-direction:column}
+.rh-fact{display:flex;flex-direction:column;gap:5px;padding:15px 0}
+.rh-fact+.rh-fact{border-top:1px solid var(--rule)}
+.rh-fact:first-child{padding-top:0}
+.rh-fact:last-child{padding-bottom:0}
+.rh-fact .k{font:11.5px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.rh-fact .t{font:500 25px/1.1 var(--sans);letter-spacing:-.02em}
+.rh-fact .s{font-size:13.5px;color:var(--muted);text-wrap:pretty}

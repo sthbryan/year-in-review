@@ -16,6 +16,7 @@ import { cardFilename, cardModel } from '../../lib/card';
 import { summary, summaryFilename } from '../../lib/summary';
 import { ProjectRows } from './ProjectRows';
 import { Footer } from '../chrome/Footer';
+import { Rhythm } from './Rhythm';
 import type { Lang } from '../../i18n';
 
 const TOP_PROJECTS = 5;
@@ -150,6 +151,7 @@ export function YearView({ data, year, lang, t, onGo, pending }: {
           })}
         </div>
       </section>
+      <Rhythm data={data} year={year} lang={lang} t={t} />
       <Footer org={data.org} t={t} />
       {card ? (
         <CardDialog model={card} filename={cardFilename(data, year)} t={t}
