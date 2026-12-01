@@ -9,26 +9,21 @@ session (`gh auth login`) and manages no tokens.
 One command, straight into `~/.local/bin`:
 
 ```sh
-curl -fsSL -H "Authorization: Bearer $(gh auth token)" \
-  -H "Accept: application/vnd.github.raw" \
-  "https://api.github.com/repos/sthbryan/year-in-review/contents/install.sh" | sh
+curl -fsSL https://raw.githubusercontent.com/sthbryan/year-in-review/main/install.sh | sh
 ```
 
-Keep the URL quoted: in zsh an unquoted `?` is a glob, so a `...install.sh?ref=main`
-form fails with `no matches found`. No query param is needed anyway — the
-contents endpoint serves the default branch.
-
-The repo is private, so the download carries your `gh` token. The script grabs
-the latest release, verifies `checksums.txt`, and installs the binary
-(`BIN_DIR` overrides the target; `GITHUB_TOKEN` replaces `gh auth token`):
+The script resolves the latest release, verifies `checksums.txt`, and installs
+the binary. Options (pass them to `sh`):
 
 ```sh
 VERSION=v0.1.0 sh install.sh           # pin a version
 BIN_DIR=/usr/local/bin sh install.sh    # other target dir
 ```
 
-Or skip the script: `sh install.sh` from a clone, `make build` from source, or
-download a binary from Releases.
+Or skip the script: download a binary from Releases, or `make build` from source.
+
+GitHub's anonymous API allows 60 requests/hour; if you hit that, export
+`GITHUB_TOKEN` and the script uses it automatically.
 
 ## Usage
 
@@ -85,8 +80,8 @@ make dev     # hot Vite front (proxies /api -> :8765, needs a running binary)
   binaries (darwin/linux/windows × amd64/arm64) with the version stamped via
   `-ldflags`, and publishes them plus `checksums.txt` in a GitHub release.
 - `install.sh` resolves the tag through the GitHub API (`/releases/latest` or
-  `VERSION`) and downloads through the asset API, the only URL that works on a
-  private repo; `browser_download_url` returns 404 without a session.
+  `VERSION`) and downloads through the asset API, which works both anonymously
+  and with a token.
 
 ```sh
 git tag -a v0.2.0 -m "v0.2.0: ..." && git push origin v0.2.0

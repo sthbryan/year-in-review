@@ -31,10 +31,12 @@ The front is embedded from `web/dist`; `make build` builds it before Go.
   then 5 GOOS/GOARCH binaries with `-X main.version` and publishes a release
   with `checksums.txt`. `install.sh` installs into `~/.local/bin` by default and
   verifies those checksums — keep both in sync with the asset names.
-- The repo is private: on the asset API, `browser_download_url` is 404 without a
-  session, so `install.sh` must use `/releases/assets/<id>` with
-  `Accept: application/octet-stream`. Its token comes from `GITHUB_TOKEN`,
-  `GH_TOKEN` or `gh auth token`, so it also works piped through `curl`.
+- The repo is public, so `install.sh` works anonymously via
+  `curl -fsSL .../main/install.sh | sh`. It resolves assets through
+  `/releases/assets/<id>` with `Accept: application/octet-stream` (that also works
+  on a private repo, unlike `browser_download_url`). Token is optional and comes
+  from `GITHUB_TOKEN` / `GH_TOKEN` / `gh auth token`; when absent, the auth header
+  must be omitted entirely — an empty `Authorization: Bearer ` gets a 401.
 - Never tag from a side branch: the release job checks the tag is on `main`.
 
 ## Tests

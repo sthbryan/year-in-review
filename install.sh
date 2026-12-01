@@ -36,9 +36,11 @@ TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
 if [ -z "$TOKEN" ] && command -v gh >/dev/null 2>&1; then
   TOKEN="$(gh auth token 2>/dev/null || true)"
 fi
-# Optional: a public repo needs no token. Passed as `curl ... -H "$AUTH"`, so an
-# empty value is just an empty header.
-AUTH="Authorization: Bearer $TOKEN"
+# Optional: a public repo needs no token. It must stay an empty string when
+# absent — an empty "Authorization: Bearer " header makes GitHub answer 401,
+# while `curl -H ""` is a no-op.
+AUTH=""
+[ -n "$TOKEN" ] && AUTH="Authorization: Bearer $TOKEN"
 
 API="https://api.github.com/repos/$REPO"
 TMP="$(mktemp -d)"
