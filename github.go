@@ -51,7 +51,12 @@ type Review struct {
 	PRs         []PR             `json:"prs"`
 	Contrib     [12]MonthContrib `json:"contrib"`
 	CommitRepos [12][]RepoCount  `json:"commitRepos"`
+	DayCommits  map[string]int   `json:"dayCommits"` // "YYYY-MM-DD" -> commits del día
+	loadedAt    time.Time
 }
+
+// reporter avisa del avance: fase, pasos terminados, total y detalle.
+type reporter func(phase string, done, total int, detail string)
 
 // ---- gh ----
 
@@ -69,20 +74,24 @@ func gh(args ...string) (string, error) {
 	return out.String(), nil
 }
 
-// retry reintenta errores transitorios de GitHub (5xx, timeouts).
-func retry(f func() (string, error)) (string, error) {
+// retryAPI reintenta límites de tasa (espera ~65 s), 5xx y timeouts.
+func retryAPI(f func() (string, error)) (string, error) {
 	var err error
-	for i := 0; i < 4; i++ {
+	for i := 0; i < 6; i++ {
 		var s string
 		s, err = f()
 		if err == nil {
 			return s, nil
 		}
 		msg := strings.ToLower(err.Error())
-		if !strings.Contains(msg, "http 5") && !strings.Contains(msg, "timeout") {
+		switch {
+		case strings.Contains(msg, "rate limit"):
+			time.Sleep(65 * time.Second)
+		case strings.Contains(msg, "http 5") || strings.Contains(msg, "timeout"):
+			time.Sleep(time.Duration(2*(i+1)) * time.Second)
+		default:
 			return "", err
 		}
-		time.Sleep(time.Duration(2*(i+1)) * time.Second)
 	}
 	return "", err
 }
@@ -93,18 +102,48 @@ func graphql(query string, vars map[string]string) (string, error) {
 	for k, v := range vars {
 		args = append(args, "-F", k+"="+v)
 	}
-	return retry(func() (string, error) { return gh(args...) })
+	return retryAPI(func() (string, error) { return gh(args...) })
 }
 
-func trim(s string) string { return strings.TrimSpace(s) }
+// parallel corre fn(0..n-1) con workers a la vez y avisa cada paso terminado.
+func parallel(n, workers int, fn func(i int) error, onDone func(i, done int)) error {
+	sem := make(chan struct{}, workers)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	var firstErr error
+	finished := 0
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		sem <- struct{}{}
+		go func(i int) {
+			defer wg.Done()
+			defer func() { <-sem }()
+			err := fn(i)
+			mu.Lock()
+			if err != nil && firstErr == nil {
+				firstErr = err
+			}
+			finished++
+			d := finished
+			mu.Unlock()
+			if onDone != nil {
+				onDone(i, d)
+			}
+		}(i)
+	}
+	wg.Wait()
+	return firstErr
+}
 
-// ---- consultas ----
+// ---- PRs (GraphQL, mes a mes: la búsqueda corta en 1000 resultados) ----
+
+const prQuery = `query($q:String!,$after:String){search(query:$q,type:ISSUE,first:100,after:$after){issueCount pageInfo{hasNextPage endCursor} nodes{... on PullRequest{number title state isDraft createdAt closedAt mergedAt additions deletions changedFiles url repository{nameWithOwner}}}}}`
+
+const countQuery = `query($q:String!){search(query:$q,type:ISSUE,first:1){issueCount}}`
 
 type gqlErr struct {
 	Message string `json:"message"`
 }
-
-const prQuery = `query($q:String!,$after:String){search(query:$q,type:ISSUE,first:100,after:$after){issueCount pageInfo{hasNextPage endCursor} nodes{... on PullRequest{number title state isDraft createdAt closedAt mergedAt additions deletions changedFiles url repository{nameWithOwner}}}}}`
 
 type prPage struct {
 	Data struct {
@@ -119,8 +158,6 @@ type prPage struct {
 	Errors []gqlErr `json:"errors"`
 }
 
-// searchPRs trae todos los PRs de login en org creados entre from y to (YYYY-MM-DD).
-// La búsqueda de GitHub corta en 1000 resultados, por eso se llama mes a mes.
 func searchPRs(login, org, from, to string) ([]PR, error) {
 	q := fmt.Sprintf("is:pr author:%s org:%s created:%s..%s", login, org, from, to)
 	var all []PR
@@ -150,150 +187,175 @@ func searchPRs(login, org, from, to string) ([]PR, error) {
 	return all, nil
 }
 
-// ---- búsqueda REST (commits, revisiones, issues) ----
-// Las contribuciones de GraphQL salen en 0 para esta cuenta, así que estas cifras
-// vienen de la búsqueda de GitHub. Revisiones = PRs de otros revisados por ti, por fecha de actualización.
-
-// retryAPI reintenta límites de tasa (espera ~65 s), 5xx y timeouts.
-func retryAPI(f func() (string, error)) (string, error) {
-	var err error
-	for i := 0; i < 6; i++ {
-		var s string
-		s, err = f()
-		if err == nil {
-			return s, nil
-		}
-		msg := strings.ToLower(err.Error())
-		switch {
-		case strings.Contains(msg, "rate limit"):
-			time.Sleep(65 * time.Second)
-		case strings.Contains(msg, "http 5") || strings.Contains(msg, "timeout"):
-			time.Sleep(time.Duration(2*(i+1)) * time.Second)
-		default:
-			return "", err
-		}
-	}
-	return "", err
-}
-
-type commitSearch struct {
-	TotalCount int `json:"total_count"`
-	Items      []struct {
-		Repository struct {
-			FullName string `json:"full_name"`
-		} `json:"repository"`
-	} `json:"items"`
-}
-
-// commitsIn cuenta los commits de login en org con fecha de autor entre from y to.
-// La búsqueda de commits de GitHub topa en 1000 resultados por consulta.
-func commitsIn(login, org, from, to string) (int, map[string]int, error) {
-	q := fmt.Sprintf("author:%s org:%s author-date:%s..%s", login, org, from, to)
-	repos := map[string]int{}
-	total := 0
-	for page := 1; page <= 10; page++ {
-		pg := page
-		s, err := retryAPI(func() (string, error) {
-			return gh("api", "-X", "GET", "search/commits", "-f", "q="+q, "-f", "per_page=100", "-f", fmt.Sprintf("page=%d", pg))
-		})
-		if err != nil {
-			return 0, nil, err
-		}
-		var p commitSearch
-		if err := json.Unmarshal([]byte(s), &p); err != nil {
-			return 0, nil, err
-		}
-		total = p.TotalCount
-		for _, it := range p.Items {
-			repos[it.Repository.FullName]++
-		}
-		if len(p.Items) < 100 {
-			break
-		}
-	}
-	return total, repos, nil
-}
-
-// countIssues devuelve el total de una búsqueda de issues/PRs.
-func countIssues(q string) (int, error) {
-	s, err := retryAPI(func() (string, error) {
-		return gh("api", "-X", "GET", "search/issues", "-f", "q="+q, "-f", "per_page=1")
-	})
+// countGQL devuelve el total de una búsqueda (GraphQL, cuota aparte de la REST de búsqueda).
+func countGQL(q string) (int, error) {
+	s, err := graphql(countQuery, map[string]string{"q": q})
 	if err != nil {
 		return 0, err
 	}
 	var p struct {
-		TotalCount int `json:"total_count"`
+		Data struct {
+			Search struct {
+				IssueCount int `json:"issueCount"`
+			} `json:"search"`
+		} `json:"data"`
+		Errors []gqlErr `json:"errors"`
 	}
 	if err := json.Unmarshal([]byte(s), &p); err != nil {
 		return 0, err
 	}
-	return p.TotalCount, nil
+	if len(p.Errors) > 0 {
+		return 0, fmt.Errorf("%s", p.Errors[0].Message)
+	}
+	return p.Data.Search.IssueCount, nil
 }
 
-// fetchReview arma el año completo mes a mes, en paralelo (3 a la vez).
-func fetchReview(login, org string, year int) (*Review, error) {
-	type result struct {
-		prs   []PR
-		c     MonthContrib
-		repos []RepoCount
-		err   error
-	}
-	results := make([]result, 12)
-	sem := make(chan struct{}, 3)
-	var wg sync.WaitGroup
-	for m := 0; m < 12; m++ {
-		wg.Add(1)
-		go func(m int) {
-			defer wg.Done()
-			sem <- struct{}{}
-			defer func() { <-sem }()
-			from := time.Date(year, time.Month(m+1), 1, 0, 0, 0, 0, time.UTC)
-			to := from.AddDate(0, 1, 0).AddDate(0, 0, -1)
-			f, t := from.Format("2006-01-02"), to.Format("2006-01-02")
-			var res result
-			res.prs, res.err = searchPRs(login, org, f, t)
-			if res.err != nil {
-				results[m] = res
-				return
-			}
-			var commits int
-			var repoMap map[string]int
-			commits, repoMap, res.err = commitsIn(login, org, f, t)
-			if res.err != nil {
-				results[m] = res
-				return
-			}
-			reviews, err := countIssues(fmt.Sprintf("is:pr reviewed-by:%s org:%s -author:%s updated:%s..%s", login, org, login, f, t))
-			if err != nil {
-				res.err = err
-				results[m] = res
-				return
-			}
-			issues, err := countIssues(fmt.Sprintf("is:issue author:%s org:%s created:%s..%s", login, org, f, t))
-			if err != nil {
-				res.err = err
-				results[m] = res
-				return
-			}
-			res.c = MonthContrib{Commits: commits, Issues: issues, PRs: len(res.prs), Reviews: reviews}
-			for r, n := range repoMap {
-				res.repos = append(res.repos, RepoCount{Repo: r, Count: n})
-			}
-			sort.Slice(res.repos, func(i, j int) bool { return res.repos[i].Count > res.repos[j].Count })
-			results[m] = res
-		}(m)
-	}
-	wg.Wait()
+// ---- commits (REST, por repo: exacto y sin el tope de 1000 de la búsqueda) ----
 
-	rv := &Review{Login: login, Org: org, Year: year, FetchedAt: time.Now().Format(time.RFC3339), PRs: []PR{}}
-	for m, res := range results {
-		if res.err != nil {
-			return nil, fmt.Errorf("%s: %v", time.Month(m+1), res.err)
+type commitItem struct {
+	Commit struct {
+		Author struct {
+			Date string `json:"date"`
+		} `json:"author"`
+	} `json:"commit"`
+}
+
+// orgRepos lista los repos de la org (nombre completo).
+func orgRepos(org string) ([]string, error) {
+	s, err := retryAPI(func() (string, error) {
+		return gh("api", "--paginate", fmt.Sprintf("orgs/%s/repos?per_page=100", org), "--jq", ".[].full_name")
+	})
+	if err != nil {
+		return nil, err
+	}
+	var repos []string
+	for _, line := range strings.Split(strings.TrimSpace(s), "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			repos = append(repos, line)
 		}
-		rv.PRs = append(rv.PRs, res.prs...)
-		rv.Contrib[m] = res.c
-		rv.CommitRepos[m] = res.repos
+	}
+	return repos, nil
+}
+
+// commitDays cuenta por día los commits de login en repo durante el año.
+// Repos vacíos o sin acceso dan cero en vez de error.
+func commitDays(repo, login string, year int) (map[string]int, error) {
+	days := map[string]int{}
+	since := fmt.Sprintf("%d-01-01T00:00:00Z", year)
+	until := fmt.Sprintf("%d-01-01T00:00:00Z", year+1)
+	for page := 1; page <= 200; page++ {
+		pg := page
+		s, err := retryAPI(func() (string, error) {
+			return gh("api", "-X", "GET", fmt.Sprintf("repos/%s/commits", repo),
+				"-f", "author="+login, "-f", "since="+since, "-f", "until="+until,
+				"-f", "per_page=100", "-f", fmt.Sprintf("page=%d", pg))
+		})
+		if err != nil {
+			if strings.Contains(err.Error(), "HTTP 409") || strings.Contains(err.Error(), "HTTP 404") || strings.Contains(err.Error(), "HTTP 403") {
+				return days, nil
+			}
+			return nil, err
+		}
+		var items []commitItem
+		if err := json.Unmarshal([]byte(s), &items); err != nil {
+			return nil, err
+		}
+		for _, it := range items {
+			if len(it.Commit.Author.Date) >= 10 {
+				days[it.Commit.Author.Date[:10]]++
+			}
+		}
+		if len(items) < 100 {
+			break
+		}
+	}
+	return days, nil
+}
+
+// ---- año completo ----
+
+func monthRange(year, m int) (string, string) {
+	from := time.Date(year, time.Month(m+1), 1, 0, 0, 0, 0, time.UTC)
+	to := from.AddDate(0, 1, -1)
+	return from.Format("2006-01-02"), to.Format("2006-01-02")
+}
+
+func monthName(year, m int) string {
+	return time.Date(year, time.Month(m+1), 1, 0, 0, 0, 0, time.UTC).Format("January")
+}
+
+// fetchReview lee el año en tres fases: PRs (por mes), conteos de revisiones e
+// issues (por mes) y commits (por repo de la org). Reporta el avance a rep.
+func fetchReview(login, org string, year int, rep reporter) (*Review, error) {
+	// 1. PRs
+	prsByMonth := make([][]PR, 12)
+	err := parallel(12, 4, func(m int) error {
+		f, t := monthRange(year, m)
+		prs, err := searchPRs(login, org, f, t)
+		prsByMonth[m] = prs
+		return err
+	}, func(i, done int) { rep("prs", done, 12, monthName(year, i)) })
+	if err != nil {
+		return nil, fmt.Errorf("PRs: %v", err)
+	}
+
+	// 2. Revisiones e issues por mes
+	reviews := make([]int, 12)
+	issues := make([]int, 12)
+	err = parallel(24, 4, func(k int) error {
+		m := k / 2
+		f, t := monthRange(year, m)
+		if k%2 == 0 {
+			n, err := countGQL(fmt.Sprintf("is:pr reviewed-by:%s org:%s -author:%s updated:%s..%s", login, org, login, f, t))
+			reviews[m] = n
+			return err
+		}
+		n, err := countGQL(fmt.Sprintf("is:issue author:%s org:%s created:%s..%s", login, org, f, t))
+		issues[m] = n
+		return err
+	}, func(i, done int) { rep("counts", done, 24, monthName(year, i/2)) })
+	if err != nil {
+		return nil, fmt.Errorf("revisiones: %v", err)
+	}
+
+	// 3. Commits por repo
+	repos, err := orgRepos(org)
+	if err != nil {
+		return nil, fmt.Errorf("repos de %s: %v", org, err)
+	}
+	perRepo := make([]map[string]int, len(repos))
+	err = parallel(len(repos), 6, func(i int) error {
+		d, err := commitDays(repos[i], login, year)
+		perRepo[i] = d
+		return err
+	}, func(i, done int) { rep("commits", done, len(repos), repos[i]) })
+	if err != nil {
+		return nil, fmt.Errorf("commits: %v", err)
+	}
+
+	rv := &Review{Login: login, Org: org, Year: year, FetchedAt: time.Now().Format(time.RFC3339), PRs: []PR{}, DayCommits: map[string]int{}}
+	commitsM := make([]int, 12)
+	repoM := make([]map[string]int, 12)
+	for m := range repoM {
+		repoM[m] = map[string]int{}
+	}
+	for i, days := range perRepo {
+		for day, n := range days {
+			rv.DayCommits[day] += n
+			m := int(day[5]-'0')*10 + int(day[6]-'0') - 1
+			if m >= 0 && m < 12 {
+				commitsM[m] += n
+				repoM[m][repos[i]] += n
+			}
+		}
+	}
+	for m := 0; m < 12; m++ {
+		rv.PRs = append(rv.PRs, prsByMonth[m]...)
+		rv.Contrib[m] = MonthContrib{Commits: commitsM[m], Issues: issues[m], PRs: len(prsByMonth[m]), Reviews: reviews[m]}
+		for r, n := range repoM[m] {
+			rv.CommitRepos[m] = append(rv.CommitRepos[m], RepoCount{Repo: r, Count: n})
+		}
+		sort.Slice(rv.CommitRepos[m], func(i, j int) bool { return rv.CommitRepos[m][i].Count > rv.CommitRepos[m][j].Count })
 	}
 	return rv, nil
 }
