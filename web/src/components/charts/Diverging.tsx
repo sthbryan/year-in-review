@@ -12,7 +12,8 @@ export function Diverging({ buckets, t, label, id, w = 600, h = 260 }: {
   const iw = W - pl - pr, ih = H - pt - pb;
   const { top } = axis(Math.max(1, ...buckets.flatMap((b) => [b.add, b.del])));
   const mid = pt + ih / 2, half = ih / 2;
-  const slot = iw / buckets.length, bw = Math.min(slot * 0.32, 26);
+  const slot = iw / buckets.length, bw = Math.min(slot * 0.42, 30);
+
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       <defs>
@@ -33,9 +34,9 @@ export function Diverging({ buckets, t, label, id, w = 600, h = 260 }: {
         return (
           <g key={i} class={b.go ? 'clickable' : undefined} data-go={b.go} tabindex={b.go ? 0 : undefined} role={b.go ? 'button' : undefined} aria-label={b.go ? (b.tip || b.label) : undefined}>
             <rect class="hit" x={x0} y={pt} width={slot} height={ih} fill="transparent" data-tip={b.tip || b.label} />
-            {ha > 0 ? <rect class="bar" style={{ '--d': `${i * 28}ms` }} x={cx - bw - 1} y={mid - ha} width={bw} height={ha} rx="2" fill={INK}
+            {ha > 0 ? <rect class="bar" style={{ '--d': `${i * 28}ms` }} x={cx - bw - 1} y={mid - ha} width={bw} height={ha} rx="3" fill={INK}
               data-tip={`${b.tip || b.label}\n+${fmt(b.add, 'en')} ${t('lines')}`} /> : null}
-            {hd > 0 ? <rect class="bar" style={{ '--d': `${i * 28}ms` }} x={cx + 1} y={mid} width={bw} height={hd} rx="2" fill={`url(#dither-${id}-del)`}
+            {hd > 0 ? <rect class="bar" style={{ '--d': `${i * 28}ms` }} x={cx + 1} y={mid} width={bw} height={hd} rx="3" fill={`url(#dither-${id}-del)`}
               data-tip={`${b.tip || b.label}\n−${fmt(b.del, 'en')} ${t('lines')}`} /> : null}
             {b.label ? <text x={cx} y={H - 8} text-anchor="middle" font-family={MONO} font-size="10.5" fill={MUTED}>{b.label}</text> : null}
           </g>
