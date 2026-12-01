@@ -10,7 +10,8 @@ h1,h2{text-wrap:balance}
 /* One spread, centered: the sidebar and the report travel together, so a wide
    window gets equal paper on both sides instead of a column glued to the left. */
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;max-width:1472px;margin:0 auto}
-aside{padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px}
+/* The year list is however long the account is: scroll the rail, not the page. */
+aside{padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px;overflow-y:auto;overscroll-behavior:contain}
 /* The measure itself: 1240 of report inside the 1472 spread. */
 main{width:100%;max-width:1240px;padding:40px clamp(24px,4vw,48px) 80px;min-width:0}
 

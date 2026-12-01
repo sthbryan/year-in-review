@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -88,6 +89,8 @@ type App struct {
 	Now   func() time.Time
 	// LoadOrgs lists the orgs the gh session can see (injectable for tests).
 	LoadOrgs func() ([]string, error)
+	// LoadYears lists the years the account contributed in (injectable for tests).
+	LoadYears func() ([]int, error)
 
 	mu   sync.Mutex
 	jobs map[string]*job
@@ -95,6 +98,10 @@ type App struct {
 	orgsMu sync.Mutex
 	orgs   []string
 	orgsAt time.Time
+
+	yearsMu sync.Mutex
+	years   []int
+	yearsAt time.Time
 
 	dist fs.FS
 }
@@ -219,16 +226,60 @@ func (a *App) Organizations() ([]string, string) {
 }
 
 func (a *App) meta(w http.ResponseWriter, r *http.Request) {
-	years := []int{}
-	for y := a.Now().Year(); y >= 2020; y-- {
-		years = append(years, y)
-	}
+	years, yearsMsg := a.Years()
 	orgs, errMsg := a.Organizations()
 	out := map[string]any{"login": a.Login, "orgs": orgs, "years": years}
 	if errMsg != "" {
 		out["orgsError"] = errMsg
 	}
+	if yearsMsg != "" {
+		out["yearsError"] = yearsMsg
+	}
 	writeJSON(w, 200, out)
+}
+
+// Years lists the years the sidebar offers: the account's own contribution
+// years from GitHub, plus the year in progress. Cached with the org list.
+func (a *App) Years() ([]int, string) {
+	a.yearsMu.Lock()
+	if a.years != nil && a.Now().Sub(a.yearsAt) < orgsTTL {
+		list := a.years
+		a.yearsMu.Unlock()
+		return list, ""
+	}
+	a.yearsMu.Unlock()
+
+	load := a.LoadYears
+	if load == nil {
+		load = github.Years
+	}
+	list, err := load()
+	msg := ""
+	if err != nil {
+		msg = err.Error()
+	}
+
+	now := a.Now().Year()
+	years := []int{now}
+	seen := map[int]bool{now: true}
+	for _, y := range list {
+		// A year in the future is not a year anyone contributed in.
+		if y < now && y >= 2000 && !seen[y] {
+			seen[y] = true
+			years = append(years, y)
+		}
+	}
+	sort.Sort(sort.Reverse(sort.IntSlice(years)))
+
+	a.yearsMu.Lock()
+	defer a.yearsMu.Unlock()
+	if err == nil {
+		a.years, a.yearsAt = years, a.Now()
+	} else if a.years == nil {
+		// The lookup failed: this year is still real, the rest is unknown.
+		a.years = years
+	}
+	return a.years, msg
 }
 
 // review: 200 with the year's data, or 202 with progress while reading.

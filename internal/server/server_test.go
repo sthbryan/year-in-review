@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 	"time"
 
@@ -17,7 +18,9 @@ func testApp(t *testing.T) *App {
 		Login:    "sthbryan",
 		Now:      func() time.Time { return time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC) },
 		LoadOrgs: func() ([]string, error) { return []string{"Abaco-Tech", "other-org"}, nil },
-		jobs:     map[string]*job{},
+		// Unsorted on purpose: the handler owns the order it serves.
+		LoadYears: func() ([]int, error) { return []int{2024, 2025, 2025}, nil },
+		jobs:      map[string]*job{},
 	}
 }
 
@@ -62,8 +65,44 @@ func TestMeta(t *testing.T) {
 	if body.Login != "sthbryan" || len(body.Orgs) != 2 || body.Orgs[0] != "Abaco-Tech" {
 		t.Fatalf("meta = %+v", body)
 	}
-	if len(body.Years) == 0 || body.Years[0] != 2026 {
-		t.Fatalf("years = %v", body.Years)
+	if want := []int{2026, 2025, 2024}; !reflect.DeepEqual(body.Years, want) {
+		t.Fatalf("years = %v, want %v", body.Years, want)
+	}
+}
+
+// The years come from the account, and the year in progress is always offered
+// even when the calendar has nothing for it yet.
+func TestMetaYearsFromAccount(t *testing.T) {
+	a := testApp(t)
+	a.LoadYears = func() ([]int, error) { return []int{2023, 1999}, nil }
+	rec := httptest.NewRecorder()
+	a.meta(rec, httptest.NewRequest(http.MethodGet, "/api/meta", nil))
+	var body struct {
+		Years []int `json:"years"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if want := []int{2026, 2023}; !reflect.DeepEqual(body.Years, want) {
+		t.Fatalf("years = %v, want %v", body.Years, want)
+	}
+}
+
+// A failed lookup must not invent a range: this year, and the reason.
+func TestMetaYearsError(t *testing.T) {
+	a := testApp(t)
+	a.LoadYears = func() ([]int, error) { return nil, errOrgs }
+	rec := httptest.NewRecorder()
+	a.meta(rec, httptest.NewRequest(http.MethodGet, "/api/meta", nil))
+	var body struct {
+		Years []int  `json:"years"`
+		Err   string `json:"yearsError"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(body.Years, []int{2026}) || body.Err == "" {
+		t.Fatalf("years = %v, err = %q", body.Years, body.Err)
 	}
 }
 

@@ -56,7 +56,10 @@ passes ~200, split the component or package.
 
 ## API
 
-- `GET /api/meta` → `{login, orgs, years}` (`orgsError` when the lookup failed).
+- `GET /api/meta` → `{login, orgs, years}` (`orgsError` / `yearsError` when a
+  lookup failed). Years are the account's own contribution years from GitHub
+  (`viewer.contributionsCollection.contributionYears`) plus the year in progress;
+  there is no assumed range.
 - `GET /api/review?org=<org>&year=<year>` → 200 with the year, or 202 with
   progress while it reads. `org` is required; there is no server default.
   `&refresh=1` forces a re-read from GitHub.
