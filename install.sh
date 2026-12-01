@@ -5,14 +5,16 @@
 #   VERSION=v0.1.0 sh install.sh                 # pin a release
 #   BIN_DIR=/usr/local/bin sh install.sh          # other target dir
 #
-# Piped install (repo is private, so the download needs a token):
+# Piped install (repo is private, so the download needs a token). Quote the URL:
+# in zsh an unquoted ? is a glob and gives "no matches found".
 #
 #   curl -fsSL -H "Authorization: Bearer $(gh auth token)" \
 #     -H "Accept: application/vnd.github.raw" \
-#     https://api.github.com/repos/sthbryan/year-in-review/contents/install.sh?ref=main | sh
+#     "https://api.github.com/repos/sthbryan/year-in-review/contents/install.sh" | sh
 #
-# Token resolution: $GITHUB_TOKEN / $GH_TOKEN, else `gh auth token`. The tool
-# itself needs the gh CLI at runtime anyway (`gh auth login`).
+# Token resolution: $GITHUB_TOKEN / $GH_TOKEN, else `gh auth token`. It is only
+# needed while the repo is private; without one the anonymous API is used (works
+# once the repo is public). The tool itself needs gh at runtime (`gh auth login`).
 set -eu
 
 REPO="${REPO:-sthbryan/year-in-review}"
@@ -34,13 +36,11 @@ TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
 if [ -z "$TOKEN" ] && command -v gh >/dev/null 2>&1; then
   TOKEN="$(gh auth token 2>/dev/null || true)"
 fi
-if [ -z "$TOKEN" ]; then
-  echo "$REPO is private: set GITHUB_TOKEN or run 'gh auth login' first." >&2
-  exit 1
-fi
+# Optional: a public repo needs no token. Passed as `curl ... -H "$AUTH"`, so an
+# empty value is just an empty header.
+AUTH="Authorization: Bearer $TOKEN"
 
 API="https://api.github.com/repos/$REPO"
-AUTH="Authorization: Bearer $TOKEN"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -48,7 +48,11 @@ fetch() { # fetch <url> <dest>
   try=1
   until curl -fsSL -H "$AUTH" -H "Accept: application/vnd.github+json" \
     -o "$2" "$1"; do
-    [ "$try" -ge 3 ] && { echo "Failed to fetch $1" >&2; exit 1; }
+    if [ "$try" -ge 3 ]; then
+      echo "Failed to fetch $1" >&2
+      [ -n "$TOKEN" ] || echo "$REPO is private: set GITHUB_TOKEN or run 'gh auth login'." >&2
+      exit 1
+    fi
     try=$((try + 1))
     echo "Retrying ($try/3)..." >&2
     sleep 3

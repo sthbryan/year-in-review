@@ -11,8 +11,12 @@ One command, straight into `~/.local/bin`:
 ```sh
 curl -fsSL -H "Authorization: Bearer $(gh auth token)" \
   -H "Accept: application/vnd.github.raw" \
-  https://api.github.com/repos/sthbryan/year-in-review/contents/install.sh?ref=main | sh
+  "https://api.github.com/repos/sthbryan/year-in-review/contents/install.sh" | sh
 ```
+
+Keep the URL quoted: in zsh an unquoted `?` is a glob, so a `...install.sh?ref=main`
+form fails with `no matches found`. No query param is needed anyway — the
+contents endpoint serves the default branch.
 
 The repo is private, so the download carries your `gh` token. The script grabs
 the latest release, verifies `checksums.txt`, and installs the binary
