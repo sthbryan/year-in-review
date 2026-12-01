@@ -6,7 +6,9 @@ import type { Lang } from '../i18n';
 
 export interface StatItem { l: string; v: string; raw?: number; big?: boolean; sign?: string; cls?: string; d?: Status }
 
-function CountUp({ target, isBig, sign, lang }: { target: number; isBig: boolean; sign: string; lang: Lang }) {
+function CountUp({ target, isBig, sign, lang, cls }: {
+  target: number; isBig: boolean; sign: string; lang: Lang; cls: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -22,7 +24,7 @@ function CountUp({ target, isBig, sign, lang }: { target: number; isBig: boolean
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
   }, [target, isBig, sign, lang]);
-  return <div class="v" ref={ref}>{sign + (isBig ? big(target) : fmt(target, lang))}</div>;
+  return <div class={`v ${cls}`} ref={ref}>{sign + (isBig ? big(target) : fmt(target, lang))}</div>;
 }
 
 export function StatsRow({ items, lang }: { items: StatItem[]; lang: Lang }): JSX.Element {
@@ -31,8 +33,8 @@ export function StatsRow({ items, lang }: { items: StatItem[]; lang: Lang }): JS
       {items.map((x, i) => (
         <div class="stat rise" style={{ '--d': `${80 + i * 60}ms` }} key={x.l}>
           {x.raw != null
-            ? <CountUp target={x.raw} isBig={!!x.big} sign={x.sign || ''} lang={lang} />
-            : <div class="v">{x.v}</div>}
+            ? <CountUp target={x.raw} isBig={!!x.big} sign={x.sign || ''} lang={lang} cls={x.cls || ''} />
+            : <div class={`v ${x.cls || ''}`}>{x.v}</div>}
           <div class="l">{x.d ? <i class="dot" style={{ background: SCOLOR[x.d] }}></i> : null}{x.l}</div>
         </div>
       ))}

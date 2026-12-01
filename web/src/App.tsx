@@ -154,8 +154,10 @@ document.addEventListener('mouseover', (e) => {
   const tip = document.getElementById('tip');
   if (!tip) return;
   const el = (e.target as Element).closest?.('[data-tip]');
-  if (!el) { tip.classList.remove('on'); return; }
-  tip.textContent = el.getAttribute('data-tip');
+  const text = el?.getAttribute('data-tip');
+  // An empty tooltip used to render as a small black bar at the cursor.
+  if (!text) { tip.classList.remove('on'); tip.textContent = ''; return; }
+  tip.textContent = text;
   tip.classList.add('on');
 });
 document.addEventListener('mousemove', (e) => {
