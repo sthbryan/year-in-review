@@ -18,6 +18,7 @@ type PR struct {
 	URL          string  `json:"url"`
 	Repository   struct {
 		NameWithOwner string `json:"nameWithOwner"`
+		IsPrivate     bool   `json:"isPrivate"`
 	} `json:"repository"`
 }
 
@@ -29,10 +30,12 @@ type MonthContrib struct {
 	Reviews int `json:"reviews"`
 }
 
-// RepoCount counts contributions per repo within a month.
+// RepoCount counts contributions per repo within a month. Private is carried
+// so the front can mark the repo (and hide its name on a shared card).
 type RepoCount struct {
-	Repo  string `json:"repo"`
-	Count int    `json:"count"`
+	Repo    string `json:"repo"`
+	Count   int    `json:"count"`
+	Private bool   `json:"private,omitempty"`
 }
 
 // Review is the full year consumed by the front.

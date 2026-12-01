@@ -4,10 +4,10 @@ export interface PR {
   number: number; title: string; state: string; isDraft: boolean;
   createdAt: string; mergedAt: string | null; closedAt: string | null;
   additions: number; deletions: number; changedFiles: number; url: string;
-  repository: { nameWithOwner: string };
+  repository: { nameWithOwner: string; isPrivate?: boolean };
 }
 export interface MonthContrib { commits: number; issues: number; prs: number; reviews: number }
-export interface RepoCount { repo: string; count: number }
+export interface RepoCount { repo: string; count: number; private?: boolean }
 export interface Review {
   login: string; org: string; year: number; fetchedAt: string; cached: boolean;
   prs: PR[]; contrib: MonthContrib[]; commitRepos: RepoCount[][];

@@ -17,7 +17,9 @@ export function ProjectRows({ list, repo, lang, t, onPick }: {
         return (
           <button key={x.repo} class={`proj${repo === x.repo ? ' on' : ''} rise`} style={{ '--d': `${i * 30}ms` }}
             onClick={() => onPick(repo === x.repo ? null : x.repo)}>
-            <span class="pn">{short(x.repo)}<small>{x.repo.split('/')[0]}</small></span>
+            <span class="pn">{short(x.repo)}<small>{x.repo.split('/')[0]} ·{" "}
+              <span class={`pt${x.private ? ' priv' : ''}`}>{x.private ? t('repoPrivate') : t('repoPublic')}</span>
+            </small></span>
             <span class="pb">
               <span style={{ width: `${pw}%`, background: 'var(--chart)', animationDelay: `${i * 30}ms` }}></span>
               <span style={{ width: `${w - pw}%`, background: 'var(--chart-soft)', animationDelay: `${i * 30 + 120}ms` }}></span>

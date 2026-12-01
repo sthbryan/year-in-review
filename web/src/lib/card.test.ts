@@ -71,6 +71,23 @@ describe('cardModel', () => {
   });
 });
 
+describe('cardModel privacy', () => {
+  it('does not name a private main project on a card that gets posted', () => {
+    const secret: Review = {
+      ...rv,
+      prs: [{ ...rv.prs[0], repository: { nameWithOwner: 'acme/secret', isPrivate: true } }],
+      commitRepos: Array(12).fill([]),
+    };
+    const m = cardModel(secret, 2025, 'en', t);
+    expect(m.notes[1]).toEqual({ label: 'Main project', value: 'a private project' });
+    expect(JSON.stringify(m.notes)).not.toContain('secret');
+  });
+
+  it('still names a public one', () => {
+    expect(cardModel(rv, 2025, 'en', t).notes[1].value).toBe('api');
+  });
+});
+
 describe('cardFilename', () => {
   it('names one file per year and account', () => {
     expect(cardFilename(rv, 2025)).toBe('yir-2025-octocat-acme.png');

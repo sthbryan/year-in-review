@@ -74,7 +74,8 @@ export function cardModel(rv: Review, year: number, lang: Lang, t: T): CardModel
 
   const notes: CardNote[] = [
     { label: t('busiest'), value: mName(busiest.m, lang) },
-    { label: t('mainProject'), value: top ? top.repo.split('/')[1] : '—' },
+    // The card is the thing that gets posted: a private repo is not named on it.
+    { label: t('mainProject'), value: top ? (top.private ? t('privateProject') : top.repo.split('/')[1]) : '—' },
     { label: t('biggestPR'), value: biggest ? `#${biggest.number}` : '—' },
   ];
 

@@ -64,4 +64,14 @@ describe('monthTotals / projects', () => {
     expect(list[0].repo).toBe('org/b');
     expect(list).toHaveLength(2);
   });
+
+  it('a repo is private when either source says so', () => {
+    const list = projects(
+      [pr({ repository: { nameWithOwner: 'org/secret', isPrivate: true } }), pr({ number: 2 })],
+      [[{ repo: 'org/b', count: 300, private: true }]],
+    );
+    expect(list.find((x) => x.repo === 'org/secret')?.private).toBe(true);
+    expect(list.find((x) => x.repo === 'org/b')?.private).toBe(true); // commits only
+    expect(list.find((x) => x.repo === 'org/a')?.private).toBe(false);
+  });
 });

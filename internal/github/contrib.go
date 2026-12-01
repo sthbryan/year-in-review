@@ -18,8 +18,9 @@ import (
 
 type monthStats struct {
 	Commits, PRs, Issues, Reviews int
-	Days                          map[string]int // "YYYY-MM-DD" -> commits
-	Repos                         map[string]int // "owner/name" -> commits
+	Days                          map[string]int  // "YYYY-MM-DD" -> commits
+	Repos                         map[string]int  // "owner/name" -> commits
+	Private                       map[string]bool // "owner/name" -> private
 }
 
 type ccMonth struct {
@@ -33,6 +34,7 @@ type ccMonth struct {
 type ccRepo struct {
 	Repository struct {
 		NameWithOwner string `json:"nameWithOwner"`
+		IsPrivate     bool   `json:"isPrivate"`
 	} `json:"repository"`
 	Contributions struct {
 		Nodes []struct {
@@ -56,7 +58,7 @@ func contributionsQuery(login, orgID string, year int) string {
 		q += fmt.Sprintf(`m%d:contributionsCollection(%sfrom:"%sT00:00:00Z",to:"%sT23:59:59Z")`+
 			`{totalCommitContributions totalPullRequestContributions totalIssueContributions `+
 			`totalPullRequestReviewContributions commitContributionsByRepository(maxRepositories:100)`+
-			`{repository{nameWithOwner} contributions(first:100){nodes{occurredAt commitCount}}}}`,
+			`{repository{nameWithOwner isPrivate} contributions(first:100){nodes{occurredAt commitCount}}}}`,
 			m, scope, from, to)
 	}
 	return q + "}}"
@@ -79,7 +81,7 @@ func parseContributions(s string) ([]monthStats, error) {
 	for m := 0; m < 12; m++ {
 		cm, ok := out.Data.User[fmt.Sprintf("m%d", m)]
 		if !ok {
-			months[m] = monthStats{Days: map[string]int{}, Repos: map[string]int{}}
+			months[m] = monthStats{Days: map[string]int{}, Repos: map[string]int{}, Private: map[string]bool{}}
 			continue
 		}
 		st := monthStats{
@@ -89,6 +91,7 @@ func parseContributions(s string) ([]monthStats, error) {
 			Reviews: cm.TotalPullRequestReviewContributions,
 			Days:    map[string]int{},
 			Repos:   map[string]int{},
+			Private: map[string]bool{},
 		}
 		for _, r := range cm.CommitContributionsByRepository {
 			for _, n := range r.Contributions.Nodes {
@@ -99,6 +102,9 @@ func parseContributions(s string) ([]monthStats, error) {
 					st.Days[n.OccurredAt[:10]] += n.CommitCount
 				}
 				st.Repos[r.Repository.NameWithOwner] += n.CommitCount
+				if r.Repository.IsPrivate {
+					st.Private[r.Repository.NameWithOwner] = true
+				}
 			}
 		}
 		months[m] = st

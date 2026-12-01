@@ -65,20 +65,26 @@ export function yearTotals(data: Review, year: number) {
   return acc;
 }
 
-export interface Project { repo: string; prs: number; commits: number; add: number; del: number; merged: number }
+export interface Project { repo: string; prs: number; commits: number; add: number; del: number; merged: number; private: boolean }
 export function projects(prs: PR[], commitLists: RepoCount[][]): Project[] {
   const map = new Map<string, Project>();
   const get = (r: string) => {
     let x = map.get(r);
-    if (!x) { x = { repo: r, prs: 0, commits: 0, add: 0, del: 0, merged: 0 }; map.set(r, x); }
+    if (!x) { x = { repo: r, prs: 0, commits: 0, add: 0, del: 0, merged: 0, private: false }; map.set(r, x); }
     return x;
   };
   for (const p of prs) {
     const x = get(p.repository.nameWithOwner);
     x.prs++; x.add += p.additions; x.del += p.deletions;
     if (p.mergedAt) x.merged++;
+    if (p.repository.isPrivate) x.private = true;
   }
-  for (const list of commitLists) for (const rc of list || []) get(rc.repo).commits += rc.count;
+  // A repo can arrive through commits only: either source may know it is private.
+  for (const list of commitLists) for (const rc of list || []) {
+    const x = get(rc.repo);
+    x.commits += rc.count;
+    if (rc.private) x.private = true;
+  }
   return [...map.values()].sort((a, b) => (b.prs + b.commits) - (a.prs + a.commits));
 }
 

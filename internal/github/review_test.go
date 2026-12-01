@@ -79,8 +79,9 @@ func TestAssemble(t *testing.T) {
 	months := make([]monthStats, 12)
 	months[0] = monthStats{
 		Commits: 6, Issues: 1, Reviews: 2,
-		Days:  map[string]int{"2026-01-05": 4, "2026-01-06": 2},
-		Repos: map[string]int{"org/a": 5, "org/b": 1},
+		Days:    map[string]int{"2026-01-05": 4, "2026-01-06": 2},
+		Repos:   map[string]int{"org/a": 5, "org/b": 1},
+		Private: map[string]bool{"org/b": true},
 	}
 	prs := []PR{
 		{Number: 2, Title: "segundo", CreatedAt: "2026-01-20T10:00:00Z"},
@@ -98,6 +99,9 @@ func TestAssemble(t *testing.T) {
 	}
 	if len(rv.CommitRepos[0]) != 2 || rv.CommitRepos[0][0].Repo != "org/a" || rv.CommitRepos[0][0].Count != 5 {
 		t.Fatalf("commitRepos enero = %+v", rv.CommitRepos[0])
+	}
+	if rv.CommitRepos[0][0].Private || !rv.CommitRepos[0][1].Private {
+		t.Fatalf("privacidad de commitRepos = %+v", rv.CommitRepos[0])
 	}
 }
 

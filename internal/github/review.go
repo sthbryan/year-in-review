@@ -40,7 +40,7 @@ func assemble(login, org string, year int, fetchedAt string, prs []PR, months []
 		rv.Contrib[m] = MonthContrib{Commits: st.Commits, Issues: st.Issues, Reviews: st.Reviews}
 		for repo, n := range st.Repos {
 			if n > 0 {
-				rv.CommitRepos[m] = append(rv.CommitRepos[m], RepoCount{Repo: repo, Count: n})
+				rv.CommitRepos[m] = append(rv.CommitRepos[m], RepoCount{Repo: repo, Count: n, Private: st.Private[repo]})
 			}
 		}
 		sort.Slice(rv.CommitRepos[m], func(i, j int) bool {
