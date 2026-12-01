@@ -107,6 +107,7 @@ func (a *App) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/meta", a.meta)
 	mux.HandleFunc("/api/review", a.review)
+	mux.HandleFunc("/api/stream", a.stream)
 	mux.HandleFunc("/", a.static)
 	return mux
 }
@@ -219,14 +220,8 @@ func (a *App) meta(w http.ResponseWriter, r *http.Request) {
 // review: 200 with the year's data, or 202 with progress while reading.
 // The organization is required; there is no server-side default.
 func (a *App) review(w http.ResponseWriter, r *http.Request) {
-	org := strings.TrimSpace(r.URL.Query().Get("org"))
-	if org == "" {
-		writeJSON(w, 400, map[string]string{"error": "missing org"})
-		return
-	}
-	year, err := strconv.Atoi(r.URL.Query().Get("year"))
-	if err != nil || year < 2000 || year > a.Now().Year() {
-		writeJSON(w, 400, map[string]string{"error": "invalid year"})
+	org, year, ok := a.target(w, r)
+	if !ok {
 		return
 	}
 	j := a.getJob(org, year, r.URL.Query().Get("refresh") == "1")
