@@ -3,25 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Year in Review</title>
-<meta name="description" content="Your year on GitHub: pull requests, commits and reviews by month and project.">
-<meta name="theme-color" content="#f5f3ee">
-<meta name="color-scheme" content="light">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235443c9'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2.5' fill='%23fff'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2.5' fill='%23fff' opacity='.5'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2.5' fill='%23fff' opacity='.5'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2.5' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
-    <script>
-      // Apply the stored theme before the first paint; App keeps it in sync after.
-      (function () {
-        try {
-          var t = localStorage.getItem('yir-theme');
-          var dark = t === 'dark' || ((t === null || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        } catch (e) {}
-      })();
-    </script>
-  </head>
+
+<title>Year in Review — your year on GitHub</title>
+<meta name="description" content="Your year on GitHub as a report: pull requests, commits, reviews and projects, month by month. It reads your own gh session, and nothing leaves the machine.">
+<meta name="author" content="Bryan Villafuerte">
+<meta name="application-name" content="Year in Review">
+<meta name="robots" content="index,follow">
+
+<!-- One page, two grounds: the browser chrome follows the theme the reader picks. -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+
+<!-- Social cards. og:url and og:image belong here the moment the app has a URL:
+     both have to be absolute, and today it is served from 127.0.0.1. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Year in Review">
+<meta property="og:title" content="Year in Review — your year on GitHub">
+<meta property="og:description" content="Pull requests, commits, reviews and projects, month by month, in one report. Reads your own gh session; nothing leaves the machine.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Year in Review — your year on GitHub">
+<meta name="twitter:description" content="Pull requests, commits, reviews and projects, month by month, in one report. Reads your own gh session; nothing leaves the machine.">
+
+<link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/geist-mono-var.woff2" as="font" type="font/woff2" crossorigin>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Year in Review",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Linux, Windows",
+  "description": "Your year on GitHub as a report: pull requests, commits, reviews and projects, month by month.",
+  "url": "https://github.com/sthbryan/year-in-review",
+  "author": { "@type": "Person", "name": "Bryan Villafuerte" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
+<script>
+  // Apply the stored theme before the first paint; App keeps it in sync after.
+  (function () {
+    try {
+      var t = localStorage.getItem('yir-theme');
+      var dark = t === 'dark' || ((t === null || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    } catch (e) {}
+  })();
+</script>
+</head>
 <body>
 <div id="app"></div>
 <script type="module" src="/src/main.tsx"></script>

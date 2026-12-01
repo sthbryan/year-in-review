@@ -1,0 +1,14 @@
+{
+  "name": "Year in Review",
+  "short_name": "yir",
+  "description": "Your year on GitHub: pull requests, commits, reviews and projects, by month.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#f5f3ee",
+  "theme_color": "#5443c9",
+  "lang": "en",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
