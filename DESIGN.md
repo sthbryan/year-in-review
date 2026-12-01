@@ -95,6 +95,10 @@ a blur — the page has no drop shadows except the tooltip and hover lifts.
   upward as the only floating surface in the rail.
 - **Stats:** one surface divided by hairlines, not six floating cards.
 - **Tables:** sticky header, hairline rows, hover tint `#faf9f7`.
+- **Footer:** the report's colophon, and a real `<footer>`: the mark, then a
+  labelled definition list that answers what the numbers count and where a day
+  begins, then the signature and a back-to-top control. Sentences, not formulas;
+  no rule above it — space and the mark separate it from the data.
 
 ## Dither
 

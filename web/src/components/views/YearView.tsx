@@ -15,6 +15,7 @@ import { CardDialog } from '../chrome/CardDialog';
 import { cardFilename, cardModel } from '../../lib/card';
 import { summary, summaryFilename } from '../../lib/summary';
 import { ProjectRows } from './ProjectRows';
+import { Footer } from '../chrome/Footer';
 import type { Lang } from '../../i18n';
 
 const TOP_PROJECTS = 5;
@@ -149,7 +150,7 @@ export function YearView({ data, year, lang, t, onGo, pending }: {
           })}
         </div>
       </section>
-      <p class="foot">{t('footYear', { org: data.org })}</p>
+      <Footer org={data.org} t={t} />
       {card ? (
         <CardDialog model={card} filename={cardFilename(data, year)} t={t}
           onClose={() => { setCard(null); cardBtn.current?.focus(); }} />

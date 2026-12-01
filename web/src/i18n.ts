@@ -44,8 +44,14 @@ const en = {
   prWord: 'PRs', contributionsWord: 'contributions', peak: 'Peak', theme: 'Theme',
   shareCard: 'Share card', downloadPng: 'Download PNG', close: 'Close', markdown: 'Markdown',
   cardHint: 'PNG · 1200×630', cardAlt: 'Share card of {y}', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark',
-  footYear: 'Contributions = PRs created + commits + PRs from others you reviewed + issues, inside {org}. Reviews count by the PR\'s last update. Lines count PRs only. Months use UTC.',
-  footMonth: 'Contributions = PRs created + commits + PRs from others you reviewed + issues, inside {org}. Reviews count by the PR\'s last update. Lines count PRs only.',
+  footLead: 'How the numbers add up',
+  footLContrib: 'Contributions', footLLines: 'Lines', footLReviews: 'Reviews', footLDates: 'Dates',
+  footContrib: 'Everything you did in {org}: pull requests opened, commits pushed, reviews given, issues filed.',
+  footLines: 'Counted from pull requests, not commits — otherwise every change would say it twice.',
+  footReviews: 'Credited to the day the pull request was last touched, not the day you opened it.',
+  footDates: 'All dates are UTC. A late night counts as tomorrow.',
+  footSig: 'Read from your own GitHub session. Nothing leaves this machine.',
+  footTop: 'Back to top',
 };
 
 type Dict = typeof en;
@@ -92,8 +98,14 @@ const es: Dict = {
   prWord: 'PRs', contributionsWord: 'aportaciones', peak: 'Pico', theme: 'Tema',
   shareCard: 'Compartir tarjeta', downloadPng: 'Descargar PNG', close: 'Cerrar', markdown: 'Markdown',
   cardHint: 'PNG · 1200×630', cardAlt: 'Tarjeta de {y}', themeAuto: 'Auto', themeLight: 'Claro', themeDark: 'Oscuro',
-  footYear: 'Aportaciones = PRs creados + commits + PRs de otros que revisaste + issues, dentro de {org}. Las revisiones se cuentan por la última actualización del PR. Las líneas cuentan solo PRs. Los meses usan UTC.',
-  footMonth: 'Aportaciones = PRs creados + commits + PRs de otros que revisaste + issues, dentro de {org}. Las revisiones se cuentan por la última actualización del PR. Las líneas cuentan solo PRs.',
+  footLead: 'Cómo se suman los números',
+  footLContrib: 'Contribuciones', footLLines: 'Líneas', footLReviews: 'Reviews', footLDates: 'Fechas',
+  footContrib: 'Todo lo que hiciste en {org}: pull requests abiertos, commits, reviews e issues.',
+  footLines: 'Se cuentan desde los pull requests, no desde los commits: si no, cada cambio diría dos veces.',
+  footReviews: 'Cuentan el día en que el pull request se tocó por última vez, no el día en que lo abriste.',
+  footDates: 'Todo va en UTC: una noche larga cuenta como el día siguiente.',
+  footSig: 'Leído desde tu propia sesión de GitHub. Nada sale de esta máquina.',
+  footTop: 'Volver arriba',
 };
 
 export const DICT: Record<Lang, Dict> = { en, es };

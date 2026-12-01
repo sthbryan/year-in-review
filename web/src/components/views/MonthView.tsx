@@ -9,6 +9,7 @@ import { Legend, LegendLines } from '../charts/Legend';
 import type { Seg } from '../charts/types';
 import { DitherVeil } from '../art/DitherVeil';
 import { ProjectRows } from './ProjectRows';
+import { Footer } from '../chrome/Footer';
 import type { Lang } from '../../i18n';
 
 const SEG_STATUS: Seg[] = STATUSES.map((k) => ({ key: k, name: STATUS_KEY[k], color: SCOLOR[k] }));
@@ -128,7 +129,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
           </div>
         ) : <div class="empty-msg">{t('nothingFilter')}</div>}
       </section>
-      <p class="foot">{t('footMonth', { org: data.org })}</p>
+      <Footer org={data.org} t={t} />
     </div>
   );
 }
