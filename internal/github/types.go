@@ -1,9 +1,9 @@
-// Package github lee el año de un usuario en una organización vía la CLI gh.
+// Package github reads a user's year in an organization via the gh CLI.
 package github
 
 import "time"
 
-// PR es un pull request creado por el usuario en la org.
+// PR is a pull request created by the user in the org.
 type PR struct {
 	Number       int     `json:"number"`
 	Title        string  `json:"title"`
@@ -21,7 +21,7 @@ type PR struct {
 	} `json:"repository"`
 }
 
-// MonthContrib agrega un mes: commits, issues, PRs creados y revisiones.
+// MonthContrib aggregates a month: commits, issues, PRs opened and reviews.
 type MonthContrib struct {
 	Commits int `json:"commits"`
 	Issues  int `json:"issues"`
@@ -29,13 +29,13 @@ type MonthContrib struct {
 	Reviews int `json:"reviews"`
 }
 
-// RepoCount cuenta contribuciones por repo dentro de un mes.
+// RepoCount counts contributions per repo within a month.
 type RepoCount struct {
 	Repo  string `json:"repo"`
 	Count int    `json:"count"`
 }
 
-// Review es el año completo que consume el front.
+// Review is the full year consumed by the front.
 type Review struct {
 	Login       string           `json:"login"`
 	Org         string           `json:"org"`
@@ -45,9 +45,9 @@ type Review struct {
 	PRs         []PR             `json:"prs"`
 	Contrib     [12]MonthContrib `json:"contrib"`
 	CommitRepos [12][]RepoCount  `json:"commitRepos"`
-	DayCommits  map[string]int   `json:"dayCommits"` // "YYYY-MM-DD" -> commits del día
+	DayCommits  map[string]int   `json:"dayCommits"` // "YYYY-MM-DD" -> commits that day
 	LoadedAt    time.Time        `json:"-"`
 }
 
-// Reporter avisa del avance: fase, pasos terminados, total y detalle.
+// Reporter reports progress: phase, steps done, total and detail.
 type Reporter func(phase string, done, total int, detail string)

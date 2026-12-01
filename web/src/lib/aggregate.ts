@@ -1,4 +1,4 @@
-// Agregaciones puras sobre los PRs de un año. Sin DOM: testeables con vitest.
+// Pure aggregations over a year's PRs. No DOM: testable with vitest.
 import type { PR, Review, RepoCount } from '../api';
 
 export type Status = 'merged' | 'open' | 'draft' | 'closed';
@@ -82,7 +82,7 @@ export function projects(prs: PR[], commitLists: RepoCount[][]): Project[] {
   return [...map.values()].sort((a, b) => (b.prs + b.commits) - (a.prs + a.commits));
 }
 
-/** progreso global 0..1 a partir de la fase actual (para el loader). */
+/** Global 0..1 progress from the current phase (for the loader). */
 export function overall(p: { phase: string; done: number; total: number }) {
   const f = p.total ? p.done / p.total : 0;
   if (p.phase === 'prs') return f * 0.4;

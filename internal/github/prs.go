@@ -26,7 +26,7 @@ type prPage struct {
 	Errors []gqlErr `json:"errors"`
 }
 
-// searchPRs lista los PRs del login en la org entre from y to (fechas YYYY-MM-DD).
+// searchPRs lists the login's PRs in the org between from and to (YYYY-MM-DD dates).
 func searchPRs(login, org, from, to string) ([]PR, error) {
 	q := fmt.Sprintf("is:pr author:%s org:%s created:%s..%s", login, org, from, to)
 	var all []PR
@@ -56,7 +56,7 @@ func searchPRs(login, org, from, to string) ([]PR, error) {
 	return all, nil
 }
 
-// countGQL devuelve el total de una búsqueda (GraphQL, cuota aparte de la REST).
+// countGQL returns the total of a search (GraphQL, separate quota from REST).
 func countGQL(q string) (int, error) {
 	s, err := graphql(countQuery, map[string]string{"q": q})
 	if err != nil {

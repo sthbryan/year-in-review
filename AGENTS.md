@@ -1,41 +1,41 @@
-# year-in-review — instrucciones para agentes
+# year-in-review — instructions for agents
 
-Stack: binario Go (solo stdlib) + front Preact + Vite + TypeScript en `web/`.
-El front se embebe desde `web/dist`; `make build` lo compila antes que Go.
+Stack: Go binary (stdlib only) + Preact + Vite + TypeScript front in `web/`.
+The front is embedded from `web/dist`; `make build` builds it before Go.
 
-## Reglas de git
+## Git rules
 
-- Commits **Conventional Commits**, atómicos y en imperativo:
+- **Conventional Commits**, atomic and imperative:
   `feat(web): ...`, `fix(cache): ...`, `refactor(server): ...`, `test: ...`,
-  `docs: ...`, `chore(repo): ...`. Ámbitos: `server`, `github`, `cache`, `web`, `repo`.
-- Un commit compila (`go build ./...`, `npm run build` en `web/`) y pasa tests.
-- Autor del repo: `Bryan Villafuerte <Bryamu.u@gmail.com>` (config local fijada).
-- No hacer force-push ni reescribir historial sin que el usuario lo pida.
+  `docs: ...`, `chore(repo): ...`. Scopes: `server`, `github`, `cache`, `web`, `repo`.
+- One commit builds (`go build ./...`, `npm run build` in `web/`) and passes tests.
+- Repo author: `Bryan Villafuerte <Bryamu.u@gmail.com>` (local config pinned).
+- No force-push or history rewrites unless the user asks for them.
 
-## Arquitectura y límites de tamaño
+## Architecture and size limits
 
-- `internal/cache`: única dueña de la política de frescura (7d año actual, 30d pasados).
-- `internal/github`: tipos, cliente `gh`, PRs, commits y `assemble` (función pura).
-- `internal/server`: HTTP + jobs por año; no conoce GraphQL ni disco directamente.
-- `web/src/lib`: lógica pura sin DOM (formato, agregaciones) — ahí van los tests.
-- `web/src/components`: un componente por archivo, < ~200 líneas; vistas en `YearView`/`MonthView`.
-- Si un archivo supera esos límites, parte el paquete/componente en vez de
-  seguir creciendo. Sin archivos gigantescos.
+- `internal/cache`: sole owner of the freshness policy (7d current year, 30d past).
+- `internal/github`: types, `gh` client, PRs, commits and `assemble` (pure function).
+- `internal/server`: HTTP + per-year jobs; knows nothing about GraphQL or disk directly.
+- `web/src/lib`: pure DOM-free logic (formatting, aggregations) — tests live here.
+- `web/src/components`: one component per file, < ~200 lines; views in `YearView`/`MonthView`.
+- If a file exceeds those limits, split the package/component instead of
+  growing it. No giant files.
 
 ## Tests
 
-- Go: `go test ./...` (caché, assemble, handlers). Nada de red ni de `gh` real.
-- Web: `cd web && npm test` (Vitest sobre `src/lib`). Sin DOM ni fetch real.
-- Antes de cerrar: `make test` y `npm run build` en `web/` deben pasar.
+- Go: `go test ./...` (cache, assemble, handlers). No network, no real `gh`.
+- Web: `cd web && npm test` (Vitest over `src/lib`). No DOM, no real fetch.
+- Before closing: `make test` and `npm run build` in `web/` must pass.
 
-## Diseño web
+## Web design
 
-- Guías: skill local `modern-web-guidance` (landmarks, skip-link, focus-visible,
-  tabla con `<caption>`/`scope` y headers sticky, `prefers-reduced-motion`) y
-  `web-design-guidelines` para auditar. Gráficos SVG con `role="img"` + `aria-label`.
-- No agregar dependencias de UI: los gráficos son SVG propio, sin librerías de charts.
+- Guides: local `modern-web-guidance` skill (landmarks, skip-link, focus-visible,
+  table with `<caption>`/`scope` and sticky headers, `prefers-reduced-motion`) and
+  `web-design-guidelines` for audits. SVG charts with `role="img"` + `aria-label`.
+- No UI dependencies: charts are hand-rolled SVG, no chart libraries.
 
-## Navegador
+## Browser
 
-- Soporte: features Baseline Widely Available sin fallbacks.
-- El binario escucha solo en `127.0.0.1`.
+- Support: Baseline Widely Available features without fallbacks.
+- The binary listens on `127.0.0.1` only.

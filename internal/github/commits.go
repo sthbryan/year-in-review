@@ -14,7 +14,7 @@ type commitItem struct {
 	} `json:"commit"`
 }
 
-// orgRepos lista los repos de la org (nombre completo).
+// orgRepos lists the org's repos (full name).
 func orgRepos(org string) ([]string, error) {
 	s, err := retryAPI(func() (string, error) {
 		return GH("api", "--paginate", fmt.Sprintf("orgs/%s/repos?per_page=100", org), "--jq", ".[].full_name")
@@ -31,8 +31,8 @@ func orgRepos(org string) ([]string, error) {
 	return repos, nil
 }
 
-// commitDays cuenta por día los commits de login en repo durante el año.
-// Repos vacíos o sin acceso dan cero en vez de error.
+// commitDays counts the login's commits per day in repo during the year.
+// Empty or inaccessible repos yield zero instead of an error.
 func commitDays(repo, login string, year int) (map[string]int, error) {
 	days := map[string]int{}
 	since := fmt.Sprintf("%d-01-01T00:00:00Z", year)

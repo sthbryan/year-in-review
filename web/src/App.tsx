@@ -42,7 +42,7 @@ export function App(): JSX.Element {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = `${lang === 'es' ? 'Tu año en GitHub' : 'Year in Review'} · Abaco-Tech`;
+    document.title = `${lang === 'es' ? 'Your year on GitHub' : 'Year in Review'} · Abaco-Tech`;
     try { localStorage.setItem('yir-lang', lang); } catch { /* sin storage */ }
   }, [lang]);
 
@@ -99,7 +99,7 @@ export function App(): JSX.Element {
   );
 }
 
-// Navegación por [data-go] (gráficos y heatmap): click y Enter/Espacio por teclado.
+// [data-go] navigation (charts and heatmap): click and Enter/Space by keyboard.
 document.addEventListener('click', (e) => {
   const g = (e.target as Element).closest?.('[data-go]');
   if (g) go(g.getAttribute('data-go')!);
@@ -111,7 +111,7 @@ document.addEventListener('keydown', (e) => {
   if (g) { e.preventDefault(); go(g.getAttribute('data-go')!); }
 });
 
-// Tooltip global: cualquier [data-tip] muestra su texto cerca del cursor.
+// Global tooltip: any [data-tip] shows its text near the cursor.
 document.addEventListener('mouseover', (e) => {
   const tip = document.getElementById('tip');
   if (!tip) return;

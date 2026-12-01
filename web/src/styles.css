@@ -1,5 +1,5 @@
-/* Tokens y base. El diseño conserva el sistema visual original;
-   se agregan skip-link, focus-visible y tabla responsiva (modern-web-guidance). */
+/* Tokens and base. Keeps the original visual system;
+   adds skip-link, focus-visible and responsive table (modern-web-guidance). */
 :root{
   --ground:#f4f3f1; --surface:#ffffff; --raised:#eeeeee; --border:#e6e6e6; --rule:#ecebe8;
   --text:#0a0a0a; --ink2:#3d3d3d; --muted:#6b6b6b;

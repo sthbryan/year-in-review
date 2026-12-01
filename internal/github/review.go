@@ -16,7 +16,7 @@ func monthName(year, m int) string {
 	return time.Date(year, time.Month(m+1), 1, 0, 0, 0, 0, time.UTC).Format("January")
 }
 
-// assemble combina las tres fases en una Review. Función pura: testeable sin gh.
+// assemble combines the three phases into a Review. Pure function: testable without gh.
 func assemble(login, org string, year int, fetchedAt string, prsByMonth [][]PR, reviews, issues []int, repos []string, perRepo []map[string]int) *Review {
 	rv := &Review{Login: login, Org: org, Year: year, FetchedAt: fetchedAt, PRs: []PR{}, DayCommits: map[string]int{}}
 	commitsM := make([]int, 12)
@@ -48,8 +48,8 @@ func assemble(login, org string, year int, fetchedAt string, prsByMonth [][]PR, 
 	return rv
 }
 
-// FetchReview lee el año en tres fases: PRs (por mes), conteos de revisiones e
-// issues (por mes) y commits (por repo de la org). Reporta el avance a rep.
+// FetchReview reads the year in three phases: PRs (by month), review and
+// issue counts (by month) and commits (per org repo). Reports progress to rep.
 func FetchReview(login, org string, year int, rep Reporter) (*Review, error) {
 	prsByMonth := make([][]PR, 12)
 	err := parallel(12, 4, func(m int) error {
@@ -77,12 +77,12 @@ func FetchReview(login, org string, year int, rep Reporter) (*Review, error) {
 		return err
 	}, func(i, done int) { rep("counts", done, 24, monthName(year, i/2)) })
 	if err != nil {
-		return nil, fmt.Errorf("revisiones: %v", err)
+		return nil, fmt.Errorf("reviews: %v", err)
 	}
 
 	repos, err := orgRepos(org)
 	if err != nil {
-		return nil, fmt.Errorf("repos de %s: %v", org, err)
+		return nil, fmt.Errorf("repos of %s: %v", org, err)
 	}
 	perRepo := make([]map[string]int, len(repos))
 	err = parallel(len(repos), 6, func(i int) error {

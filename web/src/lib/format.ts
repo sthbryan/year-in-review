@@ -1,4 +1,4 @@
-// Formato de números y fechas según el locale activo. Funciones puras.
+// Number and date formatting for the active locale. Pure functions.
 import type { Lang } from '../i18n';
 
 export const localeOf = (lang: Lang) => (lang === 'es' ? 'es-MX' : 'en-US');

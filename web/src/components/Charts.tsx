@@ -1,4 +1,4 @@
-// Gráficos SVG: barras apiladas y divergentes (líneas +/-). Sin dependencias.
+// SVG charts: stacked and diverging bars (lines +/-). No dependencies.
 import type { JSX } from 'preact';
 import { fmt, fmtK } from '../lib/format';
 

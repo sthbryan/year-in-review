@@ -12,7 +12,7 @@ import (
 
 func testApp(t *testing.T) *App {
 	t.Helper()
-	// Sin assets embebidos: solo se prueban los handlers de API.
+	// No embedded assets: only the API handlers are tested.
 	a := &App{Login: "sthbryan", Org: "Abaco-Tech", Now: func() time.Time { return time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC) }, jobs: map[int]*job{}}
 	return a
 }
@@ -23,7 +23,7 @@ func TestReviewInvalidYear(t *testing.T) {
 		rec := httptest.NewRecorder()
 		a.review(rec, httptest.NewRequest(http.MethodGet, "/api/review?year="+q, nil))
 		if rec.Code != http.StatusBadRequest {
-			t.Errorf("year=%q: status = %d, quiero 400", q, rec.Code)
+			t.Errorf("year=%q: status = %d, want 400", q, rec.Code)
 		}
 	}
 }
@@ -49,12 +49,12 @@ func TestMeta(t *testing.T) {
 }
 
 func TestJobFreshFromCache(t *testing.T) {
-	// Un job terminado y fresco se devuelve sin relanzar la lectura.
+	// A finished, fresh job is returned without relaunching the read.
 	a := testApp(t)
 	j := &job{data: &github.Review{Year: 2025, LoadedAt: time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)}, cached: true, done: true}
 	j.prog = progress{Phase: "done", Done: 1, Total: 1}
 	a.jobs[2025] = j
 	if got := a.getJob(2025, false); got != j {
-		t.Fatal("esperaba el mismo job fresco de 2025")
+		t.Fatal("expected the same fresh 2025 job")
 	}
 }

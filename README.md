@@ -1,61 +1,61 @@
 # Year in Review
 
-Tu año en GitHub — PRs, commits y revisiones por mes y proyecto — en un solo
-binario Go con el front embebido. Los datos salen de la CLI `gh`, así que usa
-tu sesión (`gh auth login`) y no maneja tokens.
+Your year on GitHub — PRs, commits and reviews by month and project — in a single
+Go binary with the front embedded. Data comes from the `gh` CLI, so it uses your
+session (`gh auth login`) and manages no tokens.
 
-## Uso
+## Usage
 
 ```sh
-make run        # compila front + binario y lo abre en http://127.0.0.1:8765
-# o, ya compilado:
+make run        # builds front + binary and opens http://127.0.0.1:8765
+# or, once built:
 ./year-in-review --org Abaco-Tech --port 8765
 ```
 
-Flags: `--org` (organización a revisar, por defecto `Abaco-Tech`), `--port`,
-`--no-open`. Si ya hay una instancia corriendo, abre su URL y sale.
+Flags: `--org` (organization to review, default `Abaco-Tech`), `--port`,
+`--no-open`. If an instance is already running, it opens its URL and exits.
 
-## Arquitectura
+## Architecture
 
 ```
-main.go                  binario: flags, escucha y embed de web/dist
+main.go                  binary: flags, listener and embed of web/dist
 internal/
-  cache/                 caché en disco: año actual 7 días, pasados 30 días
-  github/                tipos, cliente gh/GraphQL, PRs, commits y assemble del año
-  server/                handlers /api/meta, /api/review y estáticos con fallback SPA
-web/                     front Preact + Vite + TypeScript
-  src/api.ts             cliente HTTP con polling de progreso (202)
-  src/i18n.ts            diccionario EN/ES
-  src/lib/               format y aggregate puros y testeados
+  cache/                 on-disk cache: current year 7 days, past years 30 days
+  github/                types, gh/GraphQL client, PRs, commits and year assembly
+  server/                /api/meta, /api/review handlers and statics with SPA fallback
+web/                     Preact + Vite + TypeScript front
+  src/api.ts             HTTP client with progress polling (202)
+  src/i18n.ts            EN/ES dictionary
+  src/lib/               pure, tested format and aggregate helpers
   src/components/        Chrome, Loader, Charts, Heatmap, Stats, Projects, Year/MonthView
 ```
 
-Ningún archivo debería crecer sin control: si un `.go` pasa de ~250 líneas o
-un `.tsx` de ~200, parte el componente o el paquete.
+No file should grow unchecked: if a `.go` file passes ~250 lines or a `.tsx`
+passes ~200, split the component or package.
 
-## Caché
+## Cache
 
-Un archivo JSON por login/org/año en el caché del SO. El año en curso se
-refresca cada **7 días** y los anteriores cada **30 días** (los PRs pueden
-cerrarse o revisarse tarde). `?refresh=1` fuerza la relectura desde GitHub.
+One JSON file per login/org/year in the OS cache dir. The current year refreshes
+every **7 days** and previous years every **30 days** (PRs can close or be
+reviewed late). `?refresh=1` forces a re-read from GitHub.
 
-## Desarrollo
+## Development
 
 ```sh
-make web     # solo el front
+make web     # front only
 make test    # go test ./... + vitest
-make dev     # Vite en caliente (proxy /api -> :8765, requiere binario corriendo)
+make dev     # hot Vite front (proxies /api -> :8765, needs a running binary)
 ```
 
 ## Commits (Conventional Commits)
 
 ```
-<tipo>(<ámbito>): <descripción en imperativo, minúsculas>
+<type>(<scope>): <imperative description, lowercase>
 
-<qué y por qué, en una o dos líneas>
+<what and why, in one or two lines>
 ```
 
-Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `style`,
-`ci`, `build`, `revert`. Ámbitos: `server`, `github`, `cache`, `web`, `repo`.
-Un commit = un cambio atómico que compila y pasa tests. Sin `WIP`, sin
-`update`/`fix bug` genéricos. Ver `AGENTS.md`.
+Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `style`,
+`ci`, `build`, `revert`. Scopes: `server`, `github`, `cache`, `web`, `repo`.
+One commit = one atomic change that builds and passes tests. No `WIP`, no
+generic `update`/`fix bug`. See `AGENTS.md`.

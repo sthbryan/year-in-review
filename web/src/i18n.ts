@@ -1,4 +1,4 @@
-// Diccionario EN/ES. Las claves se usan vía t(key, vars) con {var} interpolado.
+// EN/ES dictionary. Keys are used via t(key, vars) with {var} interpolation.
 export type Lang = 'en' | 'es';
 
 const en = {

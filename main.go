@@ -1,6 +1,6 @@
-// Year in Review: tu año en GitHub (PRs, commits, revisiones) por mes y proyecto.
-// Un solo binario: el front va embebido y los datos salen de la CLI `gh`, así que
-// usa tu sesión de GitHub (`gh auth login`) y no maneja tokens.
+// Year in Review: your year on GitHub (PRs, commits, reviews) by month and project.
+// A single binary: the front is embedded and data comes from the `gh` CLI, so it
+// uses your GitHub session (`gh auth login`) and manages no tokens.
 package main
 
 import (
@@ -21,13 +21,13 @@ var dist embed.FS
 
 func main() {
 	port := flag.Int("port", 8765, "puerto local")
-	org := flag.String("org", "Abaco-Tech", "organización de GitHub a revisar")
+	org := flag.String("org", "Abaco-Tech", "GitHub organization to review")
 	noOpen := flag.Bool("no-open", false, "no abrir el navegador")
 	flag.Parse()
 
 	login, err := github.CurrentUser()
 	if err != nil {
-		log.Fatalf("No pude leer tu usuario con gh (¿ya corriste `gh auth login`?): %v", err)
+		log.Fatalf("Could not read your user with gh (did you run `gh auth login`?): %v", err)
 	}
 	app, err := server.New(login, *org, dist)
 	if err != nil {
@@ -38,7 +38,7 @@ func main() {
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))
 	if err != nil {
 		if alreadyRunning(url) {
-			fmt.Printf("Year in Review ya está corriendo → %s\n", url)
+			fmt.Printf("Year in Review is already running → %s\n", url)
 			if !*noOpen {
 				server.OpenBrowser(url)
 			}
@@ -47,7 +47,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Printf("Year in Review → %s  (%s · %s)   Ctrl+C para salir\n", url, app.Login, app.Org)
+	fmt.Printf("Year in Review → %s  (%s · %s)   Ctrl+C to quit\n", url, app.Login, app.Org)
 	if !*noOpen {
 		go func() { time.Sleep(400 * time.Millisecond); server.OpenBrowser(url) }()
 	}

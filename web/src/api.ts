@@ -1,4 +1,4 @@
-// Cliente HTTP contra /api/* del binario Go. Puro y testeable sin DOM.
+// HTTP client for the Go binary's /api/*. Pure and testable without a DOM.
 export interface PR {
   number: number; title: string; state: string; isDraft: boolean;
   createdAt: string; mergedAt: string | null; closedAt: string | null;
@@ -24,7 +24,7 @@ export async function fetchMeta(): Promise<Meta> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Lee un año; mientras el server responde 202, avisa el progreso y reintenta. */
+/** Reads a year; while the server answers 202, reports progress and retries. */
 export async function loadReview(
   year: number, refresh: boolean, onProgress?: (p: Progress) => void,
 ): Promise<Review> {

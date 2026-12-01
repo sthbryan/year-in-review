@@ -1,5 +1,5 @@
-// Package cache guarda las lecturas de un año en disco y decide si siguen
-// frescas. Política: año en curso 7 días, años anteriores 30 días.
+// Package cache stores a year's reads on disk and decides whether they are
+// still fresh. Policy: current year 7 days, previous years 30 days.
 package cache
 
 import (
@@ -12,7 +12,7 @@ import (
 	"yearinreview/internal/github"
 )
 
-// Version sube cuando cambia el formato de los datos en disco.
+// Version bumps when the on-disk data format changes.
 const Version = "v3"
 
 const (
@@ -20,7 +20,7 @@ const (
 	TTLPast     = 30 * 24 * time.Hour
 )
 
-// TTL devuelve cuánto dura una lectura de year según la fecha actual.
+// TTL returns how long a read of year lasts given the current date.
 func TTL(year int, now time.Time) time.Duration {
 	if year >= now.Year() {
 		return TTLCcurrent
@@ -28,12 +28,12 @@ func TTL(year int, now time.Time) time.Duration {
 	return TTLPast
 }
 
-// Fresh indica si un archivo modificado en modTime sigue vigente para year.
+// Fresh reports whether a file modified at modTime is still valid for year.
 func Fresh(year int, modTime, now time.Time) bool {
 	return now.Sub(modTime) <= TTL(year, now)
 }
 
-// Path es la ruta del archivo de caché de un login/org/año.
+// Path is the cache file path for a login/org/year.
 func Path(login, org string, year int) string {
 	dir, err := os.UserCacheDir()
 	if err != nil {
@@ -42,7 +42,7 @@ func Path(login, org string, year int) string {
 	return filepath.Join(dir, "year-in-review", fmt.Sprintf("%s-%s-%s-%d.json", Version, login, org, year))
 }
 
-// Read devuelve la Review cacheada si existe y está fresca.
+// Read returns the cached Review if it exists and is fresh.
 func Read(path string, year int, now time.Time) (*github.Review, bool) {
 	info, err := os.Stat(path)
 	if err != nil || !Fresh(year, info.ModTime(), now) {
@@ -60,7 +60,7 @@ func Read(path string, year int, now time.Time) (*github.Review, bool) {
 	return &rv, true
 }
 
-// Write persiste la Review; los errores de disco no son fatales.
+// Write persists the Review; disk errors are non-fatal.
 func Write(path string, rv *github.Review) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return

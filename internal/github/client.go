@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// GH ejecuta la CLI gh y devuelve stdout; el stderr va al error.
+// GH runs the gh CLI and returns stdout; stderr goes into the error.
 func GH(args ...string) (string, error) {
 	cmd := exec.Command("gh", args...)
 	var out, errb bytes.Buffer
@@ -24,7 +24,7 @@ func GH(args ...string) (string, error) {
 	return out.String(), nil
 }
 
-// CurrentUser devuelve el login de la sesión gh actual.
+// CurrentUser returns the login of the current gh session.
 func CurrentUser() (string, error) {
 	out, err := GH("api", "user", "--jq", ".login")
 	if err != nil {
@@ -33,7 +33,7 @@ func CurrentUser() (string, error) {
 	return strings.TrimSpace(out), nil
 }
 
-// retryAPI reintenta límites de tasa (espera ~65 s), 5xx y timeouts.
+// retryAPI retries rate limits (waits ~65s), 5xx and timeouts.
 func retryAPI(f func() (string, error)) (string, error) {
 	var err error
 	for i := 0; i < 6; i++ {
@@ -55,7 +55,7 @@ func retryAPI(f func() (string, error)) (string, error) {
 	return "", err
 }
 
-// graphql: vars van como campos tipados (-F); "null" se envía como null.
+// graphql: vars go as typed fields (-F); "null" is sent as null.
 func graphql(query string, vars map[string]string) (string, error) {
 	args := []string{"api", "graphql", "-f", "query=" + query}
 	for k, v := range vars {
@@ -64,7 +64,7 @@ func graphql(query string, vars map[string]string) (string, error) {
 	return retryAPI(func() (string, error) { return GH(args...) })
 }
 
-// parallel corre fn(0..n-1) con workers a la vez y avisa cada paso terminado.
+// parallel runs fn(0..n-1) with workers at once and reports each finished step.
 func parallel(n, workers int, fn func(i int) error, onDone func(i, done int)) error {
 	sem := make(chan struct{}, workers)
 	var wg sync.WaitGroup

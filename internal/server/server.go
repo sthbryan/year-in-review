@@ -1,4 +1,4 @@
-// Package server expone la API y los assets embebidos del front.
+// Package server exposes the API and the embedded front assets.
 package server
 
 import (
@@ -66,7 +66,7 @@ func (j *job) stale(now time.Time) bool {
 	return j.data != nil && j.cached && !cache.Fresh(j.data.Year, j.data.LoadedAt, now)
 }
 
-// App es el servidor: un job de lectura por año, caché en disco y assets.
+// App is the server: one read job per year, disk cache and assets.
 type App struct {
 	Login string
 	Org   string
@@ -76,7 +76,7 @@ type App struct {
 	dist  fs.FS
 }
 
-// New crea el servidor con los assets embebidos (web/dist).
+// New creates the server with the embedded assets (web/dist).
 func New(login, org string, dist embed.FS) (*App, error) {
 	sub, err := fs.Sub(dist, "web/dist")
 	if err != nil {
@@ -85,7 +85,7 @@ func New(login, org string, dist embed.FS) (*App, error) {
 	return &App{Login: login, Org: org, Now: time.Now, jobs: map[int]*job{}, dist: sub}, nil
 }
 
-// Handler devuelve el mux completo (API + estáticos con fallback SPA).
+// Handler returns the full mux (API + statics with SPA fallback).
 func (a *App) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/meta", a.meta)
@@ -128,7 +128,7 @@ func (a *App) run(year int, j *job, refresh bool) {
 	j.finish(rv, false)
 }
 
-// Prefetch lee en segundo plano el año en curso y el anterior.
+// Prefetch reads the current and previous year in the background.
 func (a *App) Prefetch() {
 	go func() {
 		now := a.Now().Year()
@@ -153,11 +153,11 @@ func (a *App) meta(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"login": a.Login, "org": a.Org, "years": years})
 }
 
-// review: 200 con los datos del año, o 202 con el progreso mientras se leen.
+// review: 200 with the year's data, or 202 with progress while reading.
 func (a *App) review(w http.ResponseWriter, r *http.Request) {
 	year, err := strconv.Atoi(r.URL.Query().Get("year"))
 	if err != nil || year < 2000 || year > a.Now().Year() {
-		writeJSON(w, 400, map[string]string{"error": "año inválido"})
+		writeJSON(w, 400, map[string]string{"error": "invalid year"})
 		return
 	}
 	j := a.getJob(year, r.URL.Query().Get("refresh") == "1")
@@ -185,7 +185,7 @@ func (a *App) static(w http.ResponseWriter, r *http.Request) {
 		// Fallback SPA: cualquier ruta no-API sirve el index.
 		b, err = fs.ReadFile(a.dist, "index.html")
 		if err != nil {
-			http.Error(w, "front sin compilar: corre `make web`", http.StatusServiceUnavailable)
+			http.Error(w, "front not built: run `make web`", http.StatusServiceUnavailable)
 			return
 		}
 		name = "index.html"
@@ -209,7 +209,7 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// OpenBrowser abre la URL en el navegador por defecto.
+// OpenBrowser opens the URL in the default browser.
 func OpenBrowser(url string) {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
