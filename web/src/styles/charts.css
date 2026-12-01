@@ -4,6 +4,6 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 .clickable{cursor:pointer}
 .clickable:hover .hit{fill:var(--text);fill-opacity:.04}
 .clickable:hover .bar{opacity:.8}
-.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink2);font:10px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-top:16px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink2);font:11.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-top:16px}
 .legend span{display:flex;gap:6px;align-items:center}
 .legend i{width:8px;height:8px;border-radius:1px;display:inline-block}

@@ -64,8 +64,9 @@ paint, so a dark reader never sees a white flash.
   `clamp(38px, 6.2vw, 82px)/0.94`, `-0.045em`; hero year `clamp(56px, 7vw, 80px)`.
 - Mono (`Geist Mono` → ui-monospace) for anything the tool reads from an
   identity: org names, logins, row labels, keyboard hints. Uppercase, `0.09em`
-  tracking, 11px.
-- Body 14px/1.5; prose 20px; section titles 20px/600.
+  tracking, 11.5–12px — the rail is read at arm's length, not squinted at.
+- Body 15px/1.5; prose 22px; section titles 22px/600; stat numerals
+  `clamp(25px, 2.6vw, 34px)`.
 - `font-variant-numeric: tabular-nums` everywhere: numbers must not jump.
 
 ## Spacing and shape
@@ -86,8 +87,12 @@ a blur — the page has no drop shadows except the tooltip and hover lifts.
   inverts to ink and prints a dithered right edge; hover is a 4px dot wash.
   Footer is keycaps, not prose. There are no group headers: the order is fixed
   so the list is the same map at every keystroke.
-- **Sidebar:** scope first (org switcher, then user), years as a vertical list,
-  language and refresh pinned to the bottom.
+- **Sidebar:** the report's cover. The account is a card with the name set in
+  the large mono and a chevron for changing it; the years are a ledger index
+  where the year in force is an ink block that *slides* between rows (38px
+  pitch); the colophon holds two menus — language (each named in its own tongue)
+  and theme (screen, sun, moon) — plus the read stamp and refresh. Menus open
+  upward as the only floating surface in the rail.
 - **Stats:** one surface divided by hairlines, not six floating cards.
 - **Tables:** sticky header, hairline rows, hover tint `#faf9f7`.
 
@@ -128,7 +133,11 @@ a 380ms clip-path wipe, 26ms apart, and leaves in 170ms before the next screen. 
 Navigations are same-document view transitions: the sidebar keeps its place while
 the content crossfades with an 8px drift (140ms out, 220ms in). The reading
 screen only appears if a read takes longer than 200ms, so a cached year goes
-straight to the dashboard instead of flashing a loader for two frames.
+straight to the dashboard instead of flashing a loader for two frames. A read for
+another year of the same account holds the page's own shape — a skeleton of the
+hero, the six numbers, the heatmap and the twelve months — so the switch fills
+the page in rather than blanking it. The year in force rides inside the ink block
+that slides between rows of the rail.
 Everything is cancelled under `prefers-reduced-motion: reduce`.
 
 ## Do / Don't

@@ -3,40 +3,54 @@ import type { Lang } from '../../i18n';
 import { readAt } from '../../lib/format';
 import type { Review } from '../../api';
 import type { Theme } from '../../lib/theme';
-import { ThemeToggle } from './ThemeToggle';
+import { ThemeMenu } from './ThemeMenu';
+import { LangMenu } from './LangMenu';
 
 export function Sidebar({ org, login, years, year, data, lang, theme, t, onOrg, onYear, onLang, onTheme, onRefresh, refreshing }: {
   org: string; login: string; years: number[]; year: number; data: Review | null; lang: Lang; theme: Theme;
   t: (k: string, v?: Record<string, string>) => string;
-  onOrg: () => void; onYear: (y: number) => void; onLang: (l: Lang) => void; onTheme: () => void;
+  onOrg: () => void; onYear: (y: number) => void; onLang: (l: Lang) => void; onTheme: (th: Theme) => void;
   onRefresh: () => void; refreshing: boolean;
 }): JSX.Element {
+  const list = [...years].sort((a, b) => b - a);
+  const at = Math.max(0, list.indexOf(year));
   return (
     <aside>
       <div class="brand">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--chart)" /><rect x="7" y="7" width="8" height="8" rx="2.5" fill="var(--on-chart)" /><rect x="17" y="7" width="8" height="8" rx="2.5" fill="var(--on-chart)" opacity=".5" /><rect x="7" y="17" width="8" height="8" rx="2.5" fill="var(--on-chart)" opacity=".5" /><rect x="17" y="17" width="8" height="8" rx="2.5" fill="var(--on-chart)" /></svg>
         <span>Year in Review</span>
       </div>
-      <button class="org-switch" onClick={onOrg}>
-        <span class="os-l">{t('orgLabel')}</span>
-        <span class="os-v">{org}</span>
-        <span class="os-x" aria-hidden="true">{t('change')}</span>
-      </button>
-      <div class="scope"><span>{t('userLabel')}</span><br /><b>{login}</b></div>
-      <nav class="years" aria-label="Years">
-        {[...years].reverse().map((y) => (
-          <button key={y} class={y === year ? 'on' : ''} aria-current={y === year ? 'true' : undefined} onClick={() => onYear(y)}>{y}</button>
-        ))}
+
+      {/* The scope is the report's cover: who, in whose account. */}
+      <div class="sb-scope">
+        <button class="org-switch" onClick={onOrg}>
+          <span class="os-l">{t('orgLabel')}</span>
+          <span class="os-v">{org}</span>
+          <span class="os-x">{t('change')}
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 3.6 10.6 8l-4.4 4.4" /></svg>
+          </span>
+        </button>
+        <p class="sb-user"><span>{t('userLabel')}</span><b>{login}</b></p>
+      </div>
+
+      {/* Years as a ledger index: one column, the year in force carrying the ink. */}
+      <nav class="years" aria-label={t('years')}>
+        <p class="sb-lab">{t('years')}<span aria-hidden="true">{list.length}</span></p>
+        <div class="year-list">
+          {/* The year in force rides inside the block, so the numeral and its ink
+              never separate mid-slide. */}
+          <span class="ymark" style={{ '--i': String(at) }} aria-hidden="true">{year}</span>
+          {list.map((y) => (
+            <button key={y} class={y === year ? 'on' : ''} aria-current={y === year ? 'true' : undefined}
+              onClick={() => onYear(y)}>{y}</button>
+          ))}
+        </div>
       </nav>
-      {/* Colophon: quiet controls, no boxes competing with the year list. */}
+
       <div class="side-foot">
         <div class="foot-row">
-          <div class="lang" role="group" aria-label="Language">
-            <button aria-pressed={lang === 'en'} onClick={() => onLang('en')}>EN</button>
-            <span aria-hidden="true">/</span>
-            <button aria-pressed={lang === 'es'} onClick={() => onLang('es')}>ES</button>
-          </div>
-          <ThemeToggle theme={theme} onCycle={onTheme} t={t} />
+          <LangMenu lang={lang} onPick={onLang} t={t} />
+          <ThemeMenu theme={theme} onPick={onTheme} t={t} />
         </div>
         {/* Label above value, like the org and the user: one line each, no wrap. */}
         <div class="fetched">{data ? <><span>{data.cached ? t('fetchedCache') : t('fetchedNow')}</span>{readAt(data.fetchedAt, lang)}</> : ''}</div>

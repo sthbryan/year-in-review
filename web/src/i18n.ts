@@ -2,7 +2,7 @@
 export type Lang = 'en' | 'es';
 
 const en = {
-  orgLabel: 'Organization', userLabel: 'User', refresh: 'Refresh from GitHub', refreshing: 'Refreshing…',
+  orgLabel: 'Organization', userLabel: 'User', years: 'Years', language: 'Language', skReading: 'Reading {y}…', refresh: 'Refresh from GitHub', refreshing: 'Refreshing…',
   pickTitle: 'Whose year?', pickSub: 'Pick an account. It is all read from your GitHub session.',
   pickSearch: 'Filter', pickAccount: 'You', pickOrg: 'Accounts',
   pickEmpty: 'No account called “{q}”', pickNone: 'No organizations in this session. Your own account is still here.',
@@ -50,7 +50,7 @@ const en = {
 
 type Dict = typeof en;
 const es: Dict = {
-  orgLabel: 'Organización', userLabel: 'Usuario', refresh: 'Actualizar desde GitHub', refreshing: 'Actualizando…',
+  orgLabel: 'Organización', userLabel: 'Usuario', years: 'Años', language: 'Idioma', skReading: 'Leyendo {y}…', refresh: 'Actualizar desde GitHub', refreshing: 'Actualizando…',
   pickTitle: '¿De quién es el año?', pickSub: 'Elige una cuenta. Todo se lee desde tu sesión de GitHub.',
   pickSearch: 'Filtrar', pickAccount: 'Tú', pickOrg: 'Cuentas',
   pickEmpty: 'Ninguna cuenta se llama “{q}”', pickNone: 'No hay organizaciones en esta sesión. Tu cuenta sigue disponible.',

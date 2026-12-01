@@ -10,6 +10,7 @@ import { Sidebar } from '../components/chrome/Sidebar';
 import { Crumbs } from '../components/chrome/Crumbs';
 import { OrgPicker } from '../components/picker/OrgPicker';
 import { Loader } from '../components/feedback/Loader';
+import { Skeleton } from '../components/feedback/Skeleton';
 import { ReadingBar } from '../components/feedback/ReadingBar';
 import { ErrorView } from '../components/feedback/ErrorView';
 import { YearView } from '../components/views/YearView';
@@ -42,7 +43,7 @@ export function App(): JSX.Element {
   const [filter, setFilter] = useState('all');
   const [repo, setRepo] = useState<string | null>(null);
   const [slow, setSlow] = useState(false);
-  const { theme, cycle } = useTheme();
+  const { theme, set: setTheme } = useTheme();
   const { data, partial, progress, error, startedAt, refreshing, refresh, retry, reset } = useReview(org, route.year);
 
   // The full year if it matches this org+year, otherwise the aggregate that has
@@ -50,6 +51,9 @@ export function App(): JSX.Element {
   const same = (rv: Review | null) => !!rv && rv.org === org && rv.year === route.year;
   const full = same(data) ? data : null;
   const view = full ?? (same(partial) ? partial : null);
+  // A read for another year of the same account: we have the page's shape, so it
+  // can hold that shape while the new year arrives instead of going blank.
+  const shaped = !!data && data.org === org;
 
   const t = useCallback((k: string, vars?: Record<string, string>) => {
     let s: string = (DICT[lang] as Record<string, string>)[k] ?? (DICT.en as Record<string, string>)[k] ?? k;
@@ -109,13 +113,17 @@ export function App(): JSX.Element {
       <a class="skip-link" href="#content">{t('loadTitle')}</a>
       <Sidebar org={org} login={meta?.login ?? '—'} years={meta?.years ?? []} year={route.year}
         data={full} lang={lang} theme={theme} t={t}
-        onOrg={() => setPicking(true)} onYear={(y) => go(`${y}`)} onLang={setLang} onTheme={cycle}
+        onOrg={() => setPicking(true)} onYear={(y) => go(`${y}`)} onLang={setLang} onTheme={setTheme}
         onRefresh={refresh} refreshing={refreshing} />
       <main id="content" tabIndex={-1}>
         <Crumbs year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go} />
         {error ? <ErrorView error={error} t={t} onRetry={retry} />
           : !view
-            ? slow ? <Loader key={`${org}|${route.year}`} progress={progress} startedAt={startedAt} lang={lang} t={t} /> : null
+            ? slow
+              ? (shaped
+                ? <Skeleton key={`${org}|${route.year}`} year={route.year} t={t} />
+                : <Loader key={`${org}|${route.year}`} progress={progress} startedAt={startedAt} lang={lang} t={t} />)
+              : null
             : <>
                 {!full ? <ReadingBar progress={progress} lang={lang} t={t} /> : null}
                 {route.month == null
