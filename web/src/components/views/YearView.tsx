@@ -83,9 +83,9 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
         later ? { l: t('statusMerged'), v: '—' }
           : { l: t('statusMerged'), v: fmt(a.merged, lang), raw: a.merged, d: 'merged' },
         later ? { l: t('linesAdded'), v: '—' }
-          : { l: t('linesAdded'), v: '+' + big(a.add), raw: a.add, big: true, sign: '+', cls: 'pos' },
+          : { l: t('linesAdded'), v: '+' + big(a.add, lang), raw: a.add, big: true, sign: '+', cls: 'pos' },
         later ? { l: t('linesRemoved'), v: '—' }
-          : { l: t('linesRemoved'), v: '−' + big(a.del), raw: a.del, big: true, sign: '−', cls: 'neg' },
+          : { l: t('linesRemoved'), v: '−' + big(a.del, lang), raw: a.del, big: true, sign: '−', cls: 'neg' },
         { l: t('commitsW'), v: fmt(tt.commits, lang), raw: tt.commits },
       ]} />
       <section>

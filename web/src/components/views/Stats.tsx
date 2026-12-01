@@ -13,18 +13,18 @@ function CountUp({ target, isBig, sign, lang, cls }: {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = sign + (isBig ? big(target) : fmt(target, lang)); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = sign + (isBig ? big(target, lang) : fmt(target, lang)); return; }
     let raf = 0;
     const start = performance.now();
     const frame = (now: number) => {
       const k = Math.min(1, (now - start) / 900), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = sign + (isBig ? big(Math.round(target * e)) : fmt(Math.round(target * e), lang));
+      el.textContent = sign + (isBig ? big(Math.round(target * e), lang) : fmt(Math.round(target * e), lang));
       if (k < 1) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
   }, [target, isBig, sign, lang]);
-  return <div class={`v ${cls}`} ref={ref}>{sign + (isBig ? big(target) : fmt(target, lang))}</div>;
+  return <div class={`v ${cls}`} ref={ref}>{sign + (isBig ? big(target, lang) : fmt(target, lang))}</div>;
 }
 
 export function StatsRow({ items, lang }: { items: StatItem[]; lang: Lang }): JSX.Element {

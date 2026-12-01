@@ -36,7 +36,7 @@ export function summary(rv: Review, year: number, lang: Lang, t: T): string {
     `${fmt(tt.total, lang)} ${t('contributionsWord')}`,
     `${fmt(a.total, lang)} ${t('prsH').toLowerCase()}`,
     `${fmt(a.merged, lang)} ${t('statusMerged').toLowerCase()}`,
-    `+${big(a.add)} / −${big(a.del)} ${t('lines')}`,
+    `+${big(a.add, lang)} / −${big(a.del, lang)} ${t('lines')}`,
     `${fmt(tt.commits, lang)} ${t('commitsW').toLowerCase()}`,
   ].join(' · '), '');
 
@@ -69,7 +69,7 @@ export function summary(rv: Review, year: number, lang: Lang, t: T): string {
     for (const x of projs) {
       // A zero stays a zero: "+0 / −0" reads like a bug, not like a quiet repo.
       out.push(`| ${cell(x.repo)} | ${fmt(x.prs, lang)} | ${fmt(x.commits, lang)} | `
-        + `${x.add ? '+' + big(x.add) : '0'} | ${x.del ? '−' + big(x.del) : '0'} |`);
+        + `${x.add ? '+' + big(x.add, lang) : '0'} | ${x.del ? '−' + big(x.del, lang) : '0'} |`);
     }
     out.push('');
   }

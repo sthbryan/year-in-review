@@ -55,8 +55,8 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
         { l: t('prsH'), v: fmt(a.total, lang), raw: a.total },
         { l: t('statusMerged'), v: fmt(a.merged, lang), raw: a.merged, d: 'merged' },
         { l: t('statusOpen'), v: fmt(a.open, lang), raw: a.open, d: 'open' },
-        { l: t('linesAdded'), v: '+' + big(a.add), raw: a.add, big: true, sign: '+', cls: 'pos' },
-        { l: t('linesRemoved'), v: '−' + big(a.del), raw: a.del, big: true, sign: '−', cls: 'neg' },
+        { l: t('linesAdded'), v: '+' + big(a.add, lang), raw: a.add, big: true, sign: '+', cls: 'pos' },
+        { l: t('linesRemoved'), v: '−' + big(a.del, lang), raw: a.del, big: true, sign: '−', cls: 'neg' },
       ]} />
       <section>
         <div class="sec rise" style={{ '--d': '200ms' }}><h2>{t('prsPerDay')}</h2><span class="hint">{t('dayChartHint')}</span></div>
