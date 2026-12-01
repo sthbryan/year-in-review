@@ -192,18 +192,21 @@ td.nw{white-space:nowrap}
 /* ---- Picker: tighter measure, header action, calmer rows ---- */
 
 /* ---- Progressive read: charts first, pull requests after ---- */
-.reading{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:9px 14px;
-  border:1px solid var(--rule);border-radius:10px;background:#fff;font-size:12px;color:var(--ink2)}
-.reading-k{font:500 12px/1 var(--mono);letter-spacing:.02em;white-space:nowrap}
-.reading-track{flex:1;height:3px;border-radius:2px;background:var(--rule);overflow:hidden}
-.reading-track>span{display:block;height:100%;background:var(--chart);transition:width .3s ease}
+/* Compact on purpose: a full-width bar read as "almost done" while the list was
+   still arriving. This is a working indicator with a count, not a progress bar. */
+.reading{display:inline-flex;align-items:center;gap:10px;max-width:100%;
+  margin:0 0 18px;padding:7px 12px;border-radius:8px;background:var(--surface);
+  box-shadow:0 0 0 1px var(--rule);font-size:12px;color:var(--ink2)}
+.reading-k{font:500 12px/1 var(--mono);letter-spacing:.01em;white-space:nowrap}
 .reading-v{font:12px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.reading-track>span{transition:none}}
-.reading-track i{position:absolute;inset:0;width:32%;border-radius:2px;background:var(--chart);
-  animation:readingslide 1.4s ease-in-out infinite}
-.reading-track{position:relative}
-@keyframes readingslide{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
-@media (prefers-reduced-motion:reduce){.reading-track i{animation:none;width:100%}}
+.reading-track{position:relative;flex:none;width:72px;height:3px;border-radius:2px;
+  background:var(--rule);overflow:hidden}
+.reading-track i{position:absolute;top:0;bottom:0;left:0;width:24px;border-radius:2px;
+  background:var(--chart);animation:readingslide 1.15s var(--ease) infinite}
+@keyframes readingslide{from{transform:translateX(-24px)}to{transform:translateX(72px)}}
+@media (prefers-reduced-motion:reduce){
+  .reading-track i{animation:none;width:100%;opacity:.35}
+}
 
 /* ---- Picker: an index card of accounts over a dithered ground ---- */
 .pick{position:relative;min-height:100svh;display:grid;place-items:center;overflow:clip;

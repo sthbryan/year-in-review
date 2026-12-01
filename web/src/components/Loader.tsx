@@ -77,11 +77,11 @@ export function ReadingBar({ progress, t, lang }: { progress: Progress | null; t
   // shows what has been read and an indeterminate track — not a fake percent.
   const n = progress?.done ?? 0;
   return (
-    <div class="reading" role="status" aria-live="polite">
+    <div class="reading" role="status">
       <span class="pulse" aria-hidden="true"></span>
       <span class="reading-k">{t('readingPRs')}</span>
-      <span class="reading-track"><i aria-hidden="true"></i></span>
-      {n > 0 ? <span class="reading-v">{fmt(n, lang)}</span> : null}
+      <span class="reading-track" aria-hidden="true"><i></i></span>
+      {n > 0 ? <span class="reading-v" aria-hidden="true">{fmt(n, lang)}</span> : null}
     </div>
   );
 }
