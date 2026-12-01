@@ -1,19 +1,22 @@
 import type { JSX } from 'preact';
-import type { Review } from '../api';
-import { agg, monthPRs, monthTotals, projects, SCOLOR, STATUSES, yearPRs, yearTotals } from '../lib/aggregate';
-import { big, fmt, mName, pct } from '../lib/format';
+import type { Review } from '../../api';
+import { agg, monthPRs, monthTotals, projects, SCOLOR, STATUSES, yearPRs, yearTotals } from '../../lib/aggregate';
+import { big, fmt, mName, pct } from '../../lib/format';
 import { StatsRow } from './Stats';
 import { Heatmap } from './Heatmap';
-import { Bars, Diverging, Legend, LegendLines, type Seg } from './Charts';
-import { DitherVeil } from './Dither';
-import { ProjectRows } from './Projects';
-import type { Lang } from '../i18n';
+import { Bars } from '../charts/Bars';
+import { Diverging } from '../charts/Diverging';
+import { Legend, LegendLines } from '../charts/Legend';
+import type { Seg } from '../charts/types';
+import { DitherVeil } from '../art/DitherVeil';
+import { ProjectRows } from './ProjectRows';
+import type { Lang } from '../../i18n';
 
 const SEG_YEAR: Seg[] = [
-  { key: 'prs', name: 'prsH', color: '#1d5fbf' },
-  { key: 'commits', name: 'commitsW', color: '#8c8b86' },
-  { key: 'reviews', name: 'reviewsW', color: '#0a0a0a' },
-  { key: 'issues', name: 'issuesW', color: '#8f8e88' },
+  { key: 'prs', name: 'prsH', color: 'var(--chart)' },
+  { key: 'commits', name: 'commitsW', color: 'var(--seg-commits)' },
+  { key: 'reviews', name: 'reviewsW', color: 'var(--text)' },
+  { key: 'issues', name: 'issuesW', color: 'var(--seg-issues)' },
 ];
 
 // Ink densities for the dither fills: PRs stay solid (the accent), the rest are

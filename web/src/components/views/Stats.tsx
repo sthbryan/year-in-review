@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { big, fmt } from '../lib/format';
-import { SCOLOR, type Status } from '../lib/aggregate';
-import type { Lang } from '../i18n';
+import { big, fmt } from '../../lib/format';
+import { SCOLOR, type Status } from '../../lib/aggregate';
+import type { Lang } from '../../i18n';
 
 export interface StatItem { l: string; v: string; raw?: number; big?: boolean; sign?: string; cls?: string; d?: Status }
 

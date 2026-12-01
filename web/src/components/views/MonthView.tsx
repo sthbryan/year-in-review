@@ -1,12 +1,15 @@
 import type { JSX } from 'preact';
-import type { Review } from '../api';
-import { agg, dayOf, daysIn, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, status, STATUS_KEY, weekLabel, weekPRs } from '../lib/aggregate';
-import { big, dayLabel, fmt, mName, short, shortDate } from '../lib/format';
+import type { Review } from '../../api';
+import { agg, dayOf, daysIn, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, status, STATUS_KEY, weekLabel, weekPRs } from '../../lib/aggregate';
+import { big, dayLabel, fmt, mName, short, shortDate } from '../../lib/format';
 import { StatsRow } from './Stats';
-import { Bars, Diverging, Legend, LegendLines, type Seg } from './Charts';
-import { DitherVeil } from './Dither';
-import { ProjectRows } from './Projects';
-import type { Lang } from '../i18n';
+import { Bars } from '../charts/Bars';
+import { Diverging } from '../charts/Diverging';
+import { Legend, LegendLines } from '../charts/Legend';
+import type { Seg } from '../charts/types';
+import { DitherVeil } from '../art/DitherVeil';
+import { ProjectRows } from './ProjectRows';
+import type { Lang } from '../../i18n';
 
 const SEG_STATUS: Seg[] = STATUSES.map((k) => ({ key: k, name: STATUS_KEY[k], color: SCOLOR[k] }));
 // Merged stays solid ink-accent; the other statuses are printed as ink steps.
@@ -58,7 +61,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
       <section>
         <div class="sec rise" style={{ '--d': '200ms' }}><h2>{t('prsPerDay')}</h2><span class="hint">{t('dayChartHint')}</span></div>
         <div class="card rise" style={{ '--d': '240ms' }}>
-          <Bars id="month-day" buckets={dailyVals} segs={[{ key: 'prs', name: 'prsH', color: '#1d5fbf' }]} t={t} label={t('prsPerDay')} fill={0.7} maxBar={20} values="peak" w={900} h={300} />
+          <Bars id="month-day" buckets={dailyVals} segs={[{ key: 'prs', name: 'prsH', color: 'var(--chart)' }]} t={t} label={t('prsPerDay')} fill={0.7} maxBar={20} values="peak" w={900} h={300} />
         </div>
       </section>
       <section>

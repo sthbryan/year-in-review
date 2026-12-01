@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
-import type { Project } from '../lib/aggregate';
-import { fmt, fmtK, short } from '../lib/format';
-import type { Lang } from '../i18n';
+import type { Project } from '../../lib/aggregate';
+import { fmt, fmtK, short } from '../../lib/format';
+import type { Lang } from '../../i18n';
 
 export function ProjectRows({ list, repo, lang, t, onPick }: {
   list: Project[]; repo: string | null; lang: Lang;

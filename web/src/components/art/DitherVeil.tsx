@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { quantize } from '../lib/dither';
+import { quantize } from '../../lib/dither';
 
 /** Cheap sine lookup: the field is evaluated ~50k times a frame. */
 const TAU = Math.PI * 2;
@@ -33,8 +33,9 @@ export function DitherVeil({ cell = 6, levels = 4, speed = 0.55, class: cls, col
     if (!canvas || !ctx) return;
 
     const css = getComputedStyle(document.documentElement);
-    const inkHex = css.getPropertyValue(color).trim() || '#1d5fbf';
-    const [ir, ig, ib] = rgba(inkHex);
+    // Re-read on theme change: the accent is a CSS variable in both palettes.
+    const ink = () => rgba(css.getPropertyValue(color).trim() || '#1d5fbf');
+    const [ir, ig, ib] = ink();
 
     let cols = 0, rows = 0, img: ImageData | null = null;
     let nx = new Float32Array(0), ny = new Float32Array(0), dist = new Float32Array(0);
@@ -106,6 +107,12 @@ export function DitherVeil({ cell = 6, levels = 4, speed = 0.55, class: cls, col
     };
 
     build();
+    const themeObs = new MutationObserver(() => {
+      const [r, g, b] = ink();
+      for (let i = 0; i < ramp.length; i++) ramp[i] = [r, g, b, ramp[i][3]];
+      paint(t);
+    });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     const ro = new ResizeObserver(() => build());
     ro.observe(canvas);
 
@@ -116,6 +123,7 @@ export function DitherVeil({ cell = 6, levels = 4, speed = 0.55, class: cls, col
 
     return () => {
       cancelAnimationFrame(raf);
+      themeObs.disconnect();
       ro.disconnect();
       io.disconnect();
     };

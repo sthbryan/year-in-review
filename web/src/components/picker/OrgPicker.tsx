@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
-import { choices } from '../lib/pick';
-import { DitherVeil } from './Dither';
-import type { Lang } from '../i18n';
+import { choices } from '../../lib/pick';
+import { DitherVeil } from '../art/DitherVeil';
+import type { Lang } from '../../i18n';
 
 type T = (k: string, v?: Record<string, string>) => string;
 

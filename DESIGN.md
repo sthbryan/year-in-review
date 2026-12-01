@@ -14,7 +14,7 @@ one accent that marks what is yours and nothing else.
 - **Signature element:** the year as an oversized numeral over a hairline rule,
   with the org named in monospace directly beneath it. The org picker is the
   cover page of the same report.
-- **Will not:** dark glassmorphism, gradient meshes, cards inside cards,
+- **Will not:** glassmorphism (dark mode is ink, not blur), gradient meshes, cards inside cards,
   icon-per-stat decoration, marketing hero with a CTA.
 
 ## Palette
@@ -31,6 +31,29 @@ one accent that marks what is yours and nothing else.
 | `--positive` / `--negative` | `#2e7d32` / `#c4242a` | added / removed lines only |
 
 Colour carries exactly one meaning each; no tint is used for decoration.
+
+### Dark
+
+The same page, lit from the other side: paper turns to ink, not to glass. There
+is no glow, no gradient and no second accent to compensate.
+
+| Token | Light | Dark |
+|---|---|---|
+| `--ground` / `--surface` | `#f4f3f1` / `#ffffff` | `#0f0f0e` / `#171716` |
+| `--text` / `--ink2` / `--muted` | `#0a0a0a` / `#3d3d3d` / `#6b6b6b` | `#f3f2ef` / `#c7c6c1` / `#8e8d88` |
+| `--chart` | `#1d5fbf` | `#6f9ff0` (lifts to hold contrast on ink) |
+| `--positive` / `--negative` | `#2e7d32` / `#c4242a` | `#63b768` / `#e2686d` |
+| heat ramp `0…4` | `#ebebe8` → `#1d5fbf` | `#1d1d1c` → `#6f9ff0` |
+
+Two pairs exist only to make inversion possible: `--ink-bg` / `--ink-fg` (the
+selected picker row, the skip link) and `--tip-bg` / `--tip-fg`. Charts read
+`var(--…)` as SVG fills, so a palette change repaints them without touching a
+component. The dither veil re-reads its ink when `data-theme` changes.
+
+The toggle sits in the sidebar colophon and cycles **Auto → Light → Dark**;
+`Auto` follows `prefers-color-scheme` and keeps following it. The choice is
+written to `localStorage` and applied by a tiny inline script before the first
+paint, so a dark reader never sees a white flash.
 
 ## Type
 

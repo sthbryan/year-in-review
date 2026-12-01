@@ -3,7 +3,7 @@ import type { PR, Review, RepoCount } from '../api';
 
 export type Status = 'merged' | 'open' | 'draft' | 'closed';
 export const STATUSES: Status[] = ['merged', 'open', 'draft', 'closed'];
-export const SCOLOR: Record<Status, string> = { merged: '#1d5fbf', open: '#9db9e6', draft: '#c9c8c3', closed: '#c4242a' };
+export const SCOLOR: Record<Status, string> = { merged: 'var(--chart)', open: 'var(--chart-soft)', draft: 'var(--chart-draft)', closed: 'var(--negative)' };
 export const STATUS_KEY: Record<Status, string> = { merged: 'statusMerged', open: 'statusOpen', draft: 'statusDraft', closed: 'statusClosed' };
 
 export function status(p: PR): Status {

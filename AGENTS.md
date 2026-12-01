@@ -30,8 +30,16 @@ The binary is `yir`.
 - `internal/server`: HTTP + one job per org+year; knows nothing about GraphQL or disk directly.
 - `internal/update`: `yir update`. Parsing and version rules are pure and tested;
   only `Run`/`replace` touch the network and the filesystem.
-- `web/src/lib`: pure DOM-free logic (formatting, aggregations) — tests live here.
-- `web/src/components`: one component per file, < ~200 lines; views in `YearView`/`MonthView`, `OrgPicker` for selection.
+- `web/src/lib`: pure DOM-free logic (formatting, aggregations, routing, theme
+  rules) — tests live here.
+- `web/src/app`: the shell (`App`), the read (`useReview`) and the theme
+  (`useTheme`); nothing else.
+- `web/src/components`: one component per file, < ~200 lines. `charts/` (Bars,
+  Diverging, Legend, marks), `chrome/` (Sidebar, Crumbs, ThemeToggle),
+  `feedback/` (Loader, ReadingBar, ErrorView), `views/` (YearView, MonthView,
+  Heatmap, ProjectRows, Stats), `picker/`, `art/` (the dither veil).
+- `web/src/styles`: `tokens` (both palettes), `base`, `chrome`, `views`,
+  `charts`, `picker`, pulled together by `index.css`.
 - Visual values come from `DESIGN.md` and its CSS tokens; read it before
   changing colour, type, spacing or motion.
 - If a file exceeds those limits, split the package/component instead of
@@ -70,6 +78,8 @@ The binary is `yir`.
   `web-design-guidelines` for audits. SVG charts with `role="img"` + `aria-label`.
 - No UI dependencies: charts are hand-rolled SVG, no chart libraries. `wouter`
   is the one routing dependency; Vite aliases React to `preact/compat` for it.
+- Every colour is a token in `styles/tokens.css`, with a dark counterpart. A hex
+  outside that file, or a fill that is not `var(--…)`, is a bug.
 
 ## Browser
 

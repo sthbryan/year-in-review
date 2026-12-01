@@ -1,10 +1,10 @@
 import type { JSX } from 'preact';
-import type { Review } from '../api';
-import { yearPRs } from '../lib/aggregate';
-import { dayLabel, fmt } from '../lib/format';
-import type { Lang } from '../i18n';
+import type { Review } from '../../api';
+import { yearPRs } from '../../lib/aggregate';
+import { dayLabel, fmt } from '../../lib/format';
+import type { Lang } from '../../i18n';
 
-const HEAT = ['#ebebe8', '#c9d9f2', '#8fb2e6', '#4d82d1', '#1d5fbf'];
+const LEVELS = [0, 1, 2, 3, 4];
 
 export function Heatmap({ data, year, lang, t }: {
   data: Review; year: number; lang: Lang; t: (k: string, v?: Record<string, string>) => string;
@@ -30,12 +30,12 @@ export function Heatmap({ data, year, lang, t }: {
     const lvl = n === 0 ? 0 : n <= max * 0.1 ? 1 : n <= max * 0.3 ? 2 : n <= max * 0.6 ? 3 : 4;
     const titles = (byDay[key] || []).slice(0, 3).map((x) => '\n· ' + x).join('');
     const tipText = n ? t('heatTip', { date: dayLabel(key, lang), commits: fmt(cm, lang), prs: fmt(pr, lang), list: titles }) : t('heatNone', { date: dayLabel(key, lang) });
-    cells.push(<i key={key} style={{ background: HEAT[lvl] }} data-go={`${year}/${dt.getUTCMonth() + 1}`} data-tip={tipText} tabindex={0} role="button" aria-label={tipText.split('\n')[0]}></i>);
+    cells.push(<i key={key} data-l={lvl} data-go={`${year}/${dt.getUTCMonth() + 1}`} data-tip={tipText} tabindex={0} role="button" aria-label={tipText.split('\n')[0]}></i>);
   }
   return (
     <div>
       <div class="heat-wrap"><div class="heat" role="img" aria-label={t('dayHeat')}>{cells}</div></div>
-      <div class="heat-legend">{t('heatLess')} {HEAT.map((c) => <i key={c} style={{ background: c }}></i>)} {t('heatMore')} · {t('heatMax', { n: fmt(max, lang) })}</div>
+      <div class="heat-legend">{t('heatLess')} {LEVELS.map((l) => <i key={l} data-l={l}></i>)} {t('heatMore')} · {t('heatMax', { n: fmt(max, lang) })}</div>
     </div>
   );
 }
