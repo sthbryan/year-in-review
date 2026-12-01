@@ -1,0 +1,100 @@
+import type { JSX } from 'preact';
+import type { Review } from '../api';
+import { agg, monthPRs, monthTotals, projects, SCOLOR, STATUSES, yearPRs, yearTotals } from '../lib/aggregate';
+import { big, fmt, mName, pct } from '../lib/format';
+import { StatsRow } from './Stats';
+import { Heatmap } from './Heatmap';
+import { Bars, Diverging, Legend, LegendLines, type Seg } from './Charts';
+import { ProjectRows } from './Projects';
+import type { Lang } from '../i18n';
+
+const SEG_YEAR: Seg[] = [
+  { key: 'prs', name: 'prsH', color: '#1d5fbf' },
+  { key: 'commits', name: 'commitsW', color: '#8c8b86' },
+  { key: 'reviews', name: 'reviewsW', color: '#0a0a0a' },
+  { key: 'issues', name: 'issuesW', color: '#d5d4cf' },
+];
+
+export function YearView({ data, year, lang, t, onGo, repo, onRepo }: {
+  data: Review; year: number; lang: Lang;
+  t: (k: string, v?: Record<string, string>) => string;
+  onGo: (path: string) => void; repo: string | null; onRepo: (r: string | null) => void;
+}): JSX.Element {
+  const prs = yearPRs(data, year), a = agg(prs), tt = yearTotals(data, year);
+  const months = [...Array(12)].map((_, m) => ({ m, a: agg(monthPRs(data, year, m)), t: monthTotals(data, year, m) }));
+  const projs = projects(prs, data.commitRepos);
+  const top = projs[0];
+  const busiest = months.reduce((b, x) => (x.t.total > b.t.total ? x : b), months[0]);
+  const bigPR = prs.reduce((b, p) => ((p.additions + p.deletions) > (b ? b.additions + b.deletions : -1) ? p : b), null as typeof prs[number] | null);
+  const story = a.total
+    ? t('story', { prs: fmt(a.total, lang), projects: fmt(projs.length, lang), merged: pct(a.merged / a.total), commits: fmt(tt.commits, lang), reviews: fmt(tt.reviews, lang) })
+    : t('storyNone', { y: String(year), org: data.org });
+  const tipOf = (x: (typeof months)[number]) =>
+    `${mName(x.m, lang)}\n${fmt(x.t.total, lang)} ${t('contributionsWord')}\n${fmt(x.t.prs, lang)} PRs · ${fmt(x.t.commits, lang)} commits · ${fmt(x.t.reviews, lang)} ${t('reviewsW').toLowerCase()}`;
+
+  return (
+    <div>
+      <header class="hero">
+        <div class="eyebrow rise">{t('eyebrowYear', { org: data.org })}</div>
+        <h1 class="rise" style={{ '--d': '60ms' }}>{year}</h1>
+        <p class="story rise" style={{ '--d': '140ms' }} dangerouslySetInnerHTML={{ __html: story }}></p>
+      </header>
+      <StatsRow lang={lang} items={[
+        { l: t('contribsW'), v: fmt(tt.total, lang), raw: tt.total },
+        { l: t('prsH'), v: fmt(a.total, lang), raw: a.total },
+        { l: t('statusMerged'), v: fmt(a.merged, lang), raw: a.merged, d: 'merged' },
+        { l: t('linesAdded'), v: '+' + big(a.add), raw: a.add, big: true, sign: '+', cls: 'pos' },
+        { l: t('linesRemoved'), v: '−' + big(a.del), raw: a.del, big: true, sign: '−', cls: 'neg' },
+        { l: t('commitsW'), v: fmt(tt.commits, lang), raw: tt.commits },
+      ]} />
+      <section>
+        <div class="sec rise" style={{ '--d': '200ms' }}><h2>{t('dayHeat')}</h2><span class="hint">{t('dayHeatHint')}</span></div>
+        <div class="card rise" style={{ '--d': '260ms' }}><Heatmap data={data} year={year} lang={lang} t={t} /></div>
+      </section>
+      <section>
+        <div class="sec rise" style={{ '--d': '300ms' }}><h2>{t('months')}</h2><span class="hint">{t('contribsHint')}</span></div>
+        <div class="grid2">
+          <figure class="card rise" style={{ '--d': '340ms' }}>
+            <h3>{t('contribs')}</h3>
+            <Bars buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, vals: x.t as unknown as Record<string, number>, tip: tipOf(x) }))} segs={SEG_YEAR} t={t} label={t('contribsSeries')} />
+            <Legend segs={SEG_YEAR} t={t} />
+          </figure>
+          <figure class="card rise" style={{ '--d': '380ms' }}>
+            <h3>{t('linesYear')}</h3>
+            <Diverging buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, add: x.a.add, del: x.a.del, tip: mName(x.m, lang) }))} t={t} label={t('linesYear')} />
+            <LegendLines t={t} />
+          </figure>
+        </div>
+      </section>
+      <section>
+        <div class="sec rise" style={{ '--d': '420ms' }}><h2>{t('highlights')}</h2></div>
+        <div class="hl">
+          <div class="card rise" style={{ '--d': '460ms' }}><div class="k">{t('busiest')}</div><div class="t">{mName(busiest.m, lang)}</div><div class="s">{t('busiestSub', { t: fmt(busiest.t.total, lang), p: fmt(busiest.a.total, lang) })}</div></div>
+          <div class="card rise" style={{ '--d': '520ms' }}><div class="k">{t('mainProject')}</div><div class="t">{top ? top.repo.split('/')[1] : '—'}</div><div class="s">{top ? t('mainSub', { p: fmt(top.prs, lang), c: fmt(top.commits, lang) }) : ''}</div></div>
+          <div class="card rise" style={{ '--d': '580ms' }}><div class="k">{t('biggestPR')}</div><div class="t">{bigPR ? <a href={bigPR.url} target="_blank" rel="noopener">#{bigPR.number}</a> : '—'}</div><div class="s">{bigPR ? `${bigPR.title} · +${fmt(bigPR.additions, lang)} −${fmt(bigPR.deletions, lang)}` : ''}</div></div>
+        </div>
+      </section>
+      <section>
+        <div class="sec rise" style={{ '--d': '620ms' }}><h2>{t('projects')}</h2><span class="hint">{t('projectsHint')}</span></div>
+        <div class="card rise" style={{ '--d': '660ms' }}><ProjectRows list={projs} repo={repo} lang={lang} t={t} onPick={onRepo} /></div>
+      </section>
+      <section>
+        <div class="sec rise" style={{ '--d': '700ms' }}><h2>{t('months')}</h2><span class="hint">{t('monthsHint')}</span></div>
+        <div class="months">
+          {months.map((x, i) => {
+            const bar = STATUSES.filter((k) => x.a[k]).map((k) => <span key={k} style={{ width: `${(x.a[k] / Math.max(x.a.total, 1)) * 100}%`, background: SCOLOR[k] }}></span>);
+            return (
+              <button key={x.m} class={`mo${x.t.total ? '' : ' empty'}`} style={{ '--d': `${i * 45}ms` }} onClick={() => onGo(`${year}/${x.m + 1}`)}>
+                <span class="mn">{mName(x.m, lang)}</span>
+                <span class="mc">{fmt(x.t.total, lang)}</span>
+                <span class="md">{fmt(x.a.total, lang)} {t('prWord')} · {fmt(x.t.commits, lang)} commits</span>
+                <span class="mbar">{bar}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+      <p class="foot">{t('footYear', { org: data.org })}</p>
+    </div>
+  );
+}

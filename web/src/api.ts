@@ -1,0 +1,44 @@
+// Cliente HTTP contra /api/* del binario Go. Puro y testeable sin DOM.
+export interface PR {
+  number: number; title: string; state: string; isDraft: boolean;
+  createdAt: string; mergedAt: string | null; closedAt: string | null;
+  additions: number; deletions: number; changedFiles: number; url: string;
+  repository: { nameWithOwner: string };
+}
+export interface MonthContrib { commits: number; issues: number; prs: number; reviews: number }
+export interface RepoCount { repo: string; count: number }
+export interface Review {
+  login: string; org: string; year: number; fetchedAt: string; cached: boolean;
+  prs: PR[]; contrib: MonthContrib[]; commitRepos: RepoCount[][];
+  dayCommits: Record<string, number>;
+}
+export interface Meta { login: string; org: string; years: number[] }
+export interface Progress { phase: string; done: number; total: number; detail: string }
+
+export async function fetchMeta(): Promise<Meta> {
+  const r = await fetch('/api/meta');
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  return j as Meta;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Lee un año; mientras el server responde 202, avisa el progreso y reintenta. */
+export async function loadReview(
+  year: number, refresh: boolean, onProgress?: (p: Progress) => void,
+): Promise<Review> {
+  let url = `/api/review?year=${year}${refresh ? '&refresh=1' : ''}`;
+  for (;;) {
+    const r = await fetch(url);
+    const j = await r.json();
+    if (r.status === 200) return j as Review;
+    if (r.status === 202) {
+      onProgress?.(j.progress as Progress);
+      await sleep(700);
+      url = `/api/review?year=${year}`;
+      continue;
+    }
+    throw new Error(j.error || `HTTP ${r.status}`);
+  }
+}

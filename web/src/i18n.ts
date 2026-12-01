@@ -1,0 +1,76 @@
+// Diccionario EN/ES. Las claves se usan vía t(key, vars) con {var} interpolado.
+export type Lang = 'en' | 'es';
+
+const en = {
+  orgLabel: 'Organization', userLabel: 'User', refresh: 'Refresh from GitHub', refreshing: 'Refreshing…',
+  fetchedCache: 'From cache', fetchedNow: 'Read at',
+  loadTitle: 'Reading your year', loadSub: 'The first read of a year takes about a minute. After that it opens instantly.',
+  phasePRs: 'Pull requests · {m}', phaseCounts: 'Reviews and issues · {m}', phaseCommits: 'Commits · {repo}', phaseDone: 'Done',
+  errTitle: "Couldn't read GitHub", errHint: 'Check that `gh auth status` is logged in.', retry: 'Try again',
+  story: 'You opened <strong>{prs} pull requests</strong> across <strong>{projects} projects</strong>. <strong>{merged}</strong> reached merge. You made <strong>{commits} commits</strong> and reviewed <strong>{reviews}</strong> pull requests from teammates.',
+  storyNone: 'No pull requests in {y} inside {org}.',
+  storyMonth: 'In {m} you made <strong>{total} contributions</strong>: {prs} pull requests, {commits} commits and {reviews} reviews, across <strong>{projects} projects</strong>.',
+  storyMonthNone: 'Nothing in {m} {y}.',
+  eyebrowYear: 'Organization {org}', eyebrowMonth: '{y} · {org}',
+  dayHeat: 'Your year, day by day', dayHeatHint: 'Each square is a day · hover for detail', heatLess: 'Less', heatMore: 'More', heatMax: 'busiest day: {n}',
+  heatTip: '{date}\n{commits} commits · {prs} pull requests{list}', heatNone: '{date}\nNothing that day',
+  contribs: 'Contributions', contribsHint: 'By type, per month', contribsSeries: 'Contributions per month',
+  linesYear: 'Lines of code (PRs only)', linesAdded: 'Lines added', linesRemoved: 'Lines removed', lines: 'lines',
+  highlights: 'What stood out', busiest: 'Busiest month', mainProject: 'Main project', biggestPR: 'Biggest PR',
+  busiestSub: '{t} contributions · {p} PRs', mainSub: '{p} PRs · {c} commits',
+  projects: 'Projects', projectsHint: 'Click a project to see its PRs', projectsWeek: 'In this period · click to filter',
+  months: 'Months', monthsHint: 'Click to drill in', weeks: 'Weeks', weeksHint: 'Click a week to filter',
+  prsPerDay: 'Pull requests per day', prsPerWeek: 'Pull requests per week', linesPerWeek: 'Lines per week',
+  dayChartHint: 'Pull requests created each day', week: 'Week', allMonth: 'Whole month', prsH: 'Pull requests',
+  contribsW: 'Contributions', commitsW: 'Commits', reviewsW: 'Reviews', issuesW: 'Issues',
+  filterAll: 'All', statusMerged: 'Merged', statusOpen: 'Open', statusDraft: 'Draft', statusClosed: 'Closed without merge',
+  filterMerged: 'Merged', filterOpen: 'Open', filterDraft: 'Draft', filterClosed: 'Closed',
+  tableCreated: 'Created', tableTitle: 'Title', tableRepo: 'Repo', tableStatus: 'Status', tableAdd: '+', tableDel: '−', tableFiles: 'Files',
+  nothingFilter: 'Nothing matches this filter.', showingOf: '{n} of {total}', clearFilter: 'Clear project filter',
+  prWord: 'PRs', contributionsWord: 'contributions',
+  footYear: 'Contributions = PRs created + commits + PRs from others you reviewed + issues, inside {org}. Reviews count by the PR\'s last update. Lines count PRs only. Months use UTC.',
+  footMonth: 'Contributions = PRs created + commits + PRs from others you reviewed + issues, inside {org}. Reviews count by the PR\'s last update. Lines count PRs only.',
+};
+
+type Dict = typeof en;
+const es: Dict = {
+  orgLabel: 'Organización', userLabel: 'Usuario', refresh: 'Actualizar desde GitHub', refreshing: 'Actualizando…',
+  fetchedCache: 'Desde caché', fetchedNow: 'Leído a las',
+  loadTitle: 'Leyendo tu año', loadSub: 'La primera lectura de un año tarda como un minuto. Después se abre al instante.',
+  phasePRs: 'Pull requests · {m}', phaseCounts: 'Revisiones e issues · {m}', phaseCommits: 'Commits · {repo}', phaseDone: 'Listo',
+  errTitle: 'No pude leer GitHub', errHint: 'Revisa que `gh auth status` esté logueado.', retry: 'Reintentar',
+  story: 'Abriste <strong>{prs} pull requests</strong> en <strong>{projects} proyectos</strong>. <strong>{merged}</strong> llegaron a merge. Hiciste <strong>{commits} commits</strong> y revisaste <strong>{reviews}</strong> pull requests de tus compañeros.',
+  storyNone: 'Sin pull requests en {y} dentro de {org}.',
+  storyMonth: 'En {m} sumaste <strong>{total} aportaciones</strong>: {prs} pull requests, {commits} commits y {reviews} revisiones, en <strong>{projects} proyectos</strong>.',
+  storyMonthNone: 'Sin aportaciones en {m} {y}.',
+  eyebrowYear: 'Organización {org}', eyebrowMonth: '{y} · {org}',
+  dayHeat: 'Tu año, día por día', dayHeatHint: 'Cada cuadro es un día · pasa el cursor para ver detalle', heatLess: 'Menos', heatMore: 'Más', heatMax: 'día más intenso: {n}',
+  heatTip: '{date}\n{commits} commits · {prs} pull requests{list}', heatNone: '{date}\nNada ese día',
+  contribs: 'Aportaciones', contribsHint: 'Por tipo, por mes', contribsSeries: 'Aportaciones por mes',
+  linesYear: 'Líneas de código (solo PRs)', linesAdded: 'Líneas añadidas', linesRemoved: 'Líneas eliminadas', lines: 'líneas',
+  highlights: 'Lo que más pesó', busiest: 'Mes más activo', mainProject: 'Proyecto principal', biggestPR: 'PR más grande',
+  busiestSub: '{t} aportaciones · {p} PRs', mainSub: '{p} PRs · {c} commits',
+  projects: 'Proyectos', projectsHint: 'Clic en un proyecto para ver sus PRs', projectsWeek: 'En este periodo · clic para filtrar',
+  months: 'Meses', monthsHint: 'Clic para desglosar', weeks: 'Semanas', weeksHint: 'Clic en una semana para filtrar',
+  prsPerDay: 'Pull requests por día', prsPerWeek: 'Pull requests por semana', linesPerWeek: 'Líneas por semana',
+  dayChartHint: 'Pull requests creados cada día', week: 'Semana', allMonth: 'Todo el mes', prsH: 'Pull requests',
+  contribsW: 'Aportaciones', commitsW: 'Commits', reviewsW: 'Revisiones', issuesW: 'Issues',
+  filterAll: 'Todas', statusMerged: 'Merged', statusOpen: 'Abierto', statusDraft: 'Draft', statusClosed: 'Cerrado sin merge',
+  filterMerged: 'Merged', filterOpen: 'Abiertas', filterDraft: 'Draft', filterClosed: 'Cerradas',
+  tableCreated: 'Creado', tableTitle: 'Título', tableRepo: 'Repo', tableStatus: 'Estado', tableAdd: '+', tableDel: '−', tableFiles: 'Archivos',
+  nothingFilter: 'Nada con este filtro.', showingOf: '{n} de {total}', clearFilter: 'Quitar filtro de proyecto',
+  prWord: 'PRs', contributionsWord: 'aportaciones',
+  footYear: 'Aportaciones = PRs creados + commits + PRs de otros que revisaste + issues, dentro de {org}. Las revisiones se cuentan por la última actualización del PR. Las líneas cuentan solo PRs. Los meses usan UTC.',
+  footMonth: 'Aportaciones = PRs creados + commits + PRs de otros que revisaste + issues, dentro de {org}. Las revisiones se cuentan por la última actualización del PR. Las líneas cuentan solo PRs.',
+};
+
+export const DICT: Record<Lang, Dict> = { en, es };
+export type Key = keyof Dict;
+
+export function detectLang(): Lang {
+  try {
+    const saved = localStorage.getItem('yir-lang');
+    if (saved === 'en' || saved === 'es') return saved;
+  } catch { /* sin storage */ }
+  return (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en';
+}

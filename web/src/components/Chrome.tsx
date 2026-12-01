@@ -1,0 +1,52 @@
+import type { JSX } from 'preact';
+import type { Lang } from '../i18n';
+import { readAt, mName } from '../lib/format';
+import { weekLabel } from '../lib/aggregate';
+import type { Review } from '../api';
+
+export function Sidebar({ org, login, years, year, data, lang, t, onYear, onLang, onRefresh, refreshing }: {
+  org: string; login: string; years: number[]; year: number; data: Review | null; lang: Lang;
+  t: (k: string, v?: Record<string, string>) => string;
+  onYear: (y: number) => void; onLang: (l: Lang) => void; onRefresh: () => void; refreshing: boolean;
+}): JSX.Element {
+  return (
+    <aside>
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d5fbf" /><rect x="7" y="7" width="8" height="8" rx="2.5" fill="#fff" /><rect x="17" y="7" width="8" height="8" rx="2.5" fill="#fff" opacity=".5" /><rect x="7" y="17" width="8" height="8" rx="2.5" fill="#fff" opacity=".5" /><rect x="17" y="17" width="8" height="8" rx="2.5" fill="#fff" /></svg>
+        <span>Year in Review</span>
+      </div>
+      <div class="scope"><span>{t('orgLabel')}</span><br /><b>{org}</b><br /><span>{t('userLabel')}</span><br /><b>{login}</b></div>
+      <nav class="years" aria-label="Years">
+        {[...years].reverse().map((y) => (
+          <button key={y} class={y === year ? 'on' : ''} aria-current={y === year ? 'true' : undefined} onClick={() => onYear(y)}>{y}</button>
+        ))}
+      </nav>
+      <div class="side-foot">
+        <div class="lang" role="group" aria-label="Language">
+          <button class={lang === 'en' ? 'on' : ''} onClick={() => onLang('en')}>EN</button>
+          <button class={lang === 'es' ? 'on' : ''} onClick={() => onLang('es')}>ES</button>
+        </div>
+        <div class="fetched">{data ? `${data.cached ? t('fetchedCache') : t('fetchedNow')} ${readAt(data.fetchedAt, lang)}` : ''}</div>
+        <button class="btn" disabled={refreshing} onClick={onRefresh}>{refreshing ? t('refreshing') : t('refresh')}</button>
+      </div>
+    </aside>
+  );
+}
+
+export function Crumbs({ year, month, week, lang, t, onGo }: {
+  year: number; month: number | null; week: number | null; lang: Lang;
+  t: (k: string, v?: Record<string, string>) => string; onGo: (path: string) => void;
+}): JSX.Element {
+  if (month == null) return <nav class="crumbs" aria-label="Breadcrumb"><b>{year}</b></nav>;
+  return (
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <button onClick={() => onGo(`${year}`)}>{year}</button><span>/</span>
+      {week != null ? (
+        <>
+          <button onClick={() => onGo(`${year}/${month + 1}`)}>{mName(month, lang)}</button><span>/</span>
+          <b>{t('week')} {weekLabel(year, month, week)}</b>
+        </>
+      ) : <b>{mName(month, lang)}</b>}
+    </nav>
+  );
+}
