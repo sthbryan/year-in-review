@@ -81,6 +81,15 @@ matrix** (`web/src/lib/dither.ts`) instead of being blended.
   commits 0.72, reviews 0.45, issues 0.22; open 0.70, draft 0.42, closed 0.20;
   removed lines 0.72. The primary series (PRs) stays solid — dither is texture,
   never a second accent.
+- **Chart frame**: a 10px dot field marks the plot as paper, the y grid is a
+  dashed hairline in `--rule`, ticks land on 1/2/5 steps, and every label is
+  mono (`11px` ticks, `10.5px` values and categories) so the data ink stays the
+  only coloured thing on the card. The viewBox is sized to the width the chart
+  is drawn at, so those labels keep their size in a half-width card.
+- **One annotation**: the tallest bar gets a 3px ink square, a hairline up to a
+  mono `PEAK n` callout, and the rest of the bars keep their numbers only where
+  there is room for them (months, weeks). A day chart with 30 labelled bars is a
+  table: it shows the peak and leaves the rest to the hover.
 
 ## Motion
 

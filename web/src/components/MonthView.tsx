@@ -58,7 +58,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
       <section>
         <div class="sec rise" style={{ '--d': '200ms' }}><h2>{t('prsPerDay')}</h2><span class="hint">{t('dayChartHint')}</span></div>
         <div class="card rise" style={{ '--d': '240ms' }}>
-          <Bars id="month-day" buckets={dailyVals} segs={[{ key: 'prs', name: 'prsH', color: '#1d5fbf' }]} t={t} label={t('prsPerDay')} fill={0.7} maxBar={20} />
+          <Bars id="month-day" buckets={dailyVals} segs={[{ key: 'prs', name: 'prsH', color: '#1d5fbf' }]} t={t} label={t('prsPerDay')} fill={0.7} maxBar={20} values="peak" w={900} h={300} />
         </div>
       </section>
       <section>
@@ -66,12 +66,12 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
         <div class="grid2">
           <figure class="card rise" style={{ '--d': '340ms' }}>
             <h3>{t('prsPerWeek')}</h3>
-            <Bars id="month-week" buckets={weeks.map((x) => ({ label: x.range, go: wpath(x.w), vals: { merged: x.a.merged, open: x.a.open, draft: x.a.draft, closed: x.a.closed }, tip: `${t('week')} ${x.range}\n${fmt(x.a.total, lang)} ${t('prWord')}` }))} segs={SEG_STATUS} dither={DITHER_STATUS} t={t} label={t('prsPerWeek')} />
+            <Bars id="month-week" buckets={weeks.map((x) => ({ label: x.range, go: wpath(x.w), vals: { merged: x.a.merged, open: x.a.open, draft: x.a.draft, closed: x.a.closed }, tip: `${t('week')} ${x.range}\n${fmt(x.a.total, lang)} ${t('prWord')}` }))} segs={SEG_STATUS} dither={DITHER_STATUS} t={t} label={t('prsPerWeek')} w={440} />
             <Legend segs={SEG_STATUS} t={t} dither={DITHER_STATUS} />
           </figure>
           <figure class="card rise" style={{ '--d': '380ms' }}>
             <h3>{t('linesPerWeek')}</h3>
-            <Diverging buckets={weeks.map((x) => ({ label: x.range, go: wpath(x.w), add: x.a.add, del: x.a.del, tip: `${t('week')} ${x.range}` }))} t={t} label={t('linesPerWeek')} id="month-lines" />
+            <Diverging buckets={weeks.map((x) => ({ label: x.range, go: wpath(x.w), add: x.a.add, del: x.a.del, tip: `${t('week')} ${x.range}` }))} t={t} label={t('linesPerWeek')} id="month-lines" w={440} />
             <LegendLines t={t} />
           </figure>
         </div>

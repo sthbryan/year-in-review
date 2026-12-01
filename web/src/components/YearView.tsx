@@ -73,12 +73,12 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
         <div class="grid2">
           <figure class="card rise" style={{ '--d': '340ms' }}>
             <h3>{t('contribs')}</h3>
-            <Bars id="year" buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, vals: x.t as unknown as Record<string, number>, tip: tipOf(x) }))} segs={SEG_YEAR} dither={DITHER_YEAR} t={t} label={t('contribsSeries')} />
+            <Bars id="year" buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, vals: x.t as unknown as Record<string, number>, tip: tipOf(x) }))} segs={SEG_YEAR} dither={DITHER_YEAR} t={t} label={t('contribsSeries')} w={440} />
             <Legend segs={SEG_YEAR} t={t} dither={DITHER_YEAR} />
           </figure>
           <figure class="card rise" style={{ '--d': '380ms' }}>
             <h3>{t('linesYear')}</h3>
-            <Diverging buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, add: x.a.add, del: x.a.del, tip: mName(x.m, lang) }))} t={t} label={t('linesYear')} id="year-lines" />
+            <Diverging buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, add: x.a.add, del: x.a.del, tip: mName(x.m, lang) }))} t={t} label={t('linesYear')} id="year-lines" w={440} />
             <LegendLines t={t} />
           </figure>
         </div>
