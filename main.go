@@ -14,6 +14,7 @@ import (
 	"os"
 	"time"
 
+	"yearinreview/internal/cache"
 	"yearinreview/internal/github"
 	"yearinreview/internal/server"
 	"yearinreview/internal/update"
@@ -47,6 +48,11 @@ func main() {
 	if *showVersion {
 		fmt.Printf("yir %s\n", version)
 		return
+	}
+
+	// A payload from an older format is dead weight: drop it once, at startup.
+	if removed := cache.Prune(cache.Dir(), cache.Version); len(removed) > 0 {
+		fmt.Printf("cache: dropped %d file(s) from an older format\n", len(removed))
 	}
 
 	login, err := github.CurrentUser()

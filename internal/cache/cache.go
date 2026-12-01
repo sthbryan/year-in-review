@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 
 	"yearinreview/internal/github"
@@ -33,13 +35,68 @@ func Fresh(year int, modTime, now time.Time) bool {
 	return now.Sub(modTime) <= TTL(year, now)
 }
 
-// Path is the cache file path for a login/org/year.
-func Path(login, org string, year int) string {
+// Dir is the directory that holds every cache file.
+func Dir() string {
 	dir, err := os.UserCacheDir()
 	if err != nil {
 		dir = os.TempDir()
 	}
-	return filepath.Join(dir, "year-in-review", fmt.Sprintf("%s-%s-%s-%d.json", Version, login, org, year))
+	return filepath.Join(dir, "year-in-review")
+}
+
+// Path is the cache file path for a login/org/year.
+func Path(login, org string, year int) string {
+	return filepath.Join(Dir(), fmt.Sprintf("%s-%s-%s-%d.json", Version, login, org, year))
+}
+
+// fileVersion reads the format version out of a cache file name, and says
+// whether the name is one at all: v<digits>-<login>-<org>-<year>.json. Anything
+// else in the directory belongs to someone else and is left alone.
+func fileVersion(name string) (int, bool) {
+	if !strings.HasPrefix(name, "v") || !strings.HasSuffix(name, ".json") {
+		return 0, false
+	}
+	body := strings.TrimSuffix(strings.TrimPrefix(name, "v"), ".json")
+	parts := strings.Split(body, "-")
+	if len(parts) < 3 || len(parts[len(parts)-1]) != 4 {
+		return 0, false
+	}
+	if _, err := strconv.Atoi(parts[len(parts)-1]); err != nil {
+		return 0, false
+	}
+	n, err := strconv.Atoi(parts[0])
+	if err != nil || n < 1 {
+		return 0, false
+	}
+	return n, true
+}
+
+// Prune deletes the cache files left by older format versions — a v5 binary has
+// no use for a v3 or v4 payload, and they would sit there forever. Newer ones
+// stay: an older binary may still be the one that wrote them.
+func Prune(dir, version string) []string {
+	cur, err := strconv.Atoi(strings.TrimPrefix(version, "v"))
+	if err != nil || cur < 1 {
+		return nil
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+	var removed []string
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		n, ok := fileVersion(e.Name())
+		if !ok || n >= cur {
+			continue
+		}
+		if os.Remove(filepath.Join(dir, e.Name())) == nil {
+			removed = append(removed, e.Name())
+		}
+	}
+	return removed
 }
 
 // Read returns the cached Review if it exists and is fresh.
