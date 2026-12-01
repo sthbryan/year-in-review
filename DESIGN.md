@@ -58,6 +58,24 @@ a blur — the page has no drop shadows except the tooltip and hover lifts.
 - **Stats:** one surface divided by hairlines, not six floating cards.
 - **Tables:** sticky header, hairline rows, hover tint `#faf9f7`.
 
+## Dither
+
+The print metaphor is literal: gradients are quantised through an **8×8 Bayer
+matrix** (`web/src/lib/dither.ts`) instead of being blended.
+
+- `quantize(tone, levels, x, y)` carries the fractional part into the next ink
+  step, so a tone of 0.42 inks 42% of a tile. Same matrix in canvas and SVG.
+- **Veil** (`components/Dither.tsx`): three cheap sine fields on a canvas 6 CSS px
+  per cell — an 80×40-ish buffer — scaled up with `image-rendering: pixelated`,
+  4 ink steps of the accent, ~24fps, radial mask so it bleeds into the page.
+  It is the hero's only decoration. Pauses offscreen and paints one still frame
+  under `prefers-reduced-motion`.
+- **Chart fills**: secondary series use an 8×8 `<pattern>` tile (26% tint plus
+  inked cells) at a density per series, so a stacked bar reads as a printed ramp:
+  commits 0.72, reviews 0.45, issues 0.22; open 0.70, draft 0.42, closed 0.20;
+  removed lines 0.72. The primary series (PRs) stays solid — dither is texture,
+  never a second accent.
+
 ## Motion
 
 `cubic-bezier(.2,.7,.2,1)`; 150ms for state, 600ms for the entry rise, max

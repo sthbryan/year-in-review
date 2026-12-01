@@ -4,10 +4,13 @@ import { agg, dayOf, daysIn, monthPRs, monthTotals, numWeeks, projects, SCOLOR, 
 import { big, dayLabel, fmt, mName, short, shortDate } from '../lib/format';
 import { StatsRow } from './Stats';
 import { Bars, Diverging, Legend, LegendLines, type Seg } from './Charts';
+import { DitherVeil } from './Dither';
 import { ProjectRows } from './Projects';
 import type { Lang } from '../i18n';
 
 const SEG_STATUS: Seg[] = STATUSES.map((k) => ({ key: k, name: STATUS_KEY[k], color: SCOLOR[k] }));
+// Merged stays solid ink-accent; the other statuses are printed as ink steps.
+const DITHER_STATUS: Record<string, number> = { open: 0.7, draft: 0.42, closed: 0.2 };
 const FILTERS: [string, string][] = [['all', 'filterAll'], ['merged', 'filterMerged'], ['open', 'filterOpen'], ['draft', 'filterDraft'], ['closed', 'filterClosed']];
 
 export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFilter, repo, onRepo }: {
@@ -39,6 +42,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
   return (
     <div>
       <header class="hero">
+        <DitherVeil cell={6} levels={4} speed={0.42} />
         <div class="eyebrow rise">{t('eyebrowMonth', { y: String(year), org: data.org })}</div>
         <h1 class="rise" style={{ '--d': '60ms' }}>{mName(month, lang)}{week != null ? <span class="sm">{t('week').toLowerCase()} {weekLabel(year, month, week)}</span> : null}</h1>
         <p class="story rise" style={{ '--d': '140ms' }} dangerouslySetInnerHTML={{ __html: story }}></p>
@@ -54,7 +58,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
       <section>
         <div class="sec rise" style={{ '--d': '200ms' }}><h2>{t('prsPerDay')}</h2><span class="hint">{t('dayChartHint')}</span></div>
         <div class="card rise" style={{ '--d': '240ms' }}>
-          <Bars buckets={dailyVals} segs={[{ key: 'prs', name: 'prsH', color: '#1d5fbf' }]} t={t} label={t('prsPerDay')} fill={0.7} maxBar={20} />
+          <Bars id="month-day" buckets={dailyVals} segs={[{ key: 'prs', name: 'prsH', color: '#1d5fbf' }]} t={t} label={t('prsPerDay')} fill={0.7} maxBar={20} />
         </div>
       </section>
       <section>
@@ -62,12 +66,12 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
         <div class="grid2">
           <figure class="card rise" style={{ '--d': '340ms' }}>
             <h3>{t('prsPerWeek')}</h3>
-            <Bars buckets={weeks.map((x) => ({ label: x.range, go: wpath(x.w), vals: { merged: x.a.merged, open: x.a.open, draft: x.a.draft, closed: x.a.closed }, tip: `${t('week')} ${x.range}\n${fmt(x.a.total, lang)} ${t('prWord')}` }))} segs={SEG_STATUS} t={t} label={t('prsPerWeek')} />
-            <Legend segs={SEG_STATUS} t={t} />
+            <Bars id="month-week" buckets={weeks.map((x) => ({ label: x.range, go: wpath(x.w), vals: { merged: x.a.merged, open: x.a.open, draft: x.a.draft, closed: x.a.closed }, tip: `${t('week')} ${x.range}\n${fmt(x.a.total, lang)} ${t('prWord')}` }))} segs={SEG_STATUS} dither={DITHER_STATUS} t={t} label={t('prsPerWeek')} />
+            <Legend segs={SEG_STATUS} t={t} dither={DITHER_STATUS} />
           </figure>
           <figure class="card rise" style={{ '--d': '380ms' }}>
             <h3>{t('linesPerWeek')}</h3>
-            <Diverging buckets={weeks.map((x) => ({ label: x.range, go: wpath(x.w), add: x.a.add, del: x.a.del, tip: `${t('week')} ${x.range}` }))} t={t} label={t('linesPerWeek')} />
+            <Diverging buckets={weeks.map((x) => ({ label: x.range, go: wpath(x.w), add: x.a.add, del: x.a.del, tip: `${t('week')} ${x.range}` }))} t={t} label={t('linesPerWeek')} id="month-lines" />
             <LegendLines t={t} />
           </figure>
         </div>

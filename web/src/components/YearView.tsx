@@ -5,6 +5,7 @@ import { big, fmt, mName, pct } from '../lib/format';
 import { StatsRow } from './Stats';
 import { Heatmap } from './Heatmap';
 import { Bars, Diverging, Legend, LegendLines, type Seg } from './Charts';
+import { DitherVeil } from './Dither';
 import { ProjectRows } from './Projects';
 import type { Lang } from '../i18n';
 
@@ -12,8 +13,12 @@ const SEG_YEAR: Seg[] = [
   { key: 'prs', name: 'prsH', color: '#1d5fbf' },
   { key: 'commits', name: 'commitsW', color: '#8c8b86' },
   { key: 'reviews', name: 'reviewsW', color: '#0a0a0a' },
-  { key: 'issues', name: 'issuesW', color: '#d5d4cf' },
+  { key: 'issues', name: 'issuesW', color: '#8f8e88' },
 ];
+
+// Ink densities for the dither fills: PRs stay solid (the accent), the rest are
+// printed as tonal steps so the stack reads as one dithered ramp.
+const DITHER_YEAR: Record<string, number> = { commits: 0.72, reviews: 0.45, issues: 0.22 };
 
 export function YearView({ data, year, lang, t, onGo, repo, onRepo }: {
   data: Review; year: number; lang: Lang;
@@ -35,6 +40,7 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo }: {
   return (
     <div>
       <header class="hero">
+        <DitherVeil cell={6} levels={4} />
         <div class="eyebrow rise">{t('eyebrowYear', { org: data.org })}</div>
         <h1 class="rise" style={{ '--d': '60ms' }}>{year}</h1>
         <p class="story rise" style={{ '--d': '140ms' }} dangerouslySetInnerHTML={{ __html: story }}></p>
@@ -56,12 +62,12 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo }: {
         <div class="grid2">
           <figure class="card rise" style={{ '--d': '340ms' }}>
             <h3>{t('contribs')}</h3>
-            <Bars buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, vals: x.t as unknown as Record<string, number>, tip: tipOf(x) }))} segs={SEG_YEAR} t={t} label={t('contribsSeries')} />
-            <Legend segs={SEG_YEAR} t={t} />
+            <Bars id="year" buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, vals: x.t as unknown as Record<string, number>, tip: tipOf(x) }))} segs={SEG_YEAR} dither={DITHER_YEAR} t={t} label={t('contribsSeries')} />
+            <Legend segs={SEG_YEAR} t={t} dither={DITHER_YEAR} />
           </figure>
           <figure class="card rise" style={{ '--d': '380ms' }}>
             <h3>{t('linesYear')}</h3>
-            <Diverging buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, add: x.a.add, del: x.a.del, tip: mName(x.m, lang) }))} t={t} label={t('linesYear')} />
+            <Diverging buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, add: x.a.add, del: x.a.del, tip: mName(x.m, lang) }))} t={t} label={t('linesYear')} id="year-lines" />
             <LegendLines t={t} />
           </figure>
         </div>
