@@ -43,6 +43,7 @@ export function App(): JSX.Element {
   const [filter, setFilter] = useState('all');
   const [repo, setRepo] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [startedAt, setStartedAt] = useState(() => Date.now());
   const reqId = useRef(0);
 
   const t = useCallback((k: string, vars?: Record<string, string>) => {
@@ -64,6 +65,7 @@ export function App(): JSX.Element {
   const load = useCallback(async (target: string, year: number, refresh: boolean) => {
     const my = ++reqId.current;
     setError(null);
+    setStartedAt(Date.now());
     try {
       const j = await loadReview(target, year, refresh, (p) => { if (my === reqId.current) setProgress(p); });
       if (my !== reqId.current) return;
@@ -121,12 +123,14 @@ export function App(): JSX.Element {
     <div class="app">
       <a class="skip-link" href="#content">{t('loadTitle')}</a>
       <Sidebar org={org} login={meta?.login ?? '—'} years={meta?.years ?? []} year={route.year}
-        data={data} lang={lang} t={t} onOrg={() => setPicking(true)}
+        data={data && data.org === org && data.year === route.year ? data : null}
+        lang={lang} t={t} onOrg={() => setPicking(true)}
         onYear={(y) => go(`${y}`)} onLang={setLang} onRefresh={onRefresh} refreshing={refreshing} />
       <main id="content" tabIndex={-1}>
         <Crumbs year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go} />
         {error ? <ErrorView error={error} t={t} onRetry={() => { setData(null); void load(org, route.year, false); }} />
-          : !data || data.org !== org || data.year !== route.year ? <Loader progress={progress} lang={lang} t={t} />
+          : !data || data.org !== org || data.year !== route.year
+            ? <Loader key={`${org}|${route.year}`} progress={progress} startedAt={startedAt} lang={lang} t={t} />
           : route.month == null
             ? <YearView data={data} year={route.year} lang={lang} t={t} onGo={go} repo={repo} onRepo={setRepo} />
             : <MonthView data={data} year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go}

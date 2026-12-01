@@ -201,3 +201,28 @@ td.nw{white-space:nowrap}
   mask-image:radial-gradient(66% 78% at 74% 36%,#000 0%,#000 26%,transparent 74%)}
 .hero>*:not(.veil){position:relative;z-index:1}
 @media (max-width:820px){.hero .veil{height:130px;width:70%;right:-16px;opacity:.8}}
+
+/* ---- Loader: four honest stages instead of one jumping number ---- */
+.loader{max-width:560px;margin:10vh auto 0}
+.ld-step{font:600 clamp(28px,3.4vw,40px)/1.1 var(--sans);letter-spacing:-.03em;margin:16px 0 0}
+.ld-detail{color:var(--ink2);margin:10px 0 0;font-size:15px;line-height:1.5;min-height:1.5em}
+.ld-count{color:var(--muted);font-family:var(--mono);font-size:13px}
+.ld-steps{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--rule)}
+.ld-step-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:9px 2px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.ld-step-row .v{font:12px/1 var(--mono);font-variant-numeric:tabular-nums}
+.ld-step-row.done{color:var(--ink2)}
+.ld-step-row.done .v{color:var(--positive)}
+.ld-step-row.on{color:var(--text)}
+.ld-step-row.on .k{font-weight:600}
+.ld-step-row.on .v{color:var(--chart)}
+.ld-step-row.next{opacity:.45}
+.ld-note{margin:18px 0 0;font-size:12px;line-height:1.6;color:var(--muted);max-width:54ch}
+
+/* ---- Picker: tighter measure, header action, calmer rows ---- */
+.pick-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.pick-body{max-width:880px}
+.pick-row{min-block-size:62px;padding:0 10px}
+.pick-list{max-height:min(52vh,520px)}
+.pick-actions{flex:none;padding-top:4px}
+.pick-scope{font-size:13px;line-height:1.5;color:var(--muted);margin:10px 0 0;max-width:62ch}

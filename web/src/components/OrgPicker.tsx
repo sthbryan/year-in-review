@@ -33,9 +33,13 @@ export function OrgPicker({ login, orgs, orgsError, lang, t, onPick, onCancel }:
   return (
     <div class="pick">
       <header class="pick-head">
-        <div class="eyebrow rise">{t('pickEyebrow')}{login ? ' · ' + login : ''}</div>
-        <h1 class="rise" style={{ '--d': '60ms' }}>{t('pickTitle')}</h1>
-        <p class="pick-sub rise" style={{ '--d': '120ms' }}>{t('pickSub')}</p>
+        <div>
+          <div class="eyebrow rise">{t('pickEyebrow')}{login ? ' · ' + login : ''}</div>
+          <h1 class="rise" style={{ '--d': '60ms' }}>{t('pickTitle')}</h1>
+          <p class="pick-sub rise" style={{ '--d': '120ms' }}>{t('pickSub')}</p>
+          <p class="pick-scope rise" style={{ '--d': '150ms' }}>{t('pickScope')}</p>
+        </div>
+        {onCancel ? <div class="pick-actions"><button class="btn" onClick={onCancel}>{t('pickBack')}</button></div> : null}
       </header>
 
       <div class="pick-body rise" style={{ '--d': '180ms' }}>
@@ -44,7 +48,7 @@ export function OrgPicker({ login, orgs, orgsError, lang, t, onPick, onCancel }:
           <input id="orgq" ref={input} type="search" value={q} placeholder={t('pickSearch')}
             autocomplete="off" spellcheck={false} onInput={(e) => setQ((e.target as HTMLInputElement).value)}
             onKeyDown={onKey} aria-controls="orglist" aria-activedescendant={items[active] ? `org-${active}` : undefined} />
-          <span class="pick-count" aria-live="polite">{items.length}</span>
+          <span class="pick-count" aria-live="polite">{t('pickCount', { n: String(items.length) })}</span>
         </div>
 
         {items.length === 0 ? (
@@ -71,7 +75,6 @@ export function OrgPicker({ login, orgs, orgsError, lang, t, onPick, onCancel }:
 
       <footer class="pick-foot">
         <span class="kbd">{t('pickHint')}</span>
-        {onCancel ? <button class="btn" onClick={onCancel}>{t('pickBack')}</button> : null}
         <span class="pick-lang" lang={lang}>{lang.toUpperCase()}</span>
       </footer>
     </div>
