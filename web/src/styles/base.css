@@ -7,9 +7,12 @@ h1,h2{text-wrap:balance}
 .visually-hidden{position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
 .skip-link{position:fixed;left:12px;top:-48px;z-index:100;background:var(--ink-bg);color:var(--ink-fg);padding:8px 14px;border-radius:7px;transition:top .15s}
 .skip-link:focus-visible{top:12px;color:var(--ink-fg)}
-.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+/* One spread, centered: the sidebar and the report travel together, so a wide
+   window gets equal paper on both sides instead of a column glued to the left. */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;max-width:1472px;margin:0 auto}
 aside{padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px}
-main{padding:40px 48px 80px;min-width:0;max-width:1180px}
+/* The measure itself: 1240 of report inside the 1472 spread. */
+main{width:100%;max-width:1240px;padding:40px clamp(24px,4vw,48px) 80px;min-width:0}
 
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}

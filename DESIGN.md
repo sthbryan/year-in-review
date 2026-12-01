@@ -68,7 +68,10 @@ paint, so a dark reader never sees a white flash.
 
 ## Spacing and shape
 
-4px base, sections at 52px, page padding `clamp(20px, 6vw, 88px)`. Radius 10px on
+4px base, sections at 52px, page padding `clamp(24px, 4vw, 48px)`. One spread of
+1472 (232 sidebar + 1240 of report) centered in the window, so a wide screen
+gets equal paper on both sides instead of a column pinned to the sidebar.
+Radius 10px on
 cards, 8px on controls. Elevation is a 1px ring (`box-shadow: 0 0 0 1px`), never
 a blur — the page has no drop shadows except the tooltip and hover lifts.
 
