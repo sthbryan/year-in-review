@@ -6,17 +6,25 @@ session (`gh auth login`) and manages no tokens.
 
 ## Install
 
-The repo is private, so installs go through your `gh` session:
+One command, straight into `~/.local/bin`:
 
 ```sh
-sh install.sh                  # latest release into ~/.local/bin
-BIN_DIR=/usr/local/bin sh install.sh
-VERSION=v0.1.0 sh install.sh    # pin a version
+curl -fsSL -H "Authorization: Bearer $(gh auth token)" \
+  -H "Accept: application/vnd.github.raw" \
+  https://api.github.com/repos/sthbryan/year-in-review/contents/install.sh?ref=main | sh
 ```
 
-The script verifies `checksums.txt` before installing. Without `gh`, set
-`GITHUB_TOKEN` and it uses the API instead. Or build from source (`make build`)
-or grab a binary from Releases.
+The repo is private, so the download carries your `gh` token. The script grabs
+the latest release, verifies `checksums.txt`, and installs the binary
+(`BIN_DIR` overrides the target; `GITHUB_TOKEN` replaces `gh auth token`):
+
+```sh
+VERSION=v0.1.0 sh install.sh           # pin a version
+BIN_DIR=/usr/local/bin sh install.sh    # other target dir
+```
+
+Or skip the script: `sh install.sh` from a clone, `make build` from source, or
+download a binary from Releases.
 
 ## Usage
 
@@ -72,6 +80,9 @@ make dev     # hot Vite front (proxies /api -> :8765, needs a running binary)
   that point at `main` (it fails early otherwise). It builds the front, then five
   binaries (darwin/linux/windows × amd64/arm64) with the version stamped via
   `-ldflags`, and publishes them plus `checksums.txt` in a GitHub release.
+- `install.sh` resolves the tag through the GitHub API (`/releases/latest` or
+  `VERSION`) and downloads through the asset API, the only URL that works on a
+  private repo; `browser_download_url` returns 404 without a session.
 
 ```sh
 git tag -a v0.2.0 -m "v0.2.0: ..." && git push origin v0.2.0

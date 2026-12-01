@@ -1,12 +1,18 @@
 #!/usr/bin/env sh
-# Installs the latest year-in-review release for macOS/Linux.
+# Installs the latest year-in-review release into ~/.local/bin.
 #
-#   sh install.sh                    # via your gh session (repo is private)
-#   GITHUB_TOKEN=... sh install.sh   # via a token, without gh
-#   VERSION=v0.1.0 sh install.sh     # pin a release
+#   sh install.sh                                # latest
+#   VERSION=v0.1.0 sh install.sh                 # pin a release
+#   BIN_DIR=/usr/local/bin sh install.sh          # other target dir
 #
-# The tool itself needs the gh CLI at runtime (`gh auth login`), so gh is the
-# default path here too.
+# Piped install (repo is private, so the download needs a token):
+#
+#   curl -fsSL -H "Authorization: Bearer $(gh auth token)" \
+#     -H "Accept: application/vnd.github.raw" \
+#     https://api.github.com/repos/sthbryan/year-in-review/contents/install.sh?ref=main | sh
+#
+# Token resolution: $GITHUB_TOKEN / $GH_TOKEN, else `gh auth token`. The tool
+# itself needs the gh CLI at runtime anyway (`gh auth login`).
 set -eu
 
 REPO="${REPO:-sthbryan/year-in-review}"
@@ -24,48 +30,62 @@ case "$OS" in
   *) echo "Unsupported OS: $OS (download the .exe by hand on Windows)" >&2; exit 1 ;;
 esac
 
-ASSET="year-in-review-$OS-$ARCH"
+TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
+if [ -z "$TOKEN" ] && command -v gh >/dev/null 2>&1; then
+  TOKEN="$(gh auth token 2>/dev/null || true)"
+fi
+if [ -z "$TOKEN" ]; then
+  echo "$REPO is private: set GITHUB_TOKEN or run 'gh auth login' first." >&2
+  exit 1
+fi
+
+API="https://api.github.com/repos/$REPO"
+AUTH="Authorization: Bearer $TOKEN"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-TAG="${VERSION:-}"
-if [ -z "$TAG" ] && command -v gh >/dev/null 2>&1; then
-  TAG="$(gh release view --repo "$REPO" --json tagName -q .tagName 2>/dev/null || true)"
-fi
-
-if [ -n "$TAG" ] && command -v gh >/dev/null 2>&1; then
-  echo "Downloading $ASSET ($TAG) with gh..."
-  # GitHub occasionally answers 500 for an asset; retry a couple of times.
+fetch() { # fetch <url> <dest>
   try=1
-  until gh release download "$TAG" --repo "$REPO" --dir "$TMP" \
-    --pattern "$ASSET" --pattern checksums.txt --clobber; do
-    [ "$try" -ge 3 ] && { echo "Download failed after $try attempts" >&2; exit 1; }
+  until curl -fsSL -H "$AUTH" -H "Accept: application/vnd.github+json" \
+    -o "$2" "$1"; do
+    [ "$try" -ge 3 ] && { echo "Failed to fetch $1" >&2; exit 1; }
     try=$((try + 1))
-    echo "Retrying ($try/3)..."
+    echo "Retrying ($try/3)..." >&2
     sleep 3
   done
-else
-  # No gh (or no tag yet): fall back to the API, which needs a token on a
-  # private repo.
-  if [ -z "${GITHUB_TOKEN:-}" ]; then
-    echo "Set GITHUB_TOKEN or install/auth the gh CLI to download $REPO releases." >&2
-    exit 1
-  fi
-  AUTH="Authorization: Bearer $GITHUB_TOKEN"
-  if [ -z "$TAG" ]; then
-    TAG="$(curl -fsSL -H "$AUTH" "https://api.github.com/repos/$REPO/releases/latest" \
-      | grep '"tag_name"' | head -1 | sed 's/.*: *"//;s/".*//')"
-    [ -n "$TAG" ] || { echo "No release found for $REPO" >&2; exit 1; }
-  fi
-  BASE="https://api.github.com/repos/$REPO/releases/tags/$TAG"
-  echo "Downloading $ASSET ($TAG) with a token..."
-  for f in "$ASSET" checksums.txt; do
-    url="$(curl -fsSL -H "$AUTH" "$BASE" \
-      | grep -o "https://[^\"]*/$f\"" | head -1 | tr -d '"')"
-    [ -n "$url" ] || { echo "Asset $f not found in $TAG" >&2; exit 1; }
-    curl -fsSL -H "$AUTH" -H "Accept: application/octet-stream" -o "$TMP/$f" "$url"
-  done
+}
+
+TAG="${VERSION:-}"
+if [ -z "$TAG" ]; then
+  fetch "$API/releases/latest" "$TMP/latest.json"
+  TAG="$(sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' "$TMP/latest.json" | head -1)"
+  [ -n "$TAG" ] || { echo "No release found for $REPO" >&2; exit 1; }
 fi
+
+# Release JSON holds one asset per object: a "url" (the API download endpoint,
+# the only one that works on a private repo) followed by its "name".
+fetch "$API/releases/tags/$TAG" "$TMP/release.json"
+asset_url() {
+  awk -v want="$1" '
+    /"url": "https:\/\/api\.github\.com\/.*\/releases\/assets\// {
+      u = $0; sub(/.*"url": "/, "", u); sub(/",?$/, "", u)
+    }
+    /"name": "/ {
+      n = $0; sub(/.*"name": "/, "", n); sub(/",?$/, "", n)
+      if (n == want) { print u; exit }
+    }
+  ' "$TMP/release.json"
+}
+
+ASSET="year-in-review-$OS-$ARCH"
+URL="$(asset_url "$ASSET")"
+SUM_URL="$(asset_url checksums.txt)"
+[ -n "$URL" ] || { echo "Asset $ASSET not found in $TAG" >&2; exit 1; }
+[ -n "$SUM_URL" ] || { echo "checksums.txt not found in $TAG" >&2; exit 1; }
+
+echo "Downloading $ASSET ($TAG)..."
+curl -fsSL -H "$AUTH" -H "Accept: application/octet-stream" -o "$TMP/$ASSET" "$URL"
+curl -fsSL -H "$AUTH" -H "Accept: application/octet-stream" -o "$TMP/checksums.txt" "$SUM_URL"
 
 if command -v sha256sum >/dev/null 2>&1; then
   CHECK="sha256sum -c -"

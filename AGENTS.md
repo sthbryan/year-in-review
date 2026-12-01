@@ -29,8 +29,12 @@ The front is embedded from `web/dist`; `make build` builds it before Go.
   Reproduce with `make lint` / `make test` before pushing.
 - `.github/workflows/release.yml`: only `v*` tags **on main**. Builds the front,
   then 5 GOOS/GOARCH binaries with `-X main.version` and publishes a release
-  with `checksums.txt`. `install.sh` downloads through `gh` (private repo) and
+  with `checksums.txt`. `install.sh` installs into `~/.local/bin` by default and
   verifies those checksums — keep both in sync with the asset names.
+- The repo is private: on the asset API, `browser_download_url` is 404 without a
+  session, so `install.sh` must use `/releases/assets/<id>` with
+  `Accept: application/octet-stream`. Its token comes from `GITHUB_TOKEN`,
+  `GH_TOKEN` or `gh auth token`, so it also works piped through `curl`.
 - Never tag from a side branch: the release job checks the tag is on `main`.
 
 ## Tests
