@@ -26,9 +26,10 @@ type prPage struct {
 	Errors []gqlErr `json:"errors"`
 }
 
-// searchPRs lists the login's PRs in the org between from and to (YYYY-MM-DD dates).
-func searchPRs(login, org, from, to string) ([]PR, error) {
-	q := fmt.Sprintf("is:pr author:%s org:%s created:%s..%s", login, org, from, to)
+// searchPRs lists the login's PRs inside scope ("org:acme" or "user:me")
+// between from and to (YYYY-MM-DD dates).
+func searchPRs(login, scope, from, to string) ([]PR, error) {
+	q := fmt.Sprintf("is:pr author:%s %s created:%s..%s", login, scope, from, to)
 	var all []PR
 	after := "null"
 	for {

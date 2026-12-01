@@ -51,10 +51,18 @@ func assemble(login, org string, year int, fetchedAt string, prsByMonth [][]PR, 
 // FetchReview reads the year in three phases: PRs (by month), review and
 // issue counts (by month) and commits (per org repo). Reports progress to rep.
 func FetchReview(login, org string, year int, rep Reporter) (*Review, error) {
+	// A person and an organization are searched differently on GitHub, and a
+	// wrong qualifier silently matches nothing, so resolve the kind first.
+	kind, err := AccountKind(org)
+	if err != nil {
+		return nil, fmt.Errorf("account %s: %v", org, err)
+	}
+	scope := qualifier(kind, org)
+
 	prsByMonth := make([][]PR, 12)
-	err := parallel(12, 4, func(m int) error {
+	err = parallel(12, 4, func(m int) error {
 		f, t := monthRange(year, m)
-		prs, err := searchPRs(login, org, f, t)
+		prs, err := searchPRs(login, scope, f, t)
 		prsByMonth[m] = prs
 		return err
 	}, func(i, done int) { rep("prs", done, 12, monthName(year, i)) })
@@ -68,11 +76,11 @@ func FetchReview(login, org string, year int, rep Reporter) (*Review, error) {
 		m := k / 2
 		f, t := monthRange(year, m)
 		if k%2 == 0 {
-			n, err := countGQL(fmt.Sprintf("is:pr reviewed-by:%s org:%s -author:%s updated:%s..%s", login, org, login, f, t))
+			n, err := countGQL(fmt.Sprintf("is:pr reviewed-by:%s %s -author:%s updated:%s..%s", login, scope, login, f, t))
 			reviews[m] = n
 			return err
 		}
-		n, err := countGQL(fmt.Sprintf("is:issue author:%s org:%s created:%s..%s", login, org, f, t))
+		n, err := countGQL(fmt.Sprintf("is:issue author:%s %s created:%s..%s", login, scope, f, t))
 		issues[m] = n
 		return err
 	}, func(i, done int) { rep("counts", done, 24, monthName(year, i/2)) })
@@ -80,10 +88,12 @@ func FetchReview(login, org string, year int, rep Reporter) (*Review, error) {
 		return nil, fmt.Errorf("reviews: %v", err)
 	}
 
-	repos, err := orgRepos(org)
+	rep("repos", 0, 1, org)
+	repos, err := reposOf(kind, org)
 	if err != nil {
 		return nil, fmt.Errorf("repos of %s: %v", org, err)
 	}
+	rep("repos", 1, 1, org)
 	perRepo := make([]map[string]int, len(repos))
 	err = parallel(len(repos), 6, func(i int) error {
 		d, err := commitDays(repos[i], login, year)

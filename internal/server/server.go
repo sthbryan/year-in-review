@@ -127,7 +127,9 @@ func (a *App) getJob(org string, year int, refresh bool) *job {
 			return j
 		}
 	}
-	j := &job{prog: progress{Phase: "prs"}}
+	// Start with a real phase and total: a 0/0 progress rendered as 0% and
+	// looked like a stuck job until the first month finished.
+	j := &job{prog: progress{Phase: "prs", Done: 0, Total: 12}}
 	a.jobs[key] = j
 	go a.run(org, year, j, refresh)
 	return j

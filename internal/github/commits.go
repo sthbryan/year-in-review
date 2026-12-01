@@ -14,10 +14,17 @@ type commitItem struct {
 	} `json:"commit"`
 }
 
-// orgRepos lists the org's repos (full name).
-func orgRepos(org string) ([]string, error) {
+// reposOf lists an account's repos (full name). A person's repos live under
+// /users/<login>/repos; /orgs/<login>/repos answers 404 for them.
+func reposOf(kind, name string) ([]string, error) {
+	q := reposPath(kind, name) + "?per_page=100"
+	// A person's /repos also lists repos they only collaborate on; keep it to
+	// the ones they own, which is what `user:<login>` searches anyway.
+	if strings.EqualFold(kind, "User") {
+		q += "&type=owner"
+	}
 	s, err := retryAPI(func() (string, error) {
-		return GH("api", "--paginate", fmt.Sprintf("orgs/%s/repos?per_page=100", org), "--jq", ".[].full_name")
+		return GH("api", "--paginate", q, "--jq", ".[].full_name")
 	})
 	if err != nil {
 		return nil, err
