@@ -5,7 +5,7 @@ import { fetchMeta, loadReview, streamReview, type Meta, type Progress, type Rev
 import { readOrg } from './lib/pick';
 import { Sidebar, Crumbs } from './components/Chrome';
 import { OrgPicker } from './components/OrgPicker';
-import { Loader, ErrorView } from './components/Loader';
+import { Loader, ErrorView, ReadingBar } from './components/Loader';
 import { YearView } from './components/YearView';
 import { MonthView } from './components/MonthView';
 
@@ -39,6 +39,8 @@ export function App(): JSX.Element {
   const [data, setData] = useState<Review | null>(null);
   const [route, setRoute] = useState<Route>(parseHash);
   const [progress, setProgress] = useState<Progress | null>(null);
+  // The year's aggregate, painted before the PR list finishes.
+  const [partial, setPartial] = useState<Review | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState('all');
   const [repo, setRepo] = useState<string | null>(null);
@@ -70,11 +72,13 @@ export function App(): JSX.Element {
     inflight.current = ac;
     setError(null);
     setStartedAt(Date.now());
+    setPartial(null);
     const onProgress = (p: Progress) => { if (my === reqId.current) setProgress(p); };
+    const onPartial = (rv: Review) => { if (my === reqId.current) setPartial(rv); };
     try {
       let j: Review;
       try {
-        j = await streamReview(target, year, refresh, onProgress, ac.signal);
+        j = await streamReview(target, year, refresh, onProgress, onPartial, ac.signal);
       } catch {
         // A stream can die before its first frame (a buffering proxy, an older
         // server): the same job is still running, so polling finishes the read.
@@ -83,6 +87,7 @@ export function App(): JSX.Element {
       }
       if (my !== reqId.current) return;
       setData(j);
+      setPartial(null);
       setProgress(null);
     } catch (e) {
       if (my === reqId.current) setError((e as Error).message);
@@ -104,6 +109,7 @@ export function App(): JSX.Element {
   const pick = (next: string) => {
     saveOrg(next);
     setData(null);
+    setPartial(null);
     setProgress(null);
     setError(null);
     setRepo(null);
@@ -132,6 +138,12 @@ export function App(): JSX.Element {
     );
   }
 
+  // The full year if it matches this org+year, otherwise the aggregate that has
+  // already arrived: the dashboard appears long before the read is complete.
+  const same = (rv: Review | null) => !!rv && rv.org === org && rv.year === route.year;
+  const full = same(data) ? data : null;
+  const view = full ?? (same(partial) ? partial : null);
+
   return (
     <div class="app">
       <a class="skip-link" href="#content">{t('loadTitle')}</a>
@@ -141,13 +153,16 @@ export function App(): JSX.Element {
         onYear={(y) => go(`${y}`)} onLang={setLang} onRefresh={onRefresh} refreshing={refreshing} />
       <main id="content" tabIndex={-1}>
         <Crumbs year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go} />
-        {error ? <ErrorView error={error} t={t} onRetry={() => { setData(null); void load(org, route.year, false); }} />
-          : !data || data.org !== org || data.year !== route.year
+        {error ? <ErrorView error={error} t={t} onRetry={() => { setData(null); setPartial(null); void load(org, route.year, false); }} />
+          : !view
             ? <Loader key={`${org}|${route.year}`} progress={progress} startedAt={startedAt} lang={lang} t={t} />
-          : route.month == null
-            ? <YearView data={data} year={route.year} lang={lang} t={t} onGo={go} repo={repo} onRepo={setRepo} />
-            : <MonthView data={data} year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go}
-                filter={filter} onFilter={setFilter} repo={repo} onRepo={setRepo} />}
+            : <>
+                {!full ? <ReadingBar progress={progress} lang={lang} t={t} /> : null}
+                {route.month == null
+                  ? <YearView data={view} year={route.year} lang={lang} t={t} onGo={go} repo={repo} onRepo={setRepo} pending={!full} />
+                  : <MonthView data={view} year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go}
+                      filter={filter} onFilter={setFilter} repo={repo} onRepo={setRepo} />}
+              </>}
       </main>
       <div id="tip" role="tooltip"></div>
     </div>

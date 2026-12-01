@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"yearinreview/internal/github"
 )
 
 // The read is a one-way stream of progress, so it travels over SSE: the browser
@@ -80,11 +82,18 @@ func (a *App) pump(w http.ResponseWriter, f http.Flusher, year int, j *job, ctx 
 	defer ping.Stop()
 
 	last := progress{Phase: "-"} // never a real phase: forces the first frame
+	var lastPartial *github.Review
 	for {
 		p, rv, cached, done, errMsg := j.state()
 		if p != last {
 			sendEvent(w, f, "progress", map[string]any{"year": year, "progress": p})
 			last = p
+		}
+		// The aggregate is pushed the moment it exists: the charts can paint
+		// while the pull requests are still being read.
+		if pt := j.partialNow(); pt != lastPartial {
+			lastPartial = pt
+			sendEvent(w, f, "partial", pt)
 		}
 		if done {
 			if errMsg != "" {

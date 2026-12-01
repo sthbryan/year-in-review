@@ -7,12 +7,8 @@ import type { Lang } from '../i18n';
 
 type T = (k: string, v?: Record<string, string>) => string;
 
-const STEP_KEY: Record<string, string> = {
-  prs: 'stepPRs',
-  counts: 'stepCounts',
-  repos: 'stepRepos',
-  commits: 'stepCommits',
-};
+const STEP_KEY: Record<string, string> = { totals: 'stepTotals', prs: 'stepPRs' };
+const STEP_SUB: Record<string, string> = { totals: 'stepTotalsSub', prs: 'stepPRsSub' };
 
 /**
  * The loader says what is happening: which of the four stages is running, how
@@ -32,7 +28,7 @@ export function Loader({ progress, startedAt, lang, t }: {
   const shown = monotonic(seen.current, pct);
   seen.current = shown;
 
-  const stage = progress && STAGES.includes(progress.phase as never) ? progress.phase : 'prs';
+  const stage = progress && STAGES.includes(progress.phase as never) ? progress.phase : 'totals';
   const at = STAGES.indexOf(stage as never);
   const label = t(STEP_KEY[stage] || 'stepPRs');
 
@@ -45,7 +41,7 @@ export function Loader({ progress, startedAt, lang, t }: {
 
       <h2 class="ld-step">{label}</h2>
       <p class="ld-detail">
-        {progress?.detail ? progress.detail : t('loadSub')}
+        {t(STEP_SUB[stage] || 'loadSub')}
         {progress && progress.total > 0 ? <span class="ld-count"> · {fmt(progress.done, lang)}/{fmt(progress.total, lang)}</span> : null}
       </p>
 
@@ -68,6 +64,24 @@ export function Loader({ progress, startedAt, lang, t }: {
       </ol>
 
       <p class="ld-note">{t('loadNote')}</p>
+    </div>
+  );
+}
+
+/**
+ * Sits above the year once the aggregate is on screen and the pull requests are
+ * still arriving, so the charts are readable while the list fills in.
+ */
+export function ReadingBar({ progress, t, lang }: { progress: Progress | null; t: T; lang: Lang }): JSX.Element {
+  // How many PRs GitHub holds is only known once the searches answer, so this
+  // shows what has been read and an indeterminate track — not a fake percent.
+  const n = progress?.done ?? 0;
+  return (
+    <div class="reading" role="status" aria-live="polite">
+      <span class="pulse" aria-hidden="true"></span>
+      <span class="reading-k">{t('readingPRs')}</span>
+      <span class="reading-track"><i aria-hidden="true"></i></span>
+      {n > 0 ? <span class="reading-v">{fmt(n, lang)}</span> : null}
     </div>
   );
 }

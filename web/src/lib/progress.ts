@@ -1,16 +1,15 @@
-// Reading a year happens in stages whose sizes are known up front: 12 months of
-// PR searches, 24 review/issue counts, one repository listing, then one request
-// per repo. Progress is weighted by those stages and clamped so it can never run
-// backwards — the old loader showed 37% and then 0%.
+// Reading a year is two requests: one aggregate of the twelve months, then the
+// paged pull-request search. Progress is weighted by those stages and clamped so
+// it can never run backwards — the old loader showed 37% and then 0%.
 
 export interface ProgressLike { phase: string; done: number; total: number; detail: string }
 
 /** Stages in the order the server runs them. */
-export const STAGES = ['prs', 'counts', 'repos', 'commits'] as const;
+export const STAGES = ['totals', 'prs'] as const;
 export type Stage = (typeof STAGES)[number];
 
-/** Share of the whole read each stage takes. Commits dominate: one call per repo. */
-const WEIGHT: Record<Stage, number> = { prs: 0.4, counts: 0.2, repos: 0.05, commits: 0.35 };
+/** Share of the whole read each stage takes. The aggregate is one query. */
+const WEIGHT: Record<Stage, number> = { totals: 0.25, prs: 0.75 };
 
 function fraction(p: ProgressLike): number {
   if (!p.total || p.total <= 0) return 0;

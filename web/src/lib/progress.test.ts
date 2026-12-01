@@ -5,31 +5,30 @@ const p = (phase: string, done = 0, total = 0) => ({ phase, done, total, detail:
 
 describe('overall', () => {
   it('is 0 at the very start and 1 when done', () => {
-    expect(overall(p('prs', 0, 12))).toBe(0);
+    expect(overall(p('totals', 0, 1))).toBe(0);
     expect(overall(p('done', 1, 1))).toBe(1);
   });
 
   it('moves forward with each stage', () => {
-    const a = overall(p('prs', 11, 12));
-    const b = overall(p('counts', 0, 24));
-    const c = overall(p('repos', 1, 1));
-    const d = overall(p('commits', 3, 10));
+    const a = overall(p('totals', 0, 1));
+    const b = overall(p('totals', 1, 1));
+    const c = overall(p('prs', 0, 500));
+    const d = overall(p('prs', 250, 500));
     expect(a).toBeLessThan(b);
-    expect(b).toBeLessThan(c);
+    expect(b).toBeLessThanOrEqual(c);
     expect(c).toBeLessThan(d);
   });
 
   it('treats a zero total as no progress instead of NaN', () => {
-    // prs 0.4 + counts 0.2 + repos 0.05 precede commits.
-    expect(overall(p('commits', 0, 0))).toBeCloseTo(0.65, 5);
+    expect(overall(p('prs', 0, 0))).toBeCloseTo(0.25, 5);
     expect(Number.isNaN(overall(p('prs', 0, 0)))).toBe(false);
   });
 });
 
 describe('stageProgress', () => {
   it('is 0..1 and clamps overshoot', () => {
-    expect(stageProgress(p('prs', 6, 12))).toBe(0.5);
-    expect(stageProgress(p('prs', 13, 12))).toBe(1);
+    expect(stageProgress(p('prs', 250, 500))).toBe(0.5);
+    expect(stageProgress(p('prs', 530, 500))).toBe(1);
     expect(stageProgress(p('prs', 0, 0))).toBe(0);
   });
 });

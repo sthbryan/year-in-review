@@ -226,3 +226,17 @@ td.nw{white-space:nowrap}
 .pick-list{max-height:min(52vh,520px)}
 .pick-actions{flex:none;padding-top:4px}
 .pick-scope{font-size:13px;line-height:1.5;color:var(--muted);margin:10px 0 0;max-width:62ch}
+
+/* ---- Progressive read: charts first, pull requests after ---- */
+.reading{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:9px 14px;
+  border:1px solid var(--rule);border-radius:10px;background:#fff;font-size:12px;color:var(--ink2)}
+.reading-k{font:500 12px/1 var(--mono);letter-spacing:.02em;white-space:nowrap}
+.reading-track{flex:1;height:3px;border-radius:2px;background:var(--rule);overflow:hidden}
+.reading-track>span{display:block;height:100%;background:var(--chart);transition:width .3s ease}
+.reading-v{font:12px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.reading-track>span{transition:none}}
+.reading-track i{position:absolute;inset:0;width:32%;border-radius:2px;background:var(--chart);
+  animation:readingslide 1.4s ease-in-out infinite}
+.reading-track{position:relative}
+@keyframes readingslide{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+@media (prefers-reduced-motion:reduce){.reading-track i{animation:none;width:100%}}

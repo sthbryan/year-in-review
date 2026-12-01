@@ -34,7 +34,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  */
 export function streamReview(
   org: string, year: number, refresh: boolean,
-  onProgress?: (p: Progress) => void, signal?: AbortSignal,
+  onProgress?: (p: Progress) => void, onPartial?: (rv: Review) => void, signal?: AbortSignal,
 ): Promise<Review> {
   return new Promise((resolve, reject) => {
     if (typeof EventSource === 'undefined') {
@@ -52,6 +52,11 @@ export function streamReview(
       try {
         onProgress?.((JSON.parse((e as MessageEvent).data) as { progress: Progress }).progress);
       } catch { /* a bad frame is not worth failing the whole read */ }
+    });
+    // The aggregate arrives before the PR list: paint it right away.
+    es.addEventListener('partial', (e) => {
+      if (settled) return;
+      try { onPartial?.(JSON.parse((e as MessageEvent).data) as Review); } catch { /* ignore */ }
     });
     es.addEventListener('review', (e) => {
       if (settled) return;

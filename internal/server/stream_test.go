@@ -111,3 +111,22 @@ func TestStreamStopsOnCancel(t *testing.T) {
 		t.Error("expected at least the current progress before disconnecting")
 	}
 }
+
+// The aggregate is pushed before the final review, so the client can paint.
+func TestStreamSendsPartialBeforeReview(t *testing.T) {
+	a := testApp(t)
+	j := finishedJob(a, "acme", 2026)
+	j.partial = &github.Review{Login: "sthbryan", Org: "acme", Year: 2026}
+
+	rec := httptest.NewRecorder()
+	a.pump(rec, rec, 2026, j, context.Background())
+
+	body := rec.Body.String()
+	pi, ri := strings.Index(body, "event: partial"), strings.Index(body, "event: review")
+	if pi < 0 || ri < 0 {
+		t.Fatalf("want both frames, got:\n%s", body)
+	}
+	if pi > ri {
+		t.Fatal("the partial must arrive before the review")
+	}
+}

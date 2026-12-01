@@ -20,8 +20,8 @@ const SEG_YEAR: Seg[] = [
 // printed as tonal steps so the stack reads as one dithered ramp.
 const DITHER_YEAR: Record<string, number> = { commits: 0.72, reviews: 0.45, issues: 0.22 };
 
-export function YearView({ data, year, lang, t, onGo, repo, onRepo }: {
-  data: Review; year: number; lang: Lang;
+export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
+  data: Review; year: number; lang: Lang; pending?: boolean;
   t: (k: string, v?: Record<string, string>) => string;
   onGo: (path: string) => void; repo: string | null; onRepo: (r: string | null) => void;
 }): JSX.Element {
@@ -31,9 +31,13 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo }: {
   const top = projs[0];
   const busiest = months.reduce((b, x) => (x.t.total > b.t.total ? x : b), months[0]);
   const bigPR = prs.reduce((b, p) => ((p.additions + p.deletions) > (b ? b.additions + b.deletions : -1) ? p : b), null as typeof prs[number] | null);
-  const story = a.total
-    ? t('story', { prs: fmt(a.total, lang), projects: fmt(projs.length, lang), merged: pct(a.merged / a.total), commits: fmt(tt.commits, lang), reviews: fmt(tt.reviews, lang) })
-    : t('storyNone', { y: String(year), org: data.org });
+  // While the PR list is still loading there is nothing to say about merged
+  // pull requests, and claiming there are none would be wrong.
+  const story = pending && !a.total
+    ? t('storyPending', { commits: fmt(tt.commits, lang), reviews: fmt(tt.reviews, lang) })
+    : a.total
+      ? t('story', { prs: fmt(a.total, lang), projects: fmt(projs.length, lang), merged: pct(a.merged / a.total), commits: fmt(tt.commits, lang), reviews: fmt(tt.reviews, lang) })
+      : t('storyNone', { y: String(year), org: data.org });
   const tipOf = (x: (typeof months)[number]) =>
     `${mName(x.m, lang)}\n${fmt(x.t.total, lang)} ${t('contributionsWord')}\n${fmt(x.t.prs, lang)} PRs · ${fmt(x.t.commits, lang)} commits · ${fmt(x.t.reviews, lang)} ${t('reviewsW').toLowerCase()}`;
 
