@@ -8,6 +8,16 @@ type T = (k: string, v?: Record<string, string>) => string;
 
 const avatarURL = (name: string) => `https://github.com/${encodeURIComponent(name)}.png?size=96`;
 
+/** Back arrow: same 16px box and stroke as every other icon in the chrome. */
+function BackIcon(): JSX.Element {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M13 8H3.5M7 3.5 2.5 8 7 12.5" stroke="currentColor" stroke-width="1.5"
+        stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
 /** Search glyph, drawn at the same 16px / 1.5 stroke as the rest of the chrome. */
 function SearchIcon(): JSX.Element {
   return (
@@ -65,7 +75,11 @@ export function OrgPicker({ login, orgs, orgsError, lang, t, onPick, onCancel }:
             <h1 class="pick-title">{t('pickTitle')}</h1>
             <p class="pick-sub">{t('pickSub')}</p>
           </div>
-          {onCancel ? <button class="pick-back" type="button" onClick={onCancel}>{t('pickBack')}</button> : null}
+          {onCancel ? (
+            <button class="pick-back" type="button" onClick={onCancel}>
+              <BackIcon />{t('pickBack')}
+            </button>
+          ) : null}
         </header>
 
         <div class="pick-search">

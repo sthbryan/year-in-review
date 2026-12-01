@@ -15,9 +15,17 @@
 .pick-eyebrow{font:11px/1.4 var(--mono);color:var(--muted);letter-spacing:.01em}
 .pick-title{font:600 clamp(28px,3.6vw,38px)/1.03 var(--sans);letter-spacing:-.035em;margin:10px 0 0}
 .pick-sub{font-size:14px;line-height:1.5;color:var(--ink2);margin:8px 0 0;max-width:44ch}
-.pick-back{all:unset;box-sizing:border-box;cursor:pointer;font-size:12px;color:var(--muted);padding:6px 8px;border-radius:7px;
-  transition:color .15s,background .15s;min-block-size:32px}
-.pick-back:hover{color:var(--text);background:var(--ground)}
+/* Back: the same stamp as the page's other actions — mono, ringed, with its
+   arrow. It sits on the ground, not the surface: one step darker than the card,
+   so it reads in both themes, and the veil behind cannot eat it. */
+.pick-back{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:7px;
+  font:11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  padding:8px 11px 8px 9px;border-radius:7px;background:var(--ground);box-shadow:0 0 0 1px var(--border);
+  transition:color .15s,box-shadow .15s,background .15s;min-block-size:30px}
+.pick-back svg{width:12px;height:12px;flex:none;transition:transform .15s var(--ease)}
+.pick-back:hover{color:var(--text);background:var(--raised);box-shadow:0 0 0 1px var(--text)}
+.pick-back:hover svg{transform:translateX(-2px)}
+.pick-back:focus-visible{outline:3px solid var(--chart);outline-offset:3px}
 
 /* Search field: one row, 44 tall, so the input and the count share a baseline. */
 .pick-search{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:0 12px;min-block-size:44px;border-radius:10px;
