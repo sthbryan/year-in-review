@@ -291,3 +291,20 @@ td.nw{white-space:nowrap}
   .pick-idx,.pick-tag{display:none}
   .pick-row{grid-template-columns:36px minmax(0,1fr) 20px;gap:10px;padding:0 8px}
 }
+
+/* ---- View transitions ------------------------------------------------------
+   Navigations snapshot the shell, swap the route, and let the browser morph
+   between the two. The sidebar is pinned (it does not change between years);
+   the content crossfades with a small vertical drift so the year feels like it
+   moves rather than blinks. Nothing runs when the API is missing or the reader
+   prefers reduced motion (the helper does not even start the transition). */
+aside{view-transition-name:side}
+main{view-transition-name:content}
+::view-transition-group(side){animation:none}
+::view-transition-old(content){animation:vt-out .14s ease-in both}
+::view-transition-new(content){animation:vt-in .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(content),::view-transition-new(content){animation:none}
+}

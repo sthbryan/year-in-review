@@ -87,6 +87,10 @@ matrix** (`web/src/lib/dither.ts`) instead of being blended.
 `cubic-bezier(.2,.7,.2,1)`; 150ms for state, 600ms for the entry rise, max
 stagger 45ms per item. The picker enters as a card (420ms) with rows revealed by
 a 380ms clip-path wipe, 26ms apart, and leaves in 170ms before the next screen. Bars grow from their baseline, numbers count up once.
+Navigations are same-document view transitions: the sidebar keeps its place while
+the content crossfades with an 8px drift (140ms out, 220ms in). The reading
+screen only appears if a read takes longer than 200ms, so a cached year goes
+straight to the dashboard instead of flashing a loader for two frames.
 Everything is cancelled under `prefers-reduced-motion: reduce`.
 
 ## Do / Don't

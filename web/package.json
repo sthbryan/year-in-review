@@ -12,7 +12,8 @@
     "lint": "oxlint src"
   },
   "dependencies": {
-    "preact": "^10.26.0"
+    "preact": "^10.26.0",
+    "wouter": "3"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.0",

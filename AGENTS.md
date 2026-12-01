@@ -68,7 +68,8 @@ The binary is `yir`.
 - Guides: local `modern-web-guidance` skill (landmarks, skip-link, focus-visible,
   table with `<caption>`/`scope` and sticky headers, `prefers-reduced-motion`) and
   `web-design-guidelines` for audits. SVG charts with `role="img"` + `aria-label`.
-- No UI dependencies: charts are hand-rolled SVG, no chart libraries.
+- No UI dependencies: charts are hand-rolled SVG, no chart libraries. `wouter`
+  is the one routing dependency; Vite aliases React to `preact/compat` for it.
 
 ## Browser
 
