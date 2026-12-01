@@ -33,6 +33,7 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
   const bigPR = prs.reduce((b, p) => ((p.additions + p.deletions) > (b ? b.additions + b.deletions : -1) ? p : b), null as typeof prs[number] | null);
   // While the PR list is still loading there is nothing to say about merged
   // pull requests, and claiming there are none would be wrong.
+  const later = !!pending && !a.total;
   const story = pending && !a.total
     ? t('storyPending', { commits: fmt(tt.commits, lang), reviews: fmt(tt.reviews, lang) })
     : a.total
@@ -49,12 +50,18 @@ export function YearView({ data, year, lang, t, onGo, repo, onRepo, pending }: {
         <h1 class="rise" style={{ '--d': '60ms' }}>{year}</h1>
         <p class="story rise" style={{ '--d': '140ms' }} dangerouslySetInnerHTML={{ __html: story }}></p>
       </header>
+      {/* Until the PR list lands these numbers are unknown, not zero. */}
       <StatsRow lang={lang} items={[
-        { l: t('contribsW'), v: fmt(tt.total, lang), raw: tt.total },
-        { l: t('prsH'), v: fmt(a.total, lang), raw: a.total },
-        { l: t('statusMerged'), v: fmt(a.merged, lang), raw: a.merged, d: 'merged' },
-        { l: t('linesAdded'), v: '+' + big(a.add), raw: a.add, big: true, sign: '+', cls: 'pos' },
-        { l: t('linesRemoved'), v: '−' + big(a.del), raw: a.del, big: true, sign: '−', cls: 'neg' },
+        later ? { l: t('contribsW'), v: '—' }
+          : { l: t('contribsW'), v: fmt(tt.total, lang), raw: tt.total },
+        later ? { l: t('prsH'), v: '—' }
+          : { l: t('prsH'), v: fmt(a.total, lang), raw: a.total },
+        later ? { l: t('statusMerged'), v: '—' }
+          : { l: t('statusMerged'), v: fmt(a.merged, lang), raw: a.merged, d: 'merged' },
+        later ? { l: t('linesAdded'), v: '—' }
+          : { l: t('linesAdded'), v: '+' + big(a.add), raw: a.add, big: true, sign: '+', cls: 'pos' },
+        later ? { l: t('linesRemoved'), v: '—' }
+          : { l: t('linesRemoved'), v: '−' + big(a.del), raw: a.del, big: true, sign: '−', cls: 'neg' },
         { l: t('commitsW'), v: fmt(tt.commits, lang), raw: tt.commits },
       ]} />
       <section>
