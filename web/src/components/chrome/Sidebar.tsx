@@ -14,7 +14,7 @@ export function Sidebar({ org, login, years, year, data, lang, theme, t, onOrg, 
   return (
     <aside>
       <div class="brand">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--chart)" /><rect x="7" y="7" width="8" height="8" rx="2.5" fill="#fff" /><rect x="17" y="7" width="8" height="8" rx="2.5" fill="#fff" opacity=".5" /><rect x="7" y="17" width="8" height="8" rx="2.5" fill="#fff" opacity=".5" /><rect x="17" y="17" width="8" height="8" rx="2.5" fill="#fff" /></svg>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--chart)" /><rect x="7" y="7" width="8" height="8" rx="2.5" fill="var(--on-chart)" /><rect x="17" y="7" width="8" height="8" rx="2.5" fill="var(--on-chart)" opacity=".5" /><rect x="7" y="17" width="8" height="8" rx="2.5" fill="var(--on-chart)" opacity=".5" /><rect x="17" y="17" width="8" height="8" rx="2.5" fill="var(--on-chart)" /></svg>
         <span>Year in Review</span>
       </div>
       <button class="org-switch" onClick={onOrg}>

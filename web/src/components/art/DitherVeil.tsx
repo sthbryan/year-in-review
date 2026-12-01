@@ -34,7 +34,7 @@ export function DitherVeil({ cell = 6, levels = 4, speed = 0.55, class: cls, col
 
     const css = getComputedStyle(document.documentElement);
     // Re-read on theme change: the accent is a CSS variable in both palettes.
-    const ink = () => rgba(css.getPropertyValue(color).trim() || '#1d5fbf');
+    const ink = () => rgba(css.getPropertyValue(color).trim() || '#5443c9');
     const [ir, ig, ib] = ink();
 
     let cols = 0, rows = 0, img: ImageData | null = null;

@@ -21,14 +21,14 @@ one accent that marks what is yours and nothing else.
 
 | Token | Value | Role |
 |---|---|---|
-| `--ground` | `#f4f3f1` | page (warm paper, not white) |
-| `--surface` | `#ffffff` | raised data surfaces only |
-| `--border` / `--rule` | `#e6e6e6` / `#ecebe8` | card edge / row separator |
-| `--text` | `#0a0a0a` | ink, and the selected row fill |
-| `--ink2` | `#3d3d3d` | body prose |
-| `--muted` | `#6b6b6b` | labels, hints |
-| `--chart` | `#1d5fbf` | one accent: data, focus, active affordance |
-| `--positive` / `--negative` | `#2e7d32` / `#c4242a` | added / removed lines only |
+| `--ground` | `#f5f3ee` | page (warm paper, not white) |
+| `--surface` | `#fffdf9` | raised data surfaces only |
+| `--border` / `--rule` | `#e5e1d8` / `#ece8e0` | card edge / row separator |
+| `--text` | `#141310` | ink, and the selected row fill |
+| `--ink2` | `#3c3933` | body prose |
+| `--muted` | `#6c6960` | labels, hints |
+| `--chart` | `#5443c9` | one accent: iris, for data, focus and the active affordance |
+| `--positive` / `--negative` | `#2f7040` / `#b2332e` | added / removed lines only |
 
 Colour carries exactly one meaning each; no tint is used for decoration.
 
@@ -39,13 +39,14 @@ is no glow, no gradient and no second accent to compensate.
 
 | Token | Light | Dark |
 |---|---|---|
-| `--ground` / `--surface` | `#f4f3f1` / `#ffffff` | `#0f0f0e` / `#171716` |
-| `--text` / `--ink2` / `--muted` | `#0a0a0a` / `#3d3d3d` / `#6b6b6b` | `#f3f2ef` / `#c7c6c1` / `#8e8d88` |
-| `--chart` | `#1d5fbf` | `#6f9ff0` (lifts to hold contrast on ink) |
-| `--positive` / `--negative` | `#2e7d32` / `#c4242a` | `#63b768` / `#e2686d` |
-| heat ramp `0…4` | `#ebebe8` → `#1d5fbf` | `#1d1d1c` → `#6f9ff0` |
+| `--ground` / `--surface` | `#f5f3ee` / `#fffdf9` | `#121110` / `#1a1917` |
+| `--text` / `--ink2` / `--muted` | `#141310` / `#3c3933` / `#6c6960` | `#f4f1ea` / `#c8c4bb` / `#918d84` |
+| `--chart` | `#5443c9` | `#b3a6fb` (lifts to hold contrast on ink) |
+| `--positive` / `--negative` | `#2f7040` / `#b2332e` | `#6fbb79` / `#e77f77` |
+| heat ramp `0…4` | `#ebe7df` → `#5443c9` | `#1e1d1a` → `#b3a6fb` |
 
-Two pairs exist only to make inversion possible: `--ink-bg` / `--ink-fg` (the
+Two pairs exist only to make inversion possible: `--on-chart` (the mark on the
+accent) and `--ink-bg` / `--ink-fg` (the
 selected picker row, the skip link) and `--tip-bg` / `--tip-fg`. Charts read
 `var(--…)` as SVG fills, so a palette change repaints them without touching a
 component. The dither veil re-reads its ink when `data-theme` changes.
