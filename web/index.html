@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Year in Review · Abaco-Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#f4f3f1; --surface:#ffffff; --raised:#eeeeee; --border:#e6e6e6; --rule:#ecebe8;
+  --text:#0a0a0a; --ink2:#3d3d3d; --muted:#6b6b6b; --faint:#a3a29d;
+  --accent:#141414; --chart:#1d5fbf; --chart-soft:#9db9e6;
+  --positive:#2e7d32; --negative:#c4242a;
+  --radius-card:8px; --radius-control:6px; --gap:12px;
+  --sans:"Geist",Inter,ui-sans-serif,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{background:var(--ground);color:var(--text)}
+body{margin:0;font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+.mark i{width:26px;height:26px;border-radius:7px;background:var(--chart);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
+.scope{font-size:12px;color:var(--muted);padding:0 10px}
+.scope b{color:var(--text);font-weight:500}
+nav.years{display:flex;flex-direction:column;gap:2px}
+nav.years button{all:unset;cursor:pointer;padding:7px 10px;border-radius:var(--radius-control);color:var(--ink2);font-size:14px}
+nav.years button:hover{background:var(--raised)}
+nav.years button.on{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 0 0 1px var(--border)}
+.side-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 10px;line-height:1.5}
+.btn{all:unset;cursor:pointer;font-size:13px;padding:7px 12px;border-radius:var(--radius-control);background:var(--raised);color:var(--ink2)}
+.btn:hover{color:var(--text)}
+.btn:disabled{opacity:.5;cursor:wait}
+
+main{padding:40px 48px 80px;min-width:0;max-width:1180px}
+.crumbs{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);min-height:20px;flex-wrap:wrap}
+.crumbs button{all:unset;cursor:pointer;color:var(--ink2)}
+.crumbs button:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.crumbs b{color:var(--text);font-weight:500}
+
+.hero{margin:18px 0 8px}
+.eyebrow{font-size:13px;color:var(--muted)}
+h1{font:700 64px/0.95 var(--sans);letter-spacing:-.04em;margin:8px 0 0}
+h1 .sm{font-size:.42em;letter-spacing:-.02em;font-weight:500;color:var(--muted);vertical-align:.5em;margin-left:.2em}
+.story{font-size:20px;line-height:1.45;color:var(--ink2);max-width:720px;margin:20px 0 0;letter-spacing:-.01em}
+.story strong{color:var(--text);font-weight:500}
+.sub{font-size:12px;color:var(--muted);margin-top:14px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;margin:36px 0 0;border-top:1px solid var(--text)}
+.stat{padding:16px 16px 18px 0}
+.stat+.stat{padding-left:16px;border-left:1px solid var(--border)}
+.stat .v{font:500 clamp(22px,2.1vw,30px)/1 var(--sans);letter-spacing:-.03em;white-space:nowrap}
+.stat .l{font-size:13px;color:var(--muted);margin-top:8px;display:flex;gap:7px;align-items:center}
+.dot{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none}
+.pos,.add{color:var(--positive)} .neg{color:var(--negative)}
+
+section{margin-top:48px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sec h2{font:500 18px/1.2 var(--sans);margin:0;letter-spacing:-.01em}
+.sec .hint{font-size:12px;color:var(--muted)}
+.card{background:var(--surface);border-radius:var(--radius-card);padding:22px 22px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card h3{font:500 13px/1.2 var(--sans);color:var(--muted);margin:0 0 14px}
+
+.heat{display:grid;grid-template-columns:repeat(53,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;width:100%}
+.heat i{display:block;aspect-ratio:1;border-radius:2px;cursor:pointer}
+.heat i:hover{outline:1px solid var(--text);outline-offset:1px}
+.heat i.blank{background:transparent;cursor:default;pointer-events:none}
+.heat-wrap{overflow-x:auto}
+.heat-legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:12px}
+.heat-legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+
+svg{width:100%;height:auto;display:block;overflow:visible}
+.clickable{cursor:pointer}
+.clickable:hover .hit{fill:var(--text);fill-opacity:.04}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:12px}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--gap)}
+.hl .card{padding:18px 20px}
+.hl .k{font-size:12px;color:var(--muted)}
+.hl .t{font:500 20px/1.25 var(--sans);letter-spacing:-.015em;margin-top:8px}
+.hl .t a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--border)}
+.hl .t a:hover{border-color:var(--text)}
+.hl .s{font-size:13px;color:var(--muted);margin-top:6px}
+
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap)}
+@media(max-width:900px){.months{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mo{all:unset;cursor:pointer;background:var(--surface);border-radius:var(--radius-card);padding:14px 14px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mo:hover{box-shadow:0 0 0 1px var(--text)}
+.mo.empty{opacity:.45}
+.mo .mn{font-size:13px;color:var(--muted)}
+.mo .mc{font:500 26px/1.1 var(--sans);letter-spacing:-.02em}
+.mo .md{font-size:12px;color:var(--muted)}
+.mo .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--raised);margin-top:8px}
+.mo .bar span{display:block;height:100%}
+
+.proj{display:grid;grid-template-columns:minmax(160px,1.1fr) 2fr auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit;color:inherit}
+.proj:first-of-type{border-top:0}
+.proj:hover .pn{text-decoration:underline;text-underline-offset:3px}
+.proj.on{background:var(--ground);border-radius:var(--radius-control);padding-left:10px;padding-right:10px}
+.proj .pn{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proj .pn small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.proj .pb{height:8px;border-radius:4px;background:var(--raised);overflow:hidden;display:flex}
+.proj .pb span{display:block;height:100%}
+.proj .pm{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.proj .pm b{color:var(--text);font-weight:500}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.seg button{all:unset;cursor:pointer;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--surface);color:var(--ink2);box-shadow:0 0 0 1px var(--border)}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--text);color:#fff;box-shadow:none}
+.seg small{opacity:.6;margin-left:6px}
+.seg .pill-x{background:var(--chart);color:#fff;box-shadow:none}
+
+.tblwrap{overflow-x:auto;background:var(--surface);border-radius:var(--radius-card)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;font-size:12px;color:var(--muted);padding:14px 12px 10px;border-bottom:1px solid var(--rule)}
+td{padding:12px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.t{white-space:normal;min-width:260px}
+td.t a{color:var(--text);text-decoration:none}
+td.t a:hover{text-decoration:underline;text-underline-offset:3px}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.nw{white-space:nowrap}
+.muted{color:var(--muted)}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap;color:var(--ink2)}
+.empty-msg{padding:40px 0;color:var(--muted);text-align:center}
+.err{font:13px/1.5 var(--mono);color:var(--negative);white-space:pre-wrap;margin:10px 0}
+.foot{margin-top:56px;font-size:12px;color:var(--muted);line-height:1.6;max-width:760px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="mark"><i>Y</i>Year in Review</div>
+    <div class="scope">Organización<br><b id="org">—</b><br>Usuario<br><b id="login">—</b></div>
+    <nav class="years" id="years" aria-label="Años"></nav>
+    <div class="side-foot" id="fetched"></div>
+    <button class="btn" id="refresh">Actualizar desde GitHub</button>
+  </aside>
+  <main id="main">
+    <nav class="crumbs" id="crumbs"></nav>
+    <div id="view"><div class="empty-msg">Consultando GitHub… la primera vez puede tardar un minuto.</div></div>
+  </main>
+</div>
+<script>
+const MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MONTHS_CAP=MONTHS.map(m=>m[0].toUpperCase()+m.slice(1));
+const SHORT=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const STATUS=['merged','open','draft','closed'];
+const SLABEL={merged:'Merged',open:'Abiertas',draft:'Draft',closed:'Cerradas sin merge'};
+const SCOLOR={merged:'#1d5fbf',open:'#9db9e6',draft:'#c9c8c3',closed:'#c4242a'};
+const HEAT=['#ebebe8','#c9d9f2','#8fb2e6','#4d82d1','#1d5fbf'];
+const FILTERS=[['all','Todas'],['merged','Merged'],['open','Abiertas'],['draft','Draft'],['closed','Cerradas']];
+
+const S={org:'',login:'',years:[],year:new Date().getFullYear(),month:null,week:null,filter:'all',repo:null,data:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('es-MX');
+const fmtK=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,'')+'k':String(n);
+const sgn=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
+const pct=x=>Math.round(x*100)+'%';
+const big=n=>{const a=Math.abs(n);return a>=1e6?(a/1e6).toFixed(2)+' M':a>=1e5?fmtK(a):fmt(a);};
+const short=r=>r.split('/')[1]||r;
+
+function status(p){ if(p.mergedAt) return 'merged'; if(p.state==='OPEN') return p.isDraft?'draft':'open'; return 'closed'; }
+const monthOf=p=>+p.createdAt.slice(5,7)-1;   // UTC, igual que las aportaciones
+const dayOf=p=>+p.createdAt.slice(8,10);
+const weekIdx=d=>Math.min(Math.floor((d-1)/7),4);
+const daysIn=(y,m)=>new Date(Date.UTC(y,m+1,0)).getUTCDate();
+const numWeeks=(y,m)=>Math.ceil(daysIn(y,m)/7);
+const weekLabel=(y,m,w)=>{const a=w*7+1;return `${a}–${Math.min(a+6,daysIn(y,m))}`;};
+function median(a){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y), k=s.length>>1; return s.length%2?s[k]:(s[k-1]+s[k])/2; }
+function fmtHours(h){ if(h==null) return '—'; return h<48?(h<1?'<1 h':Math.round(h)+' h'):(h/24).toFixed(1)+' d'; }
+
+// Aportaciones por mes (API de GitHub) + PRs de la lista.
+function monthTotals(m){
+  const c=S.data.contrib[m]||{};
+  const prs=monthPRs(m).length;
+  return {prs, commits:c.commits||0, reviews:c.reviews||0, issues:c.issues||0,
+          total:prs+(c.commits||0)+(c.reviews||0)+(c.issues||0)};
+}
+function yearTotals(){
+  const t={prs:0,commits:0,reviews:0,issues:0,total:0};
+  for(let m=0;m<12;m++){ const x=monthTotals(m); for(const k in t) t[k]+=x[k]; }
+  return t;
+}
+function agg(prs){
+  const r={total:0,merged:0,open:0,draft:0,closed:0,add:0,del:0,files:0,repos:new Set(),hours:[]};
+  for(const p of prs){
+    const s=status(p); r.total++; r[s]++;
+    r.add+=p.additions; r.del+=p.deletions; r.files+=p.changedFiles;
+    r.repos.add(p.repository.nameWithOwner);
+    if(p.mergedAt) r.hours.push((new Date(p.mergedAt)-new Date(p.createdAt))/3.6e6);
+  }
+  r.repos=r.repos.size; r.medianH=median(r.hours); return r;
+}
+const yearPRs=()=>S.data?S.data.prs.filter(p=>+p.createdAt.slice(0,4)===S.year):[];
+const monthPRs=m=>yearPRs().filter(p=>monthOf(p)===m);
+const weekPRs=(m,w)=>monthPRs(m).filter(p=>weekIdx(dayOf(p))===w);
+
+// Proyectos = repos. Mezcla PRs y commits (por repo y mes).
+function projects(prs, commitLists){
+  const map={};
+  const get=r=>map[r]||(map[r]={repo:r,prs:0,commits:0,add:0,del:0,merged:0});
+  for(const p of prs){ const x=get(p.repository.nameWithOwner); x.prs++; x.add+=p.additions; x.del+=p.deletions; if(p.mergedAt) x.merged++; }
+  for(const list of commitLists) for(const rc of list||[]) get(rc.repo).commits+=rc.count;
+  return Object.values(map).sort((a,b)=>(b.prs+b.commits)-(a.prs+a.commits));
+}
+
+function parseHash(){
+  const parts=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean).map(Number);
+  const year=parts[0]>=2000?parts[0]:new Date().getFullYear();
+  const month=(parts[1]>=1&&parts[1]<=12)?parts[1]-1:null;
+  const week=(month!=null&&parts[2]>=1&&parts[2]<=5)?parts[2]-1:null;
+  return {year,month,week};
+}
+const go=path=>{ const h='#/'+path; if(location.hash!==h) location.hash=h; };
+
+function errorBox(e){ return `<div class="card"><h3>No pude leer GitHub</h3><div class="err">${esc(e.message||e)}</div><p class="muted">Revisa que <code>gh auth status</code> esté logueado.</p></div>`; }
+
+async function loadYear(year,refresh){
+  $('fetched').textContent = refresh ? 'Actualizando…' : 'Consultando…';
+  try{
+    const r=await fetch(`/api/review?year=${year}${refresh?'&refresh=1':''}`);
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+    S.data=j; S.year=year;
+    $('fetched').textContent=`${j.cached?'Desde caché':'Consultado'} · ${new Date(j.fetchedAt).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}`;
+    return true;
+  }catch(e){
+    $('fetched').textContent='';
+    $('view').innerHTML=errorBox(e);
+    return false;
+  }
+}
+
+async function render(){
+  const route=parseHash();
+  S.month=route.month; S.week=route.week;
+  if(!S.data || route.year!==S.year){
+    if(!(await loadYear(route.year,false))) return;
+  }
+  renderSide(); renderCrumbs(); renderView();
+}
+
+function renderSide(){
+  $('org').textContent=S.org; $('login').textContent=S.login;
+  $('years').innerHTML=[...S.years].reverse().map(y=>`<button class="${y===S.year?'on':''}" data-go="${y}">${y}</button>`).join('');
+}
+
+function renderCrumbs(){
+  const parts=[`<button data-go="${S.year}">${S.year}</button>`];
+  if(S.month!=null){
+    parts.push(S.week!=null?`<button data-go="${S.year}/${S.month+1}">${MONTHS_CAP[S.month]}</button>`:`<b>${MONTHS_CAP[S.month]}</b>`);
+    if(S.week!=null) parts.push(`<b>Semana ${weekLabel(S.year,S.month,S.week)}</b>`);
+  } else parts[0]=`<b>${S.year}</b>`;
+  $('crumbs').innerHTML=parts.join('<span>/</span>');
+}
+
+function renderView(){
+  if(!S.data) return;
+  if(S.month==null) renderYear(); else renderMonth();
+}
+
+function statsRow(items){
+  return `<div class="stats">${items.map(x=>`<div class="stat"><div class="v ${x.cls||''}">${x.v}</div><div class="l">${x.d?`<i class="dot" style="background:${SCOLOR[x.d]}"></i>`:''}${x.l}</div></div>`).join('')}</div>`;
+}
+
+function ticks(max){
+  const step=Math.max(1,Math.ceil(max/4)), t=[];
+  for(let v=0; v<=max; v+=step) t.push(v);
+  if(t[t.length-1]!==max && t.length<6) t.push(max);
+  return t;
+}
+
+// Barras apiladas genéricas. segs: [{key,name,color}], buckets: [{label,go,vals:{key:n}}]
+function bars(buckets, segs, opt={}){
+  const W=600,H=250,pl=34,pr=4,pt=22,pb=28; const iw=W-pl-pr, ih=H-pt-pb;
+  const totals=buckets.map(b=>segs.reduce((s,g)=>s+(b.vals[g.key]||0),0));
+  const max=Math.max(1,...totals);
+  const slot=iw/buckets.length, bw=Math.min(slot*(opt.fill||0.6), opt.maxBar||44);
+  let g='';
+  for(const t of ticks(max)){
+    const y=pt+ih-(t/max)*ih;
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="#e6e5e1"/><text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#6b6b6b">${t}</text>`;
+  }
+  buckets.forEach((b,i)=>{
+    const cx=pl+i*slot+slot/2, x=cx-bw/2; let y=pt+ih;
+    g+=`<g${b.go?` class="clickable" data-go="${b.go}"`:''}><rect class="hit" x="${pl+i*slot}" y="${pt-12}" width="${slot}" height="${ih+12}" fill="transparent"/>`;
+    for(const s of segs){
+      const c=b.vals[s.key]||0; if(!c) continue;
+      const h=(c/max)*ih; y-=h;
+      g+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="2" fill="${s.color}"><title>${esc(b.label)} · ${esc(s.name)}: ${fmt(c)}</title></rect>`;
+    }
+    if(totals[i]) g+=`<text x="${cx}" y="${y-6}" text-anchor="middle" font-size="12" font-weight="500" fill="#0a0a0a">${totals[i]}</text>`;
+    if(b.label) g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6b6b6b">${esc(b.label)}</text>`;
+    g+=`</g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label||'Gráfica')}">${g}</svg>`;
+}
+const legendOf=segs=>`<div class="legend">${segs.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+
+function diverging(buckets,opt={}){
+  const W=600,H=250,pl=44,pr=4,pt=10,pb=28; const iw=W-pl-pr, ih=H-pt-pb;
+  const max=Math.max(1,...buckets.flatMap(b=>[b.add,b.del]));
+  const mid=pt+ih/2, half=ih/2; const slot=iw/buckets.length, bw=Math.min(slot*0.32,26);
+  let g=`<line x1="${pl}" x2="${W-pr}" y1="${mid}" y2="${mid}" stroke="#0a0a0a" stroke-width=".8"/>`;
+  g+=`<text x="${pl-8}" y="${pt+4}" text-anchor="end" font-size="11" fill="#6b6b6b">${fmtK(max)}</text><text x="${pl-8}" y="${pt+ih+4}" text-anchor="end" font-size="11" fill="#6b6b6b">−${fmtK(max)}</text>`;
+  buckets.forEach((b,i)=>{
+    const x0=pl+i*slot, cx=x0+slot/2, ha=(b.add/max)*half, hd=(b.del/max)*half;
+    g+=`<g${b.go?` class="clickable" data-go="${b.go}"`:''}><rect class="hit" x="${x0}" y="${pt}" width="${slot}" height="${ih}" fill="transparent"/>`;
+    if(ha>0) g+=`<rect x="${cx-bw-1}" y="${mid-ha}" width="${bw}" height="${ha}" rx="2" fill="#0a0a0a"><title>${esc(b.label)} · +${fmt(b.add)} líneas</title></rect>`;
+    if(hd>0) g+=`<rect x="${cx+1}" y="${mid}" width="${bw}" height="${hd}" rx="2" fill="#c4242a"><title>${esc(b.label)} · −${fmt(b.del)} líneas</title></rect>`;
+    g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="#6b6b6b">${esc(b.label)}</text></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label||'Líneas')}">${g}</svg>`;
+}
+const legendLines=`<div class="legend"><span><i style="background:#0a0a0a"></i>Líneas añadidas</span><span><i style="background:#c4242a"></i>Líneas eliminadas</span></div>`;
+
+// Mapa de calor del año, día por día (UTC), mismo criterio que el resto.
+function heatmap(year){
+  const counts={};
+  for(const p of yearPRs()){ const k=p.createdAt.slice(0,10); counts[k]=(counts[k]||0)+1; }
+  const start=new Date(Date.UTC(year,0,1)); start.setUTCDate(1-start.getUTCDay());
+  const max=Math.max(1,...Object.values(counts));
+  let cells='';
+  for(let w=0;w<53;w++) for(let d=0;d<7;d++){
+    const dt=new Date(start.getTime()+(w*7+d)*864e5);
+    if(dt.getUTCFullYear()!==year){ cells+=`<i class="blank"></i>`; continue; }
+    const key=dt.toISOString().slice(0,10), n=counts[key]||0;
+    const lvl=n===0?0:n===1?1:n<=3?2:n<=6?3:4;
+    const m=dt.getUTCMonth();
+    cells+=`<i style="background:${HEAT[lvl]}" data-go="${year}/${m+1}" title="${key}: ${n} PR${n===1?'':'s'}"></i>`;
+  }
+  return `<div class="heat-wrap"><div class="heat">${cells}</div></div>
+    <div class="heat-legend">Menos ${HEAT.map(c=>`<i style="background:${c}"></i>`).join('')} Más · máximo ${max} PR en un día</div>`;
+}
+
+function projectRows(list, max){
+  const top=max||list[0]?.prs+list[0]?.commits||1;
+  return list.map(x=>{
+    const tot=x.prs+x.commits, w=Math.max(2,(tot/top)*100);
+    const pw=(x.prs/Math.max(tot,1))*w;
+    return `<button class="proj${S.repo===x.repo?' on':''}" data-repo="${esc(x.repo)}">
+      <span class="pn">${esc(short(x.repo))}<small>${esc(x.repo.split('/')[0])}</small></span>
+      <span class="pb" style="width:100%"><span style="width:${pw}%;background:var(--chart)"></span><span style="width:${w-pw}%;background:var(--chart-soft)"></span></span>
+      <span class="pm"><b>${fmt(x.prs)}</b> PRs · <b>${fmt(x.commits)}</b> commits<br><span class="add">+${fmtK(x.add)}</span> <span class="neg">−${fmtK(x.del)}</span></span>
+    </button>`;
+  }).join('') || `<div class="empty-msg">Sin proyectos en este periodo.</div>`;
+}
+
+const SEG_PRS=[{key:'prs',name:'Pull requests',color:'#1d5fbf'},{key:'commits',name:'Commits',color:'#8c8b86'},{key:'reviews',name:'Revisiones',color:'#0a0a0a'},{key:'issues',name:'Issues',color:'#d5d4cf'}];
+
+function renderYear(){
+  const prs=yearPRs(), a=agg(prs), t=yearTotals();
+  const months=MONTHS.map((_,m)=>({m,a:agg(monthPRs(m)),t:monthTotals(m)}));
+  const projs=projects(prs, S.data.commitRepos);
+  const top=projs[0];
+  const busiest=months.reduce((b,x)=>x.t.total>b.t.total?x:b,months[0]);
+  const bigPR=prs.reduce((b,p)=>(p.additions+p.deletions)>(b?b.additions+b.deletions:-1)?p:b,null);
+
+  const story = a.total
+    ? `Abriste <strong>${fmt(a.total)} pull requests</strong> en <strong>${projs.length} proyectos</strong>. <strong>${pct(a.merged/a.total)}</strong> llegaron a merge. Hiciste <strong>${fmt(t.commits)} commits</strong> y revisaste <strong>${fmt(t.reviews)}</strong> pull requests de tus compañeros.`
+    : `Sin pull requests en ${S.year} dentro de ${S.org}.`;
+
+  const monthCards=months.map(x=>{
+    const tot=x.t.total||0, seg=[['merged',x.a.merged],['open',x.a.open],['draft',x.a.draft],['closed',x.a.closed]];
+    const bar=seg.filter(s=>s[1]).map(([k,v])=>`<span style="width:${v/Math.max(x.a.total,1)*100}%;background:${SCOLOR[k]}"></span>`).join('');
+    return `<button class="mo${tot?'':' empty'}" data-go="${S.year}/${x.m+1}">
+      <span class="mn">${MONTHS_CAP[x.m]}</span>
+      <span class="mc">${tot}</span>
+      <span class="md">${x.a.total} PRs · ${x.t.commits} commits</span>
+      <span class="bar">${bar}</span></button>`;
+  }).join('');
+
+  $('view').innerHTML = `
+    <header class="hero">
+      <div class="eyebrow">Organización ${esc(S.org)}</div>
+      <h1>${S.year}</h1>
+      <p class="story">${story}</p>
+    </header>
+    ${statsRow([
+      {l:'Aportaciones',v:fmt(t.total)},
+      {l:'Pull requests',v:fmt(a.total)},
+      {l:'Merged',v:fmt(a.merged),d:'merged'},
+      {l:'Líneas añadidas',v:'+'+big(a.add),cls:'pos'},
+      {l:'Líneas eliminadas',v:'−'+big(a.del),cls:'neg'},
+      {l:'Commits',v:fmt(t.commits)},
+    ])}
+
+    <section>
+      <div class="sec"><h2>Tu año, día por día</h2><span class="hint">Cada cuadro es un día · clic para ver el mes</span></div>
+      <div class="card">${heatmap(S.year)}</div>
+    </section>
+
+    <section>
+      <div class="sec"><h2>Mes a mes</h2><span class="hint">Aportaciones por tipo</span></div>
+      <div class="grid2">
+        <div class="card"><h3>Aportaciones</h3>${bars(months.map(x=>({label:SHORT[x.m],go:`${S.year}/${x.m+1}`,vals:x.t})),SEG_PRS,{label:'Aportaciones por mes'})}${legendOf(SEG_PRS)}</div>
+        <div class="card"><h3>Líneas de código (solo PRs)</h3>${diverging(months.map(x=>({label:SHORT[x.m],go:`${S.year}/${x.m+1}`,add:x.a.add,del:x.a.del})),{label:'Líneas por mes'})}${legendLines}</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec"><h2>Lo que más pesó</h2></div>
+      <div class="hl">
+        <div class="card"><div class="k">Mes más activo</div><div class="t">${MONTHS_CAP[busiest.m]}</div><div class="s">${busiest.t.total} aportaciones · ${busiest.a.total} PRs</div></div>
+        <div class="card"><div class="k">Proyecto principal</div><div class="t">${top?esc(short(top.repo)):'—'}</div><div class="s">${top?`${top.prs} PRs · ${top.commits} commits`:''}</div></div>
+        <div class="card"><div class="k">PR más grande</div><div class="t">${bigPR?`<a href="${esc(bigPR.url)}" target="_blank" rel="noopener">#${bigPR.number}</a>`:'—'}</div><div class="s">${bigPR?`${esc(bigPR.title)} · +${fmt(bigPR.additions)} −${fmt(bigPR.deletions)}`:''}</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec"><h2>Proyectos</h2><span class="hint">Clic en un proyecto para ver sus PRs del año</span></div>
+      <div class="card">${projectRows(projs)}</div>
+    </section>
+
+    <section>
+      <div class="sec"><h2>Meses</h2><span class="hint">Clic para desglosar</span></div>
+      <div class="months">${monthCards}</div>
+    </section>
+
+    <p class="foot">Aportaciones = PRs creados + commits + PRs de otros que revisaste + issues, dentro de ${esc(S.org)}. Las revisiones se cuentan por fecha de actualización del PR. Las líneas cuentan solo PRs. Los meses usan UTC.</p>`;
+}
+
+function renderMonth(){
+  const m=S.month, nw=numWeeks(S.year,m);
+  const mp=monthPRs(m);
+  const weeks=[...Array(nw)].map((_,w)=>({w,range:weekLabel(S.year,m,w),a:agg(weekPRs(m,w))}));
+  const base = S.week!=null ? weekPRs(m,S.week) : mp;
+  const a=agg(base);
+  const t=monthTotals(m);
+  const projs=projects(base, S.week!=null?[]:[S.data.commitRepos[m]]);
+  const shownRepo = S.repo ? base.filter(p=>p.repository.nameWithOwner===S.repo) : base;
+  const shown=shownRepo.filter(p=>S.filter==='all'||status(p)===S.filter).sort((x,y)=>new Date(y.createdAt)-new Date(x.createdAt));
+  const wpath=w=>`${S.year}/${S.month+1}/${w+1}`;
+
+  const story = t.total
+    ? `En ${MONTHS[m]} sumaste <strong>${fmt(t.total)} aportaciones</strong>: ${fmt(t.prs)} pull requests, ${fmt(t.commits)} commits y ${fmt(t.reviews)} revisiones, en <strong>${projs.length} proyectos</strong>.`
+    : `Sin aportaciones en ${MONTHS[m]} ${S.year}.`;
+
+  const daily=[...Array(daysIn(S.year,m))].map((_,i)=>{
+    const d=i+1, n=mp.filter(p=>dayOf(p)===d).length;
+    return {label:(d===1||d%5===0)?String(d):'', go: null, vals:{prs:n}};
+  });
+  const dailySeg=[{key:'prs',name:'Pull requests',color:'#1d5fbf'}];
+
+  const weekSeg=`<div class="seg">
+     <button class="${S.week==null?'on':''}" data-go="${S.year}/${S.month+1}">Todo el mes<small>${mp.length}</small></button>
+     ${weeks.map(x=>`<button class="${S.week===x.w?'on':''}" data-go="${S.week===x.w?`${S.year}/${S.month+1}`:wpath(x.w)}">${x.range}<small>${x.a.total}</small></button>`).join('')}
+   </div>`;
+  const filterSeg=`<div class="seg">${FILTERS.map(([k,l])=>{
+      const n = k==='all'? base.length : base.filter(p=>status(p)===k).length;
+      return `<button class="${S.filter===k?'on':''}" data-filter="${k}">${l}<small>${n}</small></button>`;
+    }).join('')}${S.repo?`<button class="pill-x" data-repo="" title="Quitar filtro">${esc(short(S.repo))} ✕</button>`:''}</div>`;
+
+  const rows=shown.map(p=>{
+    const s=status(p), d=new Date(p.createdAt);
+    return `<tr>
+      <td class="muted nw">${d.getUTCDate()} ${SHORT[d.getUTCMonth()]}</td>
+      <td class="t"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a> <span class="muted nw">#${p.number}</span></td>
+      <td class="nw muted">${esc(short(p.repository.nameWithOwner))}</td>
+      <td class="nw"><span class="st"><i class="dot" style="background:${SCOLOR[s]}"></i>${SLABEL[s]}</span></td>
+      <td class="n pos">+${fmt(p.additions)}</td>
+      <td class="n neg">−${fmt(p.deletions)}</td>
+      <td class="n muted">${p.changedFiles}</td></tr>`;
+  }).join('');
+
+  $('view').innerHTML = `
+    <header class="hero">
+      <div class="eyebrow">${S.year} · Organización ${esc(S.org)}</div>
+      <h1>${MONTHS_CAP[m]}${S.week!=null?` <span class="sm">semana ${weekLabel(S.year,m,S.week)}</span>`:''}</h1>
+      <p class="story">${story}</p>
+    </header>
+    ${statsRow([
+      {l:'Aportaciones',v:fmt(t.total)},
+      {l:'Pull requests',v:fmt(a.total)},
+      {l:'Merged',v:fmt(a.merged),d:'merged'},
+      {l:'Abiertas',v:fmt(a.open),d:'open'},
+      {l:'Líneas añadidas',v:'+'+big(a.add),cls:'pos'},
+      {l:'Líneas eliminadas',v:'−'+big(a.del),cls:'neg'},
+    ])}
+
+    <section>
+      <div class="sec"><h2>Día a día</h2><span class="hint">Pull requests creados por día</span></div>
+      <div class="card">${bars(daily,dailySeg,{label:'PRs por día',fill:0.7,maxBar:20})}</div>
+    </section>
+
+    <section>
+      <div class="sec"><h2>Semanas</h2><span class="hint">Clic en una semana para filtrar</span></div>
+      <div class="grid2">
+        <div class="card"><h3>Pull requests por semana</h3>${bars(weeks.map(x=>({label:x.range,go:wpath(x.w),vals:{merged:x.a.merged,open:x.a.open,draft:x.a.draft,closed:x.a.closed}})),STATUS.map(s=>({key:s,name:SLABEL[s],color:SCOLOR[s]})),{label:'PRs por semana'})}${legendOf(STATUS.map(s=>({name:SLABEL[s],color:SCOLOR[s]})))}</div>
+        <div class="card"><h3>Líneas por semana</h3>${diverging(weeks.map(x=>({label:x.range,go:wpath(x.w),add:x.a.add,del:x.a.del})),{label:'Líneas por semana'})}${legendLines}</div>
+      </div>
+      <div style="margin-top:12px">${weekSeg}</div>
+    </section>
+
+    <section>
+      <div class="sec"><h2>Proyectos</h2><span class="hint">${S.week!=null?'En esta semana':'En el mes'} · clic para filtrar</span></div>
+      <div class="card">${projectRows(projs)}</div>
+    </section>
+
+    <section>
+      <div class="sec"><h2>Pull requests</h2><span class="hint">${shown.length} de ${base.length}${S.repo?' · '+esc(short(S.repo)):''}</span></div>
+      ${filterSeg}
+      ${shown.length?`<div class="tblwrap"><table>
+        <thead><tr><th>Creado</th><th>Título</th><th>Repo</th><th>Estado</th><th class="n">+</th><th class="n">−</th><th class="n">Archivos</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>`:`<div class="empty-msg">Nada con este filtro.</div>`}
+    </section>
+
+    <p class="foot">Aportaciones = PRs creados + commits + PRs de otros que revisaste + issues, dentro de ${esc(S.org)}. Las revisiones se cuentan por fecha de actualización del PR. Las líneas cuentan solo PRs.</p>`;
+}
+
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-filter]');
+  if(f){ S.filter=f.dataset.filter; renderView(); return; }
+  const r=e.target.closest('[data-repo]');
+  if(r){ S.repo = r.dataset.repo || null; S.filter='all'; renderView(); return; }
+  const g=e.target.closest('[data-go]');
+  if(g){ S.filter='all'; S.repo=null; go(g.dataset.go); }
+});
+
+$('refresh').addEventListener('click',async()=>{
+  const b=$('refresh'); b.disabled=true; b.textContent='Actualizando…';
+  if(await loadYear(S.year,true)) renderView();
+  b.disabled=false; b.textContent='Actualizar desde GitHub';
+});
+window.addEventListener('hashchange',()=>{ S.filter='all'; S.repo=null; render(); });
+
+(async function init(){
+  try{
+    const r=await fetch('/api/meta'); const j=await r.json();
+    if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+    S.org=j.org; S.login=j.login; S.years=j.years;
+  }catch(e){ $('view').innerHTML=errorBox(e); return; }
+  render();
+})();
+</script>
+</body>
+</html>
