@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { DICT, detectLang, type Lang } from './i18n';
-import { fetchMeta, loadReview, type Meta, type Progress, type Review } from './api';
+import { fetchMeta, loadReview, streamReview, type Meta, type Progress, type Review } from './api';
 import { readOrg } from './lib/pick';
 import { Sidebar, Crumbs } from './components/Chrome';
 import { OrgPicker } from './components/OrgPicker';
@@ -45,6 +45,7 @@ export function App(): JSX.Element {
   const [refreshing, setRefreshing] = useState(false);
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const reqId = useRef(0);
+  const inflight = useRef<AbortController | null>(null);
 
   const t = useCallback((k: string, vars?: Record<string, string>) => {
     let s: string = (DICT[lang] as Record<string, string>)[k] ?? (DICT.en as Record<string, string>)[k] ?? k;
@@ -64,10 +65,22 @@ export function App(): JSX.Element {
 
   const load = useCallback(async (target: string, year: number, refresh: boolean) => {
     const my = ++reqId.current;
+    inflight.current?.abort();
+    const ac = new AbortController();
+    inflight.current = ac;
     setError(null);
     setStartedAt(Date.now());
+    const onProgress = (p: Progress) => { if (my === reqId.current) setProgress(p); };
     try {
-      const j = await loadReview(target, year, refresh, (p) => { if (my === reqId.current) setProgress(p); });
+      let j: Review;
+      try {
+        j = await streamReview(target, year, refresh, onProgress, ac.signal);
+      } catch {
+        // A stream can die before its first frame (a buffering proxy, an older
+        // server): the same job is still running, so polling finishes the read.
+        if (my !== reqId.current) return;
+        j = await loadReview(target, year, refresh, onProgress);
+      }
       if (my !== reqId.current) return;
       setData(j);
       setProgress(null);

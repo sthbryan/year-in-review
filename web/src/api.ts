@@ -27,7 +27,51 @@ export async function fetchMeta(): Promise<Meta> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Reads a year; while the server answers 202, reports progress and retries. */
+/**
+ * Reads a year over one SSE connection: the server pushes a `progress` frame
+ * for every step it takes, then a `review` frame with the data and closes.
+ * One request for the whole read instead of one every 700ms.
+ */
+export function streamReview(
+  org: string, year: number, refresh: boolean,
+  onProgress?: (p: Progress) => void, signal?: AbortSignal,
+): Promise<Review> {
+  return new Promise((resolve, reject) => {
+    if (typeof EventSource === 'undefined') {
+      reject(new Error('no EventSource'));
+      return;
+    }
+    const q = `/api/stream?org=${encodeURIComponent(org)}&year=${year}`;
+    const es = new EventSource(refresh ? `${q}&refresh=1` : q);
+    let settled = false;
+    const stop = () => { settled = true; es.close(); };
+    const fail = (msg: string) => { if (!settled) { stop(); reject(new Error(msg)); } };
+
+    es.addEventListener('progress', (e) => {
+      if (settled) return;
+      try {
+        onProgress?.((JSON.parse((e as MessageEvent).data) as { progress: Progress }).progress);
+      } catch { /* a bad frame is not worth failing the whole read */ }
+    });
+    es.addEventListener('review', (e) => {
+      if (settled) return;
+      try {
+        const rv = JSON.parse((e as MessageEvent).data) as Review;
+        stop();
+        resolve(rv);
+      } catch { fail('unreadable review frame'); }
+    });
+    es.addEventListener('failed', (e) => {
+      let msg = 'read failed';
+      try { msg = (JSON.parse((e as MessageEvent).data) as { error: string }).error || msg; } catch { /* default */ }
+      fail(msg);
+    });
+    es.onerror = () => fail('stream closed');
+    signal?.addEventListener('abort', () => fail('cancelled'), { once: true });
+  });
+}
+
+/** Polling fallback: reads a year; while the server answers 202, reports progress. */
 export async function loadReview(
   org: string, year: number, refresh: boolean, onProgress?: (p: Progress) => void,
 ): Promise<Review> {
