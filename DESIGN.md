@@ -45,11 +45,13 @@ is no glow, no gradient and no second accent to compensate.
 | `--positive` / `--negative` | `#2f7040` / `#b2332e` | `#6fbb79` / `#e77f77` |
 | heat ramp `0…4` | `#ebe7df` → `#5443c9` | `#1e1d1a` → `#b3a6fb` |
 
-Two pairs exist only to make inversion possible: `--on-chart` (the mark on the
-accent) and `--ink-bg` / `--ink-fg` (the
-selected picker row, the skip link) and `--tip-bg` / `--tip-fg`. Charts read
-`var(--…)` as SVG fills, so a palette change repaints them without touching a
-component. The dither veil re-reads its ink when `data-theme` changes.
+Three pairs exist so a surface can flip against the page instead of being fixed:
+`--on-chart` (the mark drawn on the accent: paper on iris, ink on the lifted
+iris), `--ink-bg` / `--ink-fg` (the inverted pair itself: the selected picker
+row and the skip link) and `--tip-bg` / `--tip-fg` (the tooltip, ink on paper
+and lifted on ink). Charts read `var(--…)` as SVG fills, so a palette change
+repaints them without touching a component. The dither veil re-reads its ink
+when `data-theme` changes.
 
 The toggle sits in the sidebar colophon and cycles **Auto → Light → Dark**;
 `Auto` follows `prefers-color-scheme` and keeps following it. The choice is
