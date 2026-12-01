@@ -14,6 +14,7 @@ import { Skeleton } from '../components/feedback/Skeleton';
 import { ReadingBar } from '../components/feedback/ReadingBar';
 import { ErrorView } from '../components/feedback/ErrorView';
 import { YearView } from '../components/views/YearView';
+import { readHide, writeHide } from '../lib/privacy';
 import { MonthView } from '../components/views/MonthView';
 import { useReview } from './useReview';
 import { useTheme } from './useTheme';
@@ -37,6 +38,7 @@ export function App(): JSX.Element {
   const [lang, setLang] = useState<Lang>(detectLang);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [org, setOrg] = useState<string | null>(() => readOrg((k) => localStorage.getItem(k)));
+  const [hide, setHideState] = useState(() => readHide((k) => localStorage.getItem(k)));
   const [picking, setPicking] = useState(false);
   const [path, navigate] = useHashLocation();
   const route = useMemo(() => parsePath(path), [path]);
@@ -44,6 +46,7 @@ export function App(): JSX.Element {
   const [repo, setRepo] = useState<string | null>(null);
   const [slow, setSlow] = useState(false);
   const { theme, set: setTheme } = useTheme();
+  const setHide = (v: boolean) => { setHideState(v); writeHide((k, val) => localStorage.setItem(k, val), v); };
   const { data, partial, progress, error, startedAt, refreshing, refresh, retry, reset } = useReview(org, route.year);
 
   // The full year if it matches this org+year, otherwise the aggregate that has
@@ -111,7 +114,7 @@ export function App(): JSX.Element {
   return (
     <div class="app">
       <a class="skip-link" href="#content">{t('loadTitle')}</a>
-      <Sidebar org={org} login={meta?.login ?? '—'} years={meta?.years ?? []} year={route.year}
+      <Sidebar org={org} login={meta?.login ?? '—'} years={meta?.years ?? []} year={route.year} hide={hide} onHide={setHide}
         data={full} lang={lang} theme={theme} t={t}
         onOrg={() => setPicking(true)} onYear={(y) => go(`${y}`)} onLang={setLang} onTheme={setTheme}
         onRefresh={refresh} refreshing={refreshing} />
@@ -127,8 +130,8 @@ export function App(): JSX.Element {
             : <>
                 {!full ? <ReadingBar progress={progress} lang={lang} t={t} /> : null}
                 {route.month == null
-                  ? <YearView data={view} year={route.year} lang={lang} t={t} onGo={go} pending={!full} />
-                  : <MonthView data={view} year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go}
+                  ? <YearView data={view} year={route.year} lang={lang} t={t} onGo={go} pending={!full} hide={hide} />
+                  : <MonthView data={view} year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go} hide={hide}
                       filter={filter} onFilter={setFilter} repo={repo} onRepo={setRepo} />}
               </>}
       </main>

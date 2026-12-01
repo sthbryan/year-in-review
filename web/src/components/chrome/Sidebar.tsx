@@ -6,10 +6,12 @@ import type { Theme } from '../../lib/theme';
 import { ThemeMenu } from './ThemeMenu';
 import { LangMenu } from './LangMenu';
 
-export function Sidebar({ org, login, years, year, data, lang, theme, t, onOrg, onYear, onLang, onTheme, onRefresh, refreshing }: {
+export function Sidebar({ org, login, years, year, data, lang, theme, hide, t, onOrg, onYear, onLang, onTheme, onHide, onRefresh, refreshing }: {
   org: string; login: string; years: number[]; year: number; data: Review | null; lang: Lang; theme: Theme;
   t: (k: string, v?: Record<string, string>) => string;
+  hide: boolean;
   onOrg: () => void; onYear: (y: number) => void; onLang: (l: Lang) => void; onTheme: (th: Theme) => void;
+  onHide: (v: boolean) => void;
   onRefresh: () => void; refreshing: boolean;
 }): JSX.Element {
   const list = [...years].sort((a, b) => b - a);
@@ -48,6 +50,13 @@ export function Sidebar({ org, login, years, year, data, lang, theme, t, onOrg, 
       </nav>
 
       <div class="side-foot">
+        {/* A switch, not a menu: it names what it does, and it is the one
+            control here that changes what the page is allowed to say. */}
+        <label class="hide-sw" title={t('hidePrivateHint')}>
+          <span class="sw-l">{t('hidePrivate')}</span>
+          <input type="checkbox" checked={hide} onChange={(e) => onHide(e.currentTarget.checked)} />
+          <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+        </label>
         <div class="foot-row">
           <LangMenu lang={lang} onPick={onLang} t={t} />
           <ThemeMenu theme={theme} onPick={onTheme} t={t} />

@@ -68,6 +68,19 @@ nav.years button:focus-visible{outline:2px solid var(--chart);outline-offset:2px
 .menu-item[aria-checked=true] svg{color:var(--chart)}
 .menu-item .mk{margin-left:auto;color:var(--chart);opacity:0;transition:opacity .12s}
 .menu-item[aria-checked=true] .mk{opacity:1}
+/* The privacy switch sits with the menus: same line height, same weight, and a
+   track small enough to read as a setting and not as a chart. */
+.hide-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px;
+  font:12px/1.6 var(--mono);color:var(--ink2);cursor:pointer;user-select:none}
+.hide-sw:hover .sw-l{color:var(--text)}
+.hide-sw input{position:absolute;opacity:0;pointer-events:none}
+.sw-l{transition:color .15s}
+.sw-track{flex:none;width:28px;height:16px;border-radius:99px;border:1px solid var(--border);background:var(--raised);
+  display:inline-flex;align-items:center;padding:2px;transition:background .18s var(--ease),border-color .18s var(--ease)}
+.sw-knob{width:10px;height:10px;border-radius:50%;background:var(--axis);transition:transform .18s var(--ease),background .18s var(--ease)}
+.hide-sw input:checked + .sw-track{background:var(--ink-bg);border-color:var(--ink-bg)}
+.hide-sw input:checked + .sw-track .sw-knob{transform:translateX(12px);background:var(--ink-fg)}
+.hide-sw input:focus-visible + .sw-track{outline:3px solid var(--chart);outline-offset:2px}
 .fetched{font:12px/1.6 var(--mono);color:var(--ink2);padding-left:4px;white-space:nowrap}
 .fetched span{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .refresh{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);padding:7px 3px 7px 4px;min-block-size:30px;transition:color .15s}

@@ -4,6 +4,7 @@ import type { Review } from '../api';
 import type { Lang } from '../i18n';
 import { agg, monthPRs, monthTotals, projects, yearPRs, yearTotals } from './aggregate';
 import { big, fmt, mName, shortDate } from './format';
+import { repoLabel } from './privacy';
 
 type T = (k: string, v?: Record<string, string>) => string;
 
@@ -12,7 +13,7 @@ const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').tr
 
 // The card's rule, applied to the file: a private repository is not named in
 // something the user is about to hand over.
-const name = (repo: string, isPrivate: boolean | undefined, t: T) => (isPrivate ? t('privateProject') : repo);
+const name = (repo: string, isPrivate: boolean | undefined, t: T) => repoLabel(repo, isPrivate, true, t('privateProject'));
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 

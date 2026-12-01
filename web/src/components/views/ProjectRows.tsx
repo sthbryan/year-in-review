@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import type { Project } from '../../lib/aggregate';
 import { fmt, fmtK, short } from '../../lib/format';
+import { repoLabel } from '../../lib/privacy';
 import type { Lang } from '../../i18n';
 
 /**
@@ -8,8 +9,8 @@ import type { Lang } from '../../i18n';
  * (the month view); without it they are a ranking and not a button, so nothing
  * pretends to respond to a click.
  */
-export function ProjectRows({ list, repo, lang, t, onPick }: {
-  list: Project[]; repo?: string | null; lang: Lang;
+export function ProjectRows({ list, repo, lang, t, onPick, hide = false }: {
+  list: Project[]; repo?: string | null; lang: Lang; hide?: boolean;
   t: (k: string, v?: Record<string, string>) => string; onPick?: (r: string | null) => void;
 }): JSX.Element {
   if (!list.length) return <div class="empty-msg">—</div>;
@@ -21,7 +22,7 @@ export function ProjectRows({ list, repo, lang, t, onPick }: {
         const pw = (x.prs / Math.max(tot, 1)) * w;
         const body = (
           <>
-            <span class="pn">{short(x.repo)}<small>{x.repo.split('/')[0]} ·{" "}
+            <span class="pn">{repoLabel(short(x.repo), x.private, hide, t('privateProject'))}<small>{x.repo.split('/')[0]} ·{" "}
               <span class={`pt${x.private ? ' priv' : ''}`}>{x.private ? t('repoPrivate') : t('repoPublic')}</span>
             </small></span>
             <span class="pb">

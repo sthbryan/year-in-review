@@ -17,6 +17,7 @@ import { summary, summaryFilename } from '../../lib/summary';
 import { ProjectRows } from './ProjectRows';
 import { Footer } from '../chrome/Footer';
 import { Rhythm } from './Rhythm';
+import { repoLabel } from '../../lib/privacy';
 import type { Lang } from '../../i18n';
 
 const TOP_PROJECTS = 5;
@@ -32,8 +33,8 @@ const SEG_YEAR: Seg[] = [
 // printed as tonal steps so the stack reads as one dithered ramp.
 const DITHER_YEAR: Record<string, number> = { commits: 0.72, reviews: 0.45, issues: 0.22 };
 
-export function YearView({ data, year, lang, t, onGo, pending }: {
-  data: Review; year: number; lang: Lang; pending?: boolean;
+export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
+  data: Review; year: number; lang: Lang; pending?: boolean; hide?: boolean;
   t: (k: string, v?: Record<string, string>) => string; onGo: (path: string) => void;
 }): JSX.Element {
   const [card, setCard] = useState<ReturnType<typeof cardModel> | null>(null);
@@ -116,7 +117,7 @@ export function YearView({ data, year, lang, t, onGo, pending }: {
         <div class="sec rise" style={{ '--d': '420ms' }}><h2>{t('highlights')}</h2></div>
         <div class="hl">
           <div class="card rise" style={{ '--d': '460ms' }}><div class="k">{t('busiest')}</div><div class="t">{mName(busiest.m, lang)}</div><div class="s">{t('busiestSub', { t: fmt(busiest.t.total, lang), p: fmt(busiest.a.total, lang) })}</div></div>
-          <div class="card rise" style={{ '--d': '520ms' }}><div class="k">{t('mainProject')}</div><div class="t">{top ? top.repo.split('/')[1] : '—'}</div><div class="s">{top ? t('mainSub', { p: fmt(top.prs, lang), c: fmt(top.commits, lang) }) : ''}</div></div>
+          <div class="card rise" style={{ '--d': '520ms' }}><div class="k">{t('mainProject')}</div><div class="t">{top ? repoLabel(top.repo.split('/')[1], top.private, hide, t('privateProject')) : '—'}</div><div class="s">{top ? t('mainSub', { p: fmt(top.prs, lang), c: fmt(top.commits, lang) }) : ''}</div></div>
           <div class="card rise" style={{ '--d': '580ms' }}><div class="k">{t('biggestPR')}</div><div class="t">{bigPR ? <a href={bigPR.url} target="_blank" rel="noopener">#{bigPR.number}</a> : '—'}</div><div class="s">{bigPR ? `${bigPR.title} · +${fmt(bigPR.additions, lang)} −${fmt(bigPR.deletions, lang)}` : ''}</div></div>
         </div>
       </section>
@@ -126,7 +127,7 @@ export function YearView({ data, year, lang, t, onGo, pending }: {
         </div>
         {/* The year has no PR table to filter, so these rows are a ranking and
             not a control; the month view is where clicking does something. */}
-        <div class="card rise" style={{ '--d': '660ms' }}><ProjectRows list={shownProj} lang={lang} t={t} /></div>
+        <div class="card rise" style={{ '--d': '660ms' }}><ProjectRows list={shownProj} lang={lang} t={t} hide={hide} /></div>
         {projs.length > TOP_PROJECTS ? (
           <div class="more-row rise" style={{ '--d': '700ms' }}>
             <button class="more" type="button" onClick={() => setAllProj(!allProj)}>

@@ -10,6 +10,7 @@ import type { Seg } from '../charts/types';
 import { DitherVeil } from '../art/DitherVeil';
 import { ProjectRows } from './ProjectRows';
 import { Footer } from '../chrome/Footer';
+import { repoLabel } from '../../lib/privacy';
 import type { Lang } from '../../i18n';
 
 const SEG_STATUS: Seg[] = STATUSES.map((k) => ({ key: k, name: STATUS_KEY[k], color: SCOLOR[k] }));
@@ -17,11 +18,11 @@ const SEG_STATUS: Seg[] = STATUSES.map((k) => ({ key: k, name: STATUS_KEY[k], co
 const DITHER_STATUS: Record<string, number> = { open: 0.7, draft: 0.42, closed: 0.2 };
 const FILTERS: [string, string][] = [['all', 'filterAll'], ['merged', 'filterMerged'], ['open', 'filterOpen'], ['draft', 'filterDraft'], ['closed', 'filterClosed']];
 
-export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFilter, repo, onRepo }: {
+export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFilter, repo, onRepo, hide = false }: {
   data: Review; year: number; month: number; week: number | null; lang: Lang;
   t: (k: string, v?: Record<string, string>) => string;
   onGo: (path: string) => void; filter: string; onFilter: (f: string) => void;
-  repo: string | null; onRepo: (r: string | null) => void;
+  repo: string | null; onRepo: (r: string | null) => void; hide?: boolean;
 }): JSX.Element {
   const nw = numWeeks(year, month);
   const mp = monthPRs(data, year, month);
@@ -89,7 +90,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
       <section>
         <div class="sec rise" style={{ '--d': '460ms' }}><h2>{t('projects')}</h2><span class="hint">{t('projectsWeek')}</span></div>
         <div class="card rise" style={{ '--d': '500ms' }}>
-          <ProjectRows list={projs} repo={repo} lang={lang} t={t} onPick={onRepo} />
+          <ProjectRows list={projs} repo={repo} lang={lang} t={t} onPick={onRepo} hide={hide} />
         </div>
       </section>
       <section>
@@ -99,7 +100,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
             const n = k === 'all' ? base.length : base.filter((p) => status(p) === k).length;
             return <button key={k} class={filter === k ? 'on' : ''} onClick={() => onFilter(k)}>{t(l)}<small>{fmt(n, lang)}</small></button>;
           })}
-          {repo ? <button class="pill-x" title={t('clearFilter')} onClick={() => onRepo(null)}>{short(repo)} ✕</button> : null}
+          {repo ? <button class="pill-x" title={t('clearFilter')} onClick={() => onRepo(null)}>{repoLabel(short(repo), base.find((p) => p.repository.nameWithOwner === repo)?.repository.isPrivate, hide, t('privateProject'))} ✕</button> : null}
         </div>
         {shown.length ? (
           <div class="tblwrap rise" style={{ '--d': '580ms' }} tabindex={0} role="region" aria-label={t('prsH')}>
@@ -116,7 +117,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
                     <tr key={p.number}>
                       <td class="muted nw">{shortDate(p.createdAt, lang)}</td>
                       <td class="t"><a href={p.url} target="_blank" rel="noopener">{p.title}</a> <span class="muted nw">#{p.number}</span></td>
-                      <td class="nw muted">{short(p.repository.nameWithOwner)}</td>
+                      <td class="nw muted">{repoLabel(short(p.repository.nameWithOwner), p.repository.isPrivate, hide, t('privateProject'))}</td>
                       <td class="nw"><span class="st"><i class="dot" style={{ background: SCOLOR[s] }}></i>{t(STATUS_KEY[s])}</span></td>
                       <td class="n pos">+{fmt(p.additions, lang)}</td>
                       <td class="n neg">−{fmt(p.deletions, lang)}</td>

@@ -4,6 +4,7 @@ import type { Review } from '../api';
 import type { Lang } from '../i18n';
 import { agg, monthPRs, monthTotals, projects, yearPRs, yearTotals } from './aggregate';
 import { big, fmt, mName, shortDate } from './format';
+import { repoLabel } from './privacy';
 
 type T = (k: string, v?: Record<string, string>) => string;
 
@@ -75,7 +76,7 @@ export function cardModel(rv: Review, year: number, lang: Lang, t: T): CardModel
   const notes: CardNote[] = [
     { label: t('busiest'), value: mName(busiest.m, lang) },
     // The card is the thing that gets posted: a private repo is not named on it.
-    { label: t('mainProject'), value: top ? (top.private ? t('privateProject') : top.repo.split('/')[1]) : '—' },
+    { label: t('mainProject'), value: top ? repoLabel(top.repo.split('/')[1], top.private, true, t('privateProject')) : '—' },
     { label: t('biggestPR'), value: biggest ? `#${biggest.number}` : '—' },
   ];
 
