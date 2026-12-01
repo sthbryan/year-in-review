@@ -1,2 +1,7 @@
-year-in-review
+# binario
+/year-in-review
 *.log
+# front compilado (se regenera con `make web`); .gitkeep deja el dir embebible
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep
