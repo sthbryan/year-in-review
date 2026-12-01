@@ -91,6 +91,9 @@ type App struct {
 	LoadOrgs func() ([]string, error)
 	// LoadYears lists the years the account contributed in (injectable for tests).
 	LoadYears func() ([]int, error)
+	// Logf, when set, receives one line per API request and one per finished
+	// read. Nil keeps the tests quiet.
+	Logf func(format string, args ...any)
 
 	mu   sync.Mutex
 	jobs map[string]*job
@@ -130,7 +133,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("/api/review", a.review)
 	mux.HandleFunc("/api/stream", a.stream)
 	mux.HandleFunc("/", a.static)
-	return mux
+	return a.logged(mux)
 }
 
 func jobKey(org string, year int) string {
@@ -158,20 +161,24 @@ func (a *App) getJob(org string, year int, refresh bool) *job {
 }
 
 func (a *App) run(org string, year int, j *job, refresh bool) {
+	start := time.Now()
 	p := cache.Path(a.Login, org, year)
 	if !refresh {
 		if rv, ok := cache.Read(p, year, a.Now()); ok {
 			j.finish(rv, true)
+			a.logRead(org, year, rv, "from cache")
 			return
 		}
 	}
 	rv, err := github.FetchReview(a.Login, org, year, j.report, j.setPartial)
 	if err != nil {
 		j.fail(err)
+		a.logf("%s/%d · failed in %s: %v", org, year, since(start), err)
 		return
 	}
 	cache.Write(p, rv)
 	j.finish(rv, false)
+	a.logRead(org, year, rv, "read in "+since(start))
 }
 
 // Prefetch reads the current and previous year in the background for org.

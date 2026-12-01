@@ -34,6 +34,11 @@ yir update                # replace itself with the latest release
 
 If an instance is already running on that port, it opens its URL and exits.
 
+The terminal stays a log while it runs: one line per API request
+(`GET /api/review 202 <1ms`) and one per finished read
+(`acme/2025 · 7,756 contributions · from cache`, or `read in 13.6s`). Both go to
+stderr, so a redirected stdout keeps only the banner.
+
 ## Architecture
 
 ```

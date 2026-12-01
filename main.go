@@ -63,6 +63,11 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	// One timestamped line per API request and per finished read, on stderr so
+	// a redirected stdout still gets a clean banner.
+	app.Logf = func(format string, args ...any) {
+		fmt.Fprintf(os.Stderr, "%s  %s\n", time.Now().Format("15:04:05"), fmt.Sprintf(format, args...))
+	}
 
 	url := fmt.Sprintf("http://127.0.0.1:%d/", *port)
 	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))
