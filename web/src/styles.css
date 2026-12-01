@@ -163,36 +163,6 @@ td.nw{white-space:nowrap}
   main{padding:24px 18px 60px}
 }
 
-/* ---- Organization picker: full-screen cover page ---- */
-.pick{min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(20px,3.5vh,44px);
-  padding:clamp(24px,5vh,64px) clamp(20px,6vw,88px);max-width:1180px;margin:0 auto}
-.pick-head h1{font:600 clamp(38px,6.2vw,82px)/.94 var(--sans);letter-spacing:-.045em;margin:14px 0 0;max-width:16ch;text-wrap:balance}
-.pick-sub{font-size:clamp(15px,1.4vw,18px);line-height:1.5;color:var(--ink2);max-width:56ch;margin:18px 0 0}
-.pick-body{min-height:0;display:flex;flex-direction:column;gap:14px}
-.pick-field{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--text);padding-bottom:10px}
-.pick-field input{all:unset;flex:1;min-width:0;font:500 clamp(16px,1.6vw,20px)/1.2 var(--sans);color:var(--text);min-block-size:40px}
-.pick-field input::placeholder{color:var(--muted);font-weight:400}
-.pick-field input:focus-visible{outline:none}
-.pick-field:focus-within{border-color:var(--chart);box-shadow:0 1px 0 0 var(--chart)}
-.pick-count{font:12px/1 var(--mono);color:var(--muted)}
-.pick-list{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0}
-.pick-row{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto 28px;align-items:center;gap:16px;
-  width:100%;padding:16px 10px;border-bottom:1px solid var(--rule);min-block-size:56px;
-  transition:background .15s,color .15s}
-.pick-row .pr-name{font:500 clamp(17px,1.9vw,25px)/1.15 var(--mono);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pick-row .pr-kind{font:11px/1 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
-.pick-row .pr-go{opacity:0;font-size:17px;color:var(--chart);text-align:right;transition:opacity .15s}
-.pick-row.on,.pick-row:hover{background:var(--text);color:#fff}
-.pick-row.on .pr-kind,.pick-row:hover .pr-kind,.pick-row.on .pr-go,.pick-row:hover .pr-go{color:#fff}
-.pick-row.on .pr-kind,.pick-row:hover .pr-kind{opacity:.65}
-.pick-row.on .pr-go,.pick-row:hover .pr-go{opacity:1}
-.pick-empty{color:var(--muted);margin:18px 0 0;max-width:52ch}
-.pick-err{font:12px/1.5 var(--mono);color:var(--negative);margin:10px 0 0;max-width:70ch}
-.pick-foot{display:flex;gap:16px;align-items:center;border-top:1px solid var(--rule);padding-top:16px;font-size:12px;color:var(--muted);flex-wrap:wrap}
-.pick-foot .kbd{font-family:var(--mono)}
-.pick-lang{margin-left:auto;font:12px/1 var(--mono);letter-spacing:.08em}
-@media (max-width:600px){.pick-row{grid-template-columns:1fr 24px}.pick-row .pr-kind{display:none}}
-
 /* ---- Dither veil: the hero's ink wash ---- */
 .hero{position:relative;isolation:isolate}
 .hero .veil{position:absolute;right:-20px;top:-26px;z-index:-1;width:min(46%,520px);height:clamp(120px,17vw,178px);
@@ -220,12 +190,6 @@ td.nw{white-space:nowrap}
 .ld-note{margin:18px 0 0;font-size:12px;line-height:1.6;color:var(--muted);max-width:54ch}
 
 /* ---- Picker: tighter measure, header action, calmer rows ---- */
-.pick-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
-.pick-body{max-width:880px}
-.pick-row{min-block-size:62px;padding:0 10px}
-.pick-list{max-height:min(52vh,520px)}
-.pick-actions{flex:none;padding-top:4px}
-.pick-scope{font-size:13px;line-height:1.5;color:var(--muted);margin:10px 0 0;max-width:62ch}
 
 /* ---- Progressive read: charts first, pull requests after ---- */
 .reading{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:9px 14px;
@@ -240,3 +204,87 @@ td.nw{white-space:nowrap}
 .reading-track{position:relative}
 @keyframes readingslide{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
 @media (prefers-reduced-motion:reduce){.reading-track i{animation:none;width:100%}}
+
+/* ---- Picker: an index card of accounts over a dithered ground ---- */
+.pick{position:relative;min-height:100svh;display:grid;place-items:center;overflow:clip;
+  padding:clamp(20px,5vh,56px) clamp(16px,4vw,40px);
+  background:radial-gradient(120% 70% at 50% -10%,#fbfaf8 0%,var(--ground) 62%)}
+.pick-veil{position:absolute;z-index:0;right:-40px;top:-30px;width:min(62%,360px);height:180px;
+  opacity:.32;pointer-events:none;image-rendering:pixelated;
+  -webkit-mask-image:radial-gradient(64% 76% at 66% 28%,#000 0%,#000 30%,transparent 76%);
+  mask-image:radial-gradient(64% 76% at 66% 28%,#000 0%,#000 30%,transparent 76%)}
+.pick-card{position:relative;isolation:isolate;overflow:hidden;
+  width:min(720px,100%);display:flex;flex-direction:column;gap:18px;
+  padding:24px;border-radius:16px;background:var(--surface);
+  box-shadow:0 0 0 1px var(--border),0 30px 60px -40px rgba(10,10,10,.55);
+  animation:pick-in .42s var(--ease) both}
+.pick-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.pick-eyebrow{font:11px/1.4 var(--mono);color:var(--muted);letter-spacing:.01em}
+.pick-title{font:600 clamp(28px,3.6vw,38px)/1.03 var(--sans);letter-spacing:-.035em;margin:10px 0 0}
+.pick-sub{font-size:14px;line-height:1.5;color:var(--ink2);margin:8px 0 0;max-width:44ch}
+.pick-back{all:unset;cursor:pointer;font-size:12px;color:var(--muted);padding:6px 8px;border-radius:7px;
+  transition:color .15s,background .15s;min-block-size:32px}
+.pick-back:hover{color:var(--text);background:var(--ground)}
+
+/* Search field: one row, 44 tall, so the input and the count share a baseline. */
+.pick-search{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:0 12px;min-block-size:44px;border-radius:10px;
+  background:var(--ground);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .15s}
+.pick-search:focus-within{box-shadow:inset 0 0 0 1px var(--text)}
+.pick-ico{flex:none;width:16px;height:16px;color:var(--muted)}
+.pick-search input{all:unset;flex:1;min-width:0;font:400 14px/1.2 var(--sans);color:var(--text);min-block-size:44px}
+.pick-search input::placeholder{color:var(--muted)}
+.pick-search input::-webkit-search-cancel-button{display:none}
+.pick-count{font:11px/1 var(--mono);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Rows: one grid for every row, so numbers, avatars and names line up. */
+.pick-list{position:relative;z-index:1;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;
+  max-height:min(48vh,400px);overflow-y:auto;scrollbar-width:thin}
+.pick-item{animation:pick-row-in .38s var(--ease) both;animation-delay:var(--d,0ms)}
+.pick-row{all:unset;position:relative;cursor:pointer;display:grid;width:100%;min-block-size:56px;
+  grid-template-columns:20px 36px minmax(0,1fr) auto 20px;align-items:center;gap:12px;
+  padding:0 12px;border-radius:10px;color:var(--text);
+  transition:background .16s ease,color .16s ease}
+.pick-row:hover{background-color:var(--ground);
+  background-image:radial-gradient(circle at 1px 1px,rgba(10,10,10,.18) 1px,transparent 0);
+  background-size:4px 4px}
+.pick-idx{font:11px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.pick-ava{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;overflow:hidden;
+  background:var(--ground);box-shadow:inset 0 0 0 1px var(--border);
+  font:600 14px/1 var(--mono);color:var(--ink2)}
+.pick-ava img{display:block;width:100%;height:100%;object-fit:cover}
+.pick-name{font:500 15px/1.2 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick-tag{font:10px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
+.pick-go{opacity:0;font-size:15px;text-align:right;transition:opacity .16s}
+.pick-row:hover .pick-go{opacity:.45}
+
+/* The one loud moment: the active row prints its own dithered edge. */
+.pick-row[data-on='true']{background:var(--text);color:#fff}
+.pick-row[data-on='true']::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background-image:radial-gradient(circle at 1px 1px,var(--text) 1px,transparent 0);background-size:4px 4px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 60%,#000 100%);
+  mask-image:linear-gradient(90deg,transparent 60%,#000 100%)}
+.pick-row[data-on='true'] .pick-idx{color:rgba(255,255,255,.55)}
+.pick-row[data-on='true'] .pick-tag{color:rgba(255,255,255,.7)}
+.pick-row[data-on='true'] .pick-ava{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.pick-row[data-on='true'] .pick-go{opacity:1}
+
+.pick-empty{color:var(--muted);margin:0;padding:10px 12px;font-size:14px}
+.pick-err{font:12px/1.5 var(--mono);color:var(--negative);margin:0}
+.pick-foot{position:relative;z-index:1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  border-top:1px solid var(--rule);padding-top:14px;font-size:12px;color:var(--muted)}
+.pick-foot .hint{display:inline-flex;align-items:center;gap:6px}
+.pick-foot kbd{font:11px/1 var(--mono);padding:3px 5px;border-radius:5px;background:var(--ground);
+  box-shadow:inset 0 0 0 1px var(--border);color:var(--ink2)}
+.pick-lang{margin-left:auto;font:11px/1 var(--mono);letter-spacing:.06em}
+
+@keyframes pick-in{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@keyframes pick-out{to{opacity:0;transform:translateY(-5px) scale(.997)}}
+.pick-card.leaving{animation:pick-out .18s var(--ease) both}
+@keyframes pick-row-in{from{opacity:0;transform:translateY(6px);clip-path:inset(0 0 100% 0)}
+  to{opacity:1;transform:none;clip-path:inset(0)}}
+@media (prefers-reduced-motion:reduce){.pick-card,.pick-item{animation:none}}
+@media (max-width:600px){
+  .pick-card{padding:18px;border-radius:14px}
+  .pick-idx,.pick-tag{display:none}
+  .pick-row{grid-template-columns:36px minmax(0,1fr) 20px;gap:10px;padding:0 8px}
+}

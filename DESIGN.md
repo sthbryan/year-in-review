@@ -50,9 +50,13 @@ a blur — the page has no drop shadows except the tooltip and hover lifts.
 
 ## Components
 
-- **Org picker (cover):** full-viewport grid, headline left, ruled rows of org
-  names in mono. The active row inverts to ink with white text. Search is a
-  single underlined field, not a box.
+- **Org picker (cover):** an index card on paper, 720 wide and 16 radius, over
+  a radial paper ground. Header (eyebrow, one-line question, one-line fact),
+  then a 44-tall search field with a count, then 56-tall rows on one grid:
+  2-digit index, 36px avatar, name, `You` tag, return hint. The active row
+  inverts to ink and prints a dithered right edge; hover is a 4px dot wash.
+  Footer is keycaps, not prose. There are no group headers: the order is fixed
+  so the list is the same map at every keystroke.
 - **Sidebar:** scope first (org switcher, then user), years as a vertical list,
   language and refresh pinned to the bottom.
 - **Stats:** one surface divided by hairlines, not six floating cards.
@@ -70,6 +74,8 @@ matrix** (`web/src/lib/dither.ts`) instead of being blended.
   4 ink steps of the accent, ~24fps, radial mask so it bleeds into the page.
   It is the hero's only decoration. Pauses offscreen and paints one still frame
   under `prefers-reduced-motion`.
+- **Picker card**: one veil at `cell 4`, 5 ink steps, 0.32 opacity, clipped by
+  the card's top-right corner in the accent. It is the only colour on the cover.
 - **Chart fills**: secondary series use an 8×8 `<pattern>` tile (26% tint plus
   inked cells) at a density per series, so a stacked bar reads as a printed ramp:
   commits 0.72, reviews 0.45, issues 0.22; open 0.70, draft 0.42, closed 0.20;
@@ -79,7 +85,8 @@ matrix** (`web/src/lib/dither.ts`) instead of being blended.
 ## Motion
 
 `cubic-bezier(.2,.7,.2,1)`; 150ms for state, 600ms for the entry rise, max
-stagger 45ms per item. Bars grow from their baseline, numbers count up once.
+stagger 45ms per item. The picker enters as a card (420ms) with rows revealed by
+a 380ms clip-path wipe, 26ms apart, and leaves in 170ms before the next screen. Bars grow from their baseline, numbers count up once.
 Everything is cancelled under `prefers-reduced-motion: reduce`.
 
 ## Do / Don't
