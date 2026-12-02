@@ -33,7 +33,7 @@ h1 .sm{font-size:.3em;letter-spacing:-.01em;font-weight:500;color:var(--muted);v
 .dot{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none}
 .pos{color:var(--positive)} .neg{color:var(--negative)}
 
-section{margin-top:52px}
+main section{margin-top:52px}
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:14px}
 .sec h2{font:600 22px/1.2 var(--sans);margin:0;letter-spacing:-.02em}
 .sec .hint{font-size:13px;color:var(--muted)}
