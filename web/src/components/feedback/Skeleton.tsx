@@ -8,6 +8,8 @@ export function Skeleton({ year, t }: {
 }): JSX.Element {
   return (
     <div class="sk" role="status" aria-busy="true" aria-label={t('skReading', { y: String(year) })}>
+      {/* The status names the read for assistive tech; this line says it on screen. */}
+      <p class="sk-note" aria-hidden="true"><span class="pulse"></span>{t('skReading', { y: String(year) })}</p>
       <div class="sk-hero">
         <i class="a" /><i class="b" /><i class="c" /><i class="d" />
       </div>
