@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
 import { parseAccent, type Accent } from '../lib/accent';
-import { prefersReducedMotion, withViewTransition } from '../lib/viewTransition';
 
 const KEY = 'yir-accent';
 
@@ -17,8 +16,12 @@ export function useAccent(): { accent: Accent; set: (a: Accent) => void } {
     try { localStorage.setItem(KEY, accent); } catch { /* no storage: the choice just won't persist */ }
   }, [accent]);
 
-  // A palette change repaints every surface: crossfade it instead of blinking.
-  const set = (next: Accent) => withViewTransition(document, prefersReducedMotion(), () => setAccent(next));
+  // Instant, like the theme: the palette is tokens, not a page swap, and the
+  // attribute lands on the click so the very next frame is already the new ink.
+  const set = (next: Accent) => {
+    document.documentElement.dataset.accent = next;
+    setAccent(next);
+  };
 
   return { accent, set };
 }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
 import { parseTheme, resolveTheme, type Theme } from '../lib/theme';
-import { prefersReducedMotion, withViewTransition } from '../lib/viewTransition';
 
 const KEY = 'yir-theme';
 
@@ -27,8 +26,16 @@ export function useTheme(): { theme: Theme; set: (t: Theme) => void } {
     try { localStorage.setItem(KEY, theme); } catch { /* no storage: the choice just won't persist */ }
   }, [theme, resolved]);
 
-  // A theme change repaints the whole page: crossfade it instead of blinking.
-  const set = (next: Theme) => withViewTransition(document, prefersReducedMotion(), () => setTheme(next));
+  // No view transition here: swapping tokens is a style recalculation, and the
+  // transition's snapshot of a long, canvas-heavy page made the change arrive
+  // hundreds of milliseconds after the click. The attribute is written in the
+  // click itself rather than from the effect below, so the page is already in
+  // the new light when the next frame is painted. The crossfade stays for
+  // navigation, which is where it earns its cost.
+  const set = (next: Theme) => {
+    document.documentElement.dataset.theme = resolveTheme(next, systemDark);
+    setTheme(next);
+  };
 
   return { theme, set };
 }
