@@ -12,8 +12,8 @@
 
 <!-- One page, two grounds: the browser chrome follows the theme the reader picks. -->
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f2ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 
 <!-- Social cards. og:url and og:image belong here the moment the app has a URL:
      both have to be absolute, and today it is served from 127.0.0.1. -->
@@ -47,12 +47,15 @@
 </script>
 
 <script>
-  // Apply the stored theme before the first paint; App keeps it in sync after.
+  // Apply the stored theme and palette before the first paint; App keeps them
+  // in sync after. Two attributes, one repaint.
   (function () {
     try {
       var t = localStorage.getItem('yir-theme');
       var dark = t === 'dark' || ((t === null || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      var a = localStorage.getItem('yir-accent');
+      document.documentElement.dataset.accent = /^(graphite|clay|petrol|ochre)$/.test(a) ? a : 'graphite';
     } catch (e) {}
   })();
 </script>

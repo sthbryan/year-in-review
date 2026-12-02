@@ -18,6 +18,7 @@ import { readHide, writeHide } from '../lib/privacy';
 import { MonthView } from '../components/views/MonthView';
 import { useReview } from './useReview';
 import { useTheme } from './useTheme';
+import { useAccent } from './useAccent';
 
 // wouter owns the hash: everything below navigates through the same helper, so
 // clicks in the sidebar, the crumbs and the charts all animate alike.
@@ -45,6 +46,7 @@ export function App(): JSX.Element {
   const [filter, setFilter] = useState('all');
   const [repo, setRepo] = useState<string | null>(null);
   const { theme, set: setTheme } = useTheme();
+  const { accent, set: setAccent } = useAccent();
   const setHide = (v: boolean) => { setHideState(v); writeHide((k, val) => localStorage.setItem(k, val), v); };
   const { data, partial, progress, error, startedAt, refreshing, refresh, retry, reset } = useReview(org, route.year);
 
@@ -107,8 +109,8 @@ export function App(): JSX.Element {
     <div class="app">
       <a class="skip-link" href="#content">{t('loadTitle')}</a>
       <Sidebar org={org} login={meta?.login ?? '—'} years={meta?.years ?? []} year={route.year} hide={hide} onHide={setHide}
-        data={full} lang={lang} theme={theme} t={t}
-        onOrg={() => setPicking(true)} onYear={(y) => go(`${y}`)} onLang={setLang} onTheme={setTheme}
+        data={full} lang={lang} theme={theme} accent={accent} t={t}
+        onOrg={() => setPicking(true)} onYear={(y) => go(`${y}`)} onLang={setLang} onTheme={setTheme} onAccent={setAccent}
         onRefresh={refresh} refreshing={refreshing} />
       <main id="content" tabIndex={-1}>
         <Crumbs year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go} />

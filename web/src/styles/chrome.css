@@ -95,6 +95,13 @@ nav.years button:focus-visible{outline:2px solid var(--chart);outline-offset:2px
 .set-dlg .card-seg button{font:12px/1 var(--mono);letter-spacing:.02em;text-transform:none;padding:8px 11px;
   display:inline-flex;align-items:center;gap:6px}
 .set-glyph svg{width:13px;height:13px}
+.set-pal{flex-wrap:wrap}
+/* The four inks side by side: the swatch is the choice, the name confirms it. */
+.pal-sw{inline-size:10px;block-size:10px;border-radius:3px;flex:none;box-shadow:0 0 0 1px var(--border)}
+.pal-sw[data-sw="graphite"]{background:var(--acc-graphite)}
+.pal-sw[data-sw="clay"]{background:var(--acc-clay)}
+.pal-sw[data-sw="petrol"]{background:var(--acc-petrol)}
+.pal-sw[data-sw="ochre"]{background:var(--acc-ochre)}
 /* Private names: the rail's track, with a sentence beside it. */
 .set-sw{align-items:flex-start;padding:0;gap:18px;font:inherit}
 .set-sw .sw-l b{display:block;font:400 14.5px/1.35 var(--sans);color:var(--text)}

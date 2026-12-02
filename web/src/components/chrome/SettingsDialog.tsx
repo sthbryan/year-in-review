@@ -4,6 +4,7 @@ import type { Lang } from '../../i18n';
 import type { Review } from '../../api';
 import type { Theme } from '../../lib/theme';
 import { THEMES } from '../../lib/theme';
+import { ACCENTS, ACCENT_NAMES, type Accent } from '../../lib/accent';
 import { readAt } from '../../lib/format';
 import { ThemeGlyph } from './ThemeGlyph';
 
@@ -17,10 +18,10 @@ const THEME_KEY: Record<Theme, string> = { system: 'themeAuto', light: 'themeLig
  * to say what each one does. Everything here is a choice about the page, not
  * about the data in it, so the sheet never covers a number it would change.
  */
-export function SettingsDialog({ lang, theme, hide, data, refreshing, t, onLang, onTheme, onHide, onRefresh, onClose }: {
-  lang: Lang; theme: Theme; hide: boolean; data: Review | null; refreshing: boolean;
+export function SettingsDialog({ lang, theme, accent, hide, data, refreshing, t, onLang, onTheme, onAccent, onHide, onRefresh, onClose }: {
+  lang: Lang; theme: Theme; accent: Accent; hide: boolean; data: Review | null; refreshing: boolean;
   t: (k: string, v?: Record<string, string>) => string;
-  onLang: (l: Lang) => void; onTheme: (th: Theme) => void;
+  onLang: (l: Lang) => void; onTheme: (th: Theme) => void; onAccent: (a: Accent) => void;
   onHide: (v: boolean) => void; onRefresh: () => void; onClose: () => void;
 }): JSX.Element {
   const panel = useRef<HTMLDivElement>(null);
@@ -60,6 +61,16 @@ export function SettingsDialog({ lang, theme, hide, data, refreshing, t, onLang,
                 {THEMES.map((th) => (
                   <button key={th} type="button" class="set-glyph" aria-pressed={theme === th} onClick={() => onTheme(th)}>
                     <ThemeGlyph theme={th} /><span>{t(THEME_KEY[th])}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div class="set-row">
+              <span class="set-l">{t('palette')}</span>
+              <div class="card-seg set-pal" role="group" aria-label={t('palette')}>
+                {ACCENTS.map((a) => (
+                  <button key={a} type="button" aria-pressed={accent === a} onClick={() => onAccent(a)}>
+                    <span class="pal-sw" data-sw={a} aria-hidden="true" /><span>{ACCENT_NAMES[a]}</span>
                   </button>
                 ))}
               </div>

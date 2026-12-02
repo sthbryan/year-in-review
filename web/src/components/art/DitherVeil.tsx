@@ -33,8 +33,8 @@ export function DitherVeil({ cell = 6, levels = 4, speed = 0.55, class: cls, col
     if (!canvas || !ctx) return;
 
     const css = getComputedStyle(document.documentElement);
-    // Re-read on theme change: the accent is a CSS variable in both palettes.
-    const ink = () => rgba(css.getPropertyValue(color).trim() || '#b3441f');
+    // Re-read on theme or palette change: the ink is a CSS variable either way.
+    const ink = () => rgba(css.getPropertyValue(color).trim() || '#26251f');
     const [ir, ig, ib] = ink();
 
     let cols = 0, rows = 0, img: ImageData | null = null;
@@ -112,7 +112,7 @@ export function DitherVeil({ cell = 6, levels = 4, speed = 0.55, class: cls, col
       for (let i = 0; i < ramp.length; i++) ramp[i] = [r, g, b, ramp[i][3]];
       paint(t);
     });
-    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
     const ro = new ResizeObserver(() => build());
     ro.observe(canvas);
 

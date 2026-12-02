@@ -3,13 +3,14 @@ import type { JSX } from 'preact';
 import type { Lang } from '../../i18n';
 import type { Review } from '../../api';
 import type { Theme } from '../../lib/theme';
+import type { Accent } from '../../lib/accent';
 import { SettingsDialog } from './SettingsDialog';
 
-export function Sidebar({ org, login, years, year, data, lang, theme, hide, t, onOrg, onYear, onLang, onTheme, onHide, onRefresh, refreshing }: {
-  org: string; login: string; years: number[]; year: number; data: Review | null; lang: Lang; theme: Theme;
+export function Sidebar({ org, login, years, year, data, lang, theme, accent, hide, t, onOrg, onYear, onLang, onTheme, onAccent, onHide, onRefresh, refreshing }: {
+  org: string; login: string; years: number[]; year: number; data: Review | null; lang: Lang; theme: Theme; accent: Accent;
   t: (k: string, v?: Record<string, string>) => string;
   hide: boolean;
-  onOrg: () => void; onYear: (y: number) => void; onLang: (l: Lang) => void; onTheme: (th: Theme) => void;
+  onOrg: () => void; onYear: (y: number) => void; onLang: (l: Lang) => void; onTheme: (th: Theme) => void; onAccent: (a: Accent) => void;
   onHide: (v: boolean) => void;
   onRefresh: () => void; refreshing: boolean;
 }): JSX.Element {
@@ -67,8 +68,8 @@ export function Sidebar({ org, login, years, year, data, lang, theme, hide, t, o
       </aside>
 
       {settings ? (
-        <SettingsDialog lang={lang} theme={theme} hide={hide} data={data} refreshing={refreshing} t={t}
-          onLang={onLang} onTheme={onTheme} onHide={onHide} onRefresh={onRefresh}
+        <SettingsDialog lang={lang} theme={theme} accent={accent} hide={hide} data={data} refreshing={refreshing} t={t}
+          onLang={onLang} onTheme={onTheme} onAccent={onAccent} onHide={onHide} onRefresh={onRefresh}
           onClose={() => { setSettings(false); setBtn.current?.focus(); }} />
       ) : null}
     </>

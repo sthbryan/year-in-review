@@ -3,14 +3,15 @@
 ## Direction
 
 An annual report, not a SaaS dashboard. The subject world is the year-end
-statement: ruled pages, oversized numerals, monospace labels set like a ledger,
-one accent that marks what is yours and nothing else.
+  statement: ruled pages, oversized numerals, monospace labels set like a ledger,
+one ink that marks what is yours and nothing else — graphite by default, with
+  clay, petrol and ochre as the reader's choice.
 
 - **Audience and job:** a developer opening their year once, skimming the
   headline numbers, then drilling into a month and a PR. Often on a laptop, then
   screenshotted for a post.
 - **Subject world:** the printed almanac — page rules, tabular figures, small
-  caps labels, a single clay ink for the data that matters.
+  caps labels, a single ink for the data that matters.
 - **Signature element:** the year as an oversized numeral over a hairline rule,
   with the org named in monospace directly beneath it. The org picker is the
   cover page of the same report.
@@ -19,44 +20,52 @@ one accent that marks what is yours and nothing else.
 
 ## Palette
 
-| Token | Value | Role |
-|---|---|---|
-| `--ground` | `#f6f2ec` | page (warm paper, not white) |
-| `--surface` | `#fffcf7` | raised data surfaces only |
-| `--border` / `--rule` | `#e6ddd0` / `#ebe4d8` | card edge / row separator |
-| `--text` | `#17130f` | ink, and the selected row fill |
-| `--ink2` | `#3e362d` | body prose |
-| `--muted` | `#6f675b` | labels, hints |
-| `--chart` | `#b3441f` | one accent: clay, for data, focus and the active affordance |
-| `--positive` / `--negative` | `#2f7040` / `#a3252c` | added / removed lines only |
+Four palettes, one set of token names. A palette is the page's ink — paper,
+text and a single accent; the theme is the light it is read under. **Graphite**
+is the default: near-black marks on warm grey paper, so the report reads first
+and the hue stays out of the way. Clay, Petrol and Ochre are the same page in
+another ink.
+
+| Palette | `--chart` light | `--chart` dark | Ground light / dark |
+|---|---|---|---|
+| Graphite (default) | `#26251f` | `#dedcd4` | `#f4f3f0` / `#121211` |
+| Clay | `#b3441f` | `#e98a60` | `#f6f2ec` / `#121110` |
+| Petrol | `#0f5f66` | `#6ec7c1` | `#f2f3f0` / `#0f1212` |
+| Ochre | `#8f5f0e` | `#e3b455` | `#f8f3e7` / `#131110` |
+
+Within a palette the roles are fixed:
+
+| Token | Role |
+|---|---|
+| `--ground` / `--surface` / `--raised` | page / raised data surfaces / pressed and selected fills |
+| `--border` / `--rule` | card edge / row separator |
+| `--text` / `--ink2` / `--muted` / `--axis` | ink / body prose / labels and hints / chart axes |
+| `--chart` | the one accent: data, focus and the active affordance |
+| `--positive` / `--negative` | added / removed lines only |
+| `--heat-0…4` | the heat ramp, light to heavy in that palette's ink |
 
 Colour carries exactly one meaning each; no tint is used for decoration.
 
 ### Dark
 
-The same page, lit from the other side: paper turns to ink, not to glass. There
-is no glow, no gradient and no second accent to compensate.
-
-| Token | Light | Dark |
-|---|---|---|
-| `--ground` / `--surface` | `#f6f2ec` / `#fffcf7` | `#121110` / `#1a1816` |
-| `--text` / `--ink2` / `--muted` | `#17130f` / `#3e362d` / `#6f675b` | `#f5f1e9` / `#c9c2b6` / `#938c80` |
-| `--chart` | `#b3441f` | `#e98a60` (lifts to hold contrast on ink) |
-| `--positive` / `--negative` | `#2f7040` / `#a3252c` | `#74be7d` / `#ee847b` |
-| heat ramp `0…4` | `#ece6db` → `#b3441f` | `#1f1c18` → `#d97a52` |
+Dark is the same page lit from the other side: paper turns to ink, not to glass.
+There is no glow, no gradient and no second accent to compensate. Every palette
+has its own dark set, with the accent lifted until it holds contrast on the
+ground, and its heat ramp turned around so the heavy end stays the bright one.
 
 Three pairs exist so a surface can flip against the page instead of being fixed:
-`--on-chart` (the mark drawn on the accent: paper on clay, ink on the lifted
-clay), `--ink-bg` / `--ink-fg` (the inverted pair itself: the selected picker
-row and the skip link) and `--tip-bg` / `--tip-fg` (the tooltip, ink on paper
-and lifted on ink). Charts read `var(--…)` as SVG fills, so a palette change
-repaints them without touching a component. The dither veil re-reads its ink
-when `data-theme` changes.
+`--on-chart` (the mark drawn on the accent: paper on the light accent, ink on
+the lifted one), `--ink-bg` / `--ink-fg` (the inverted pair itself: the selected
+picker row and the skip link) and `--tip-bg` / `--tip-fg` (the tooltip, ink on
+paper and lifted on ink). Charts read `var(--…)` as SVG fills, so a palette
+change repaints them without touching a component, and the dither veil re-reads
+its ink when `data-theme` or `data-accent` changes.
 
-The toggle sits in the sidebar colophon and cycles **Auto → Light → Dark**;
-`Auto` follows `prefers-color-scheme` and keeps following it. The choice is
-written to `localStorage` and applied by a tiny inline script before the first
-paint, so a dark reader never sees a white flash.
+Theme is **Auto → Light → Dark**; `Auto` follows `prefers-color-scheme` and keeps
+following it. Palette is one of the four, shown as a swatch and its name. Both
+live in the Settings sheet, both are written to `localStorage`, and a tiny inline
+script applies them before the first paint, so a dark reader never sees a white
+flash and a clay reader never sees graphite.
 
 ## Type
 
