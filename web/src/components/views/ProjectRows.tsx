@@ -6,8 +6,8 @@ import type { Lang } from '../../i18n';
 
 /**
  * The project ranking. With `onPick` the rows filter the pull requests below
- * (the month view); without it they are a ranking and not a button, so nothing
- * pretends to respond to a click.
+ * (the month view). Without it the year has no list to filter, so each row is a
+ * link to its repository on GitHub: the ranking is also an index of the year.
  */
 export function ProjectRows({ list, repo, lang, t, onPick, hide = false }: {
   list: Project[]; repo?: string | null; lang: Lang; hide?: boolean;
@@ -37,7 +37,8 @@ export function ProjectRows({ list, repo, lang, t, onPick, hide = false }: {
         return onPick
           ? <button key={x.repo} class={`proj${repo === x.repo ? ' on' : ''} rise`} style={delay}
               onClick={() => onPick(repo === x.repo ? null : x.repo)}>{body}</button>
-          : <div key={x.repo} class="proj plain rise" style={delay}>{body}</div>;
+          : <a key={x.repo} class="proj rise" style={delay} href={`https://github.com/${x.repo}`}
+              target="_blank" rel="noopener">{body}</a>;
       })}
     </div>
   );
