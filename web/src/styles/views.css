@@ -68,8 +68,10 @@ main section{margin-top:52px}
 .hl .s{font-size:14px;color:var(--muted);margin-top:6px}
 .mo .mbar span{display:block;height:100%;transform-origin:left;animation:fillx .9s var(--ease) both;animation-delay:calc(var(--d,0ms) + 200ms)}
 /* The numbers keep one measured column of their own: an auto column made every
-   row a different width, so no two bars started or ended on the same line. */
-.proj{display:grid;grid-template-columns:minmax(160px,1.1fr) 2fr 168px;gap:16px;align-items:center;padding:12px 10px;margin:0 -10px;border-radius:8px;border:0;background:none;width:calc(100% + 20px);text-align:left;cursor:pointer;transition:background .15s}
+   row a different width, so no two bars started or ended on the same line. The
+   name stops growing on a wide screen, so the bar gets the free space instead
+   of leaving a hole between a short name and its track. */
+.proj{display:grid;grid-template-columns:minmax(160px,200px) minmax(0,1fr) 168px;gap:20px;align-items:center;padding:12px 10px;margin:0 -10px;border-radius:8px;border:0;background:none;width:calc(100% + 20px);text-align:left;cursor:pointer;transition:background .15s}
 .proj+.proj{border-top:1px solid var(--rule)}
 .proj:hover{background:var(--hover)}
 .proj.plain{cursor:default}
@@ -89,10 +91,10 @@ main section{margin-top:52px}
 .proj .pb span{display:block;height:100%;transform-origin:left;animation:fillx .9s var(--ease) both}
 .proj .pm{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 
-/* Below a thousand pixels the bar is squeezed between two text blocks and reads
-   as a stray stub. Let it own a full line under the name and the numbers, where
-   its track can be compared across rows at a glance. */
-@media (max-width:1000px){
+/* Below twelve hundred pixels the bar is squeezed between two text blocks and
+   reads as a stray stub. Let it own a full line under the name and the numbers,
+   where its track can be compared across rows at a glance. */
+@media (max-width:1180px){
   .proj{grid-template-columns:minmax(0,1fr) auto;row-gap:10px}
   .proj .pn{grid-area:1/1}
   .proj .pm{grid-area:1/2}
