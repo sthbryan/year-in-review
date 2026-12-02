@@ -108,7 +108,7 @@ export function YearView({ data, year, lang, t, onGo, onOpenRepo, pending, hide 
       ]} />
       <section>
         <div class="sec rise" style={{ '--d': '200ms' }}><h2>{t('dayHeat')}</h2><span class="hint">{t('dayHeatHint')}</span></div>
-        <div class="card rise" style={{ '--d': '260ms' }}><Heatmap data={data} year={year} lang={lang} t={t} /></div>
+        <div class="card rise" style={{ '--d': '260ms' }}><Heatmap data={data} year={year} lang={lang} t={t} onGo={onGo} /></div>
       </section>
       <section>
         <div class="sec rise" style={{ '--d': '300ms' }}><h2>{t('months')}</h2><span class="hint">{t('monthTilesHint')}</span></div>
