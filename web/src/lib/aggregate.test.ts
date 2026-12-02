@@ -74,6 +74,12 @@ describe('monthTotals / projects', () => {
     expect(busiestMonth(r, 2026, 'org/a')).toBe(2);
   });
 
+  it('busiestMonth prefers the PR month over a taller commit month', () => {
+    const r = review([pr({ createdAt: '2026-11-02T10:00:00Z' })]);
+    r.commitRepos[7] = [{ repo: 'org/a', count: 900 }];
+    expect(busiestMonth(r, 2026, 'org/a')).toBe(10);
+  });
+
   it('busiestMonth falls back to commits for a repo with no PRs', () => {
     const r = review([]);
     r.commitRepos[4] = [{ repo: 'org/a', count: 3 }];

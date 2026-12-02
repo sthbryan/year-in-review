@@ -89,9 +89,10 @@ export function projects(prs: PR[], commitLists: RepoCount[][]): Project[] {
 }
 
 /**
- * The month a project's row should open: the one where that repo did the
- * most, PRs first and commits for a repo that only ever landed commits. A
- * repo with nothing that can be dated has no month and no page to open.
+ * The month a project's row should open. The filter it lands on is the PR
+ * table, so the month where that repo opened the most PRs is the useful one,
+ * even when its commits peak elsewhere; a repo with no PRs at all still opens
+ * the month where it committed the most. Null when nothing can be dated.
  */
 export function busiestMonth(data: Review, year: number, repo: string): number | null {
   const prs = new Array<number>(12).fill(0);
@@ -102,12 +103,12 @@ export function busiestMonth(data: Review, year: number, repo: string): number |
   for (const [m, list] of (data.commitRepos || []).entries()) {
     for (const rc of list || []) if (rc.repo === repo) commits[m] += rc.count;
   }
-  let best: number | null = null, top = 0;
-  for (let m = 0; m < 12; m++) {
-    const n = prs[m] + commits[m];
-    if (n > top) { top = n; best = m; }
-  }
-  return best;
+  const peak = (score: number[]) => {
+    let best: number | null = null, top = 0;
+    for (let m = 0; m < 12; m++) if (score[m] > top) { top = score[m]; best = m; }
+    return best;
+  };
+  return peak(prs) ?? peak(commits);
 }
 
 /** Global 0..1 progress from the current phase (for the loader). */
