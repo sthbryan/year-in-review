@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { loadReview, streamReview, type Progress, type Review } from '../api';
-import { prefersReducedMotion, withViewTransition } from '../lib/viewTransition';
 
 /**
  * One read per org+year: the aggregate arrives first (`partial`), the pull
@@ -27,8 +26,7 @@ export function useReview(org: string | null, year: number) {
     const onProgress = (p: Progress) => { if (my === reqId.current) setProgress(p); };
     const onPartial = (rv: Review) => {
       if (my !== reqId.current) return;
-      // Loader to dashboard: the one change worth morphing into.
-      withViewTransition(document, prefersReducedMotion(), () => setPartial(rv));
+      setPartial(rv);
     };
     try {
       let j: Review;

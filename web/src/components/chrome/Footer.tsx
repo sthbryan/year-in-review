@@ -1,8 +1,10 @@
 import type { JSX } from 'preact';
 import { ArrowUp } from 'lucide-preact';
-import { prefersReducedMotion } from '../../lib/viewTransition';
 
 type T = (k: string, v?: Record<string, string>) => string;
+
+// Scrolling up is motion too: a reader who asked for less gets the jump.
+const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // A real footer: the report's colophon. It answers the question the numbers
 // raise — what gets counted, and where a day begins — in sentences, not in a
@@ -36,7 +38,7 @@ export function Footer({ org, t }: { org: string; t: T }): JSX.Element {
 
       <div class="foot-end">
         <p>{t('footSig')}</p>
-        <button class="foot-top" onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}>
+        <button class="foot-top" onClick={() => window.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' })}>
           {t('footTop')}
           <ArrowUp size={13} strokeWidth={1.6} aria-hidden="true" />
         </button>
