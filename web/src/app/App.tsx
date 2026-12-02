@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { navigate as navigateHash, useHashLocation } from 'wouter/use-hash-location';
 import { DICT, detectLang, type Lang } from '../i18n';
@@ -75,10 +75,13 @@ export function App(): JSX.Element {
     fetchMeta().then(setMeta).catch((e) => setMeta({ login: '', years: [], orgs: [], orgsError: (e as Error).message }));
   }, []);
 
-  useEffect(() => {
+  // A new route or account is a new page: filtering from the old one and keeping
+  // its scroll position left the reader halfway down a page they had not seen.
+  useLayoutEffect(() => {
     setFilter('all');
     setRepo(null);
-  }, [path]);
+    window.scrollTo(0, 0);
+  }, [path, org]);
 
   const pick = (next: string) => {
     saveOrg(next);
