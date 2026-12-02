@@ -37,7 +37,9 @@ nav.years button{all:unset;box-sizing:border-box;position:relative;z-index:1;cur
 nav.years button:hover{background:var(--raised);color:var(--text)}
 nav.years button.on{color:transparent}
 nav.years button.on:hover{background:none}
-nav.years button:focus-visible{outline:2px solid var(--chart);outline-offset:2px}
+/* The mark rides above the rows, so a focused row has to rise above it too or
+   its ring disappears on the selected year. */
+nav.years button:focus-visible{outline:2px solid var(--chart);outline-offset:2px;z-index:3}
 
 /* Colophon: one door. Everything that changes how the page reads lives in the
    sheet behind it; the rail keeps its list of years and nothing else. */

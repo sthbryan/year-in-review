@@ -7,6 +7,7 @@ import { THEMES } from '../../lib/theme';
 import { ACCENTS, ACCENT_NAMES, type Accent } from '../../lib/accent';
 import { readAt } from '../../lib/format';
 import { ThemeGlyph } from './ThemeGlyph';
+import { Seg } from './Seg';
 
 const LANGS: { lang: Lang; name: string }[] = [{ lang: 'en', name: 'English' }, { lang: 'es', name: 'Español' }];
 // "Auto" is the label; the stored value is still "system".
@@ -25,23 +26,33 @@ export function SettingsDialog({ lang, theme, accent, hide, data, refreshing, t,
   onHide: (v: boolean) => void; onRefresh: () => void; onClose: () => void;
 }): JSX.Element {
   const panel = useRef<HTMLDivElement>(null);
+  // The caller hands us a new onClose on every rail render, and the rail re-renders
+  // whenever a theme or palette lands. Reading it through a ref lets the effect
+  // below run once: otherwise it re-ran and pulled focus back to the sheet in the
+  // middle of an arrow walk.
+  const close = useRef(onClose);
+  close.current = onClose;
 
   // Esc closes; Tab stays inside the sheet. The trigger gets focus back from the
   // caller once this unmounts.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); close.current(); return; }
       if (e.key !== 'Tab' || !panel.current) return;
-      const items = panel.current.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),label');
+      const items = [...panel.current.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled])')];
       if (!items.length) return;
       const first = items[0], last = items[items.length - 1];
-      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      // Focus starts on the sheet itself; Tab from there enters at the top, and
+      // Shift+Tab at the bottom, instead of slipping out behind the dialog.
+      if (at === -1) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+      if (!e.shiftKey && at === items.length - 1) { e.preventDefault(); first.focus(); }
+      if (e.shiftKey && at === 0) { e.preventDefault(); last.focus(); }
     };
     document.addEventListener('keydown', key);
     panel.current?.focus();
     return () => document.removeEventListener('keydown', key);
-  }, [onClose]);
+  }, []);
 
   return (
     <div class="backdrop" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -57,23 +68,19 @@ export function SettingsDialog({ lang, theme, accent, hide, data, refreshing, t,
             <h3>{t('appearance')}</h3>
             <div class="set-row">
               <span class="set-l">{t('theme')}</span>
-              <div class="card-seg" role="group" aria-label={t('theme')}>
-                {THEMES.map((th) => (
-                  <button key={th} type="button" class="set-glyph" aria-pressed={theme === th} onClick={() => onTheme(th)}>
-                    <ThemeGlyph theme={th} /><span>{t(THEME_KEY[th])}</span>
-                  </button>
-                ))}
-              </div>
+              <Seg label={t('theme')} value={theme} onPick={onTheme}
+                items={THEMES.map((th) => ({
+                  key: th, class: 'set-glyph',
+                  label: <><ThemeGlyph theme={th} /><span>{t(THEME_KEY[th])}</span></>,
+                }))} />
             </div>
             <div class="set-row">
               <span class="set-l">{t('palette')}</span>
-              <div class="card-seg set-pal" role="group" aria-label={t('palette')}>
-                {ACCENTS.map((a) => (
-                  <button key={a} type="button" aria-pressed={accent === a} onClick={() => onAccent(a)}>
-                    <span class="pal-sw" data-sw={a} aria-hidden="true" /><span>{ACCENT_NAMES[a]}</span>
-                  </button>
-                ))}
-              </div>
+              <Seg label={t('palette')} class="set-pal" value={accent} onPick={onAccent}
+                items={ACCENTS.map((a) => ({
+                  key: a,
+                  label: <><span class="pal-sw" data-sw={a} aria-hidden="true" /><span>{ACCENT_NAMES[a]}</span></>,
+                }))} />
             </div>
           </section>
 
@@ -81,11 +88,8 @@ export function SettingsDialog({ lang, theme, accent, hide, data, refreshing, t,
             <h3>{t('language')}</h3>
             <div class="set-row">
               <span class="set-l">{t('language')}</span>
-              <div class="card-seg" role="group" aria-label={t('language')}>
-                {LANGS.map((l) => (
-                  <button key={l.lang} type="button" aria-pressed={lang === l.lang} onClick={() => onLang(l.lang)}>{l.name}</button>
-                ))}
-              </div>
+              <Seg label={t('language')} value={lang} onPick={onLang}
+                items={LANGS.map((l) => ({ key: l.lang, label: l.name }))} />
             </div>
           </section>
 

@@ -4,6 +4,7 @@ import type { Lang } from '../../i18n';
 import type { Review } from '../../api';
 import type { Theme } from '../../lib/theme';
 import type { Accent } from '../../lib/accent';
+import { listTarget } from '../../lib/roving';
 import { SettingsDialog } from './SettingsDialog';
 
 export function Sidebar({ org, login, years, year, data, lang, theme, accent, hide, t, onOrg, onYear, onLang, onTheme, onAccent, onHide, onRefresh, refreshing }: {
@@ -16,6 +17,9 @@ export function Sidebar({ org, login, years, year, data, lang, theme, accent, hi
 }): JSX.Element {
   const list = [...years].sort((a, b) => b - a);
   const at = Math.max(0, list.indexOf(year));
+  // If the year in force is not one of this account's years (a hand-typed URL),
+  // the first row carries the tab stop so the list never becomes unreachable.
+  const tabYear = list.includes(year) ? year : list[0];
   const [settings, setSettings] = useState(false);
   const setBtn = useRef<HTMLButtonElement>(null);
 
@@ -46,8 +50,18 @@ export function Sidebar({ org, login, years, year, data, lang, theme, accent, hi
             {/* The year in force rides inside the block, so the numeral and its ink
                 never separate mid-slide. */}
             <span class="ymark" style={{ '--i': String(at) }} aria-hidden="true">{year}</span>
-            {list.map((y) => (
+            {list.map((y, i) => (
               <button key={y} class={y === year ? 'on' : ''} aria-current={y === year ? 'true' : undefined}
+                tabIndex={y === tabYear ? 0 : -1}
+                onKeyDown={(e) => {
+                  // Arrows walk the index without reading a year each step; Enter
+                  // or Space picks one, like any other button.
+                  const next = listTarget(list.length, i, e.key, 'y');
+                  if (next == null) return;
+                  e.preventDefault();
+                  const rows = e.currentTarget.parentElement?.querySelectorAll('button');
+                  (rows?.[next] as HTMLElement | undefined)?.focus();
+                }}
                 onClick={() => onYear(y)}>{y}</button>
             ))}
           </div>
