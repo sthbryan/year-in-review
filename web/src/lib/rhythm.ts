@@ -1,12 +1,17 @@
-// Streaks and the shape of a week, straight out of the day map the payload
-// already carries. No new query, no new field: dayCommits is enough.
+// Streaks and the shape of a week, straight out of the data the payload
+// already carries. No new query, no new field: the day map and the PR dates
+// are enough.
+import type { Review } from '../api';
+import { yearPRs } from './aggregate';
+
 const DAY = 864e5;
 
 export interface Streak { days: number; from: string; to: string }
 
 export interface Rhythm {
-  /** the longest run of consecutive days with at least one commit */
+  /** the longest run of consecutive days with activity */
   longest: Streak | null;
+  /** days with at least one commit or one pull request opened */
   activeDays: number;
   /** commits per ISO weekday, Monday first */
   byWeekday: number[];
@@ -29,11 +34,33 @@ const key = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 /** Monday-first weekday, 0..6, from a YYYY-MM-DD key. */
 const weekday = (day: string) => (new Date(at(day)).getUTCDay() + 6) % 7;
 
-export function rhythm(dayCommits: Record<string, number> | null | undefined, year: number): Rhythm {
+/**
+ * The one definition of an active day: a day with at least one commit or at
+ * least one pull request opened. The heatmap, the share card and the rhythm
+ * all read this map, so a day cannot be coloured in one and empty in another.
+ * The value is the day's activity, used only to grade the heat.
+ */
+export function activityByDay(rv: Review, year: number): Record<string, number> {
+  const out: Record<string, number> = {};
   const prefix = `${year}-`;
-  const days = Object.entries(dayCommits ?? {})
-    .filter(([day, n]) => n > 0 && day.startsWith(prefix))
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const [day, n] of Object.entries(rv.dayCommits ?? {})) {
+    if (n > 0 && day.startsWith(prefix)) out[day] = (out[day] || 0) + n;
+  }
+  for (const p of yearPRs(rv, year)) {
+    const day = p.createdAt.slice(0, 10);
+    out[day] = (out[day] || 0) + 1;
+  }
+  return out;
+}
+
+export function rhythm(rv: Review, year: number): Rhythm {
+  const prefix = `${year}-`;
+  const commits: Record<string, number> = {};
+  for (const [day, n] of Object.entries(rv.dayCommits ?? {})) {
+    if (n > 0 && day.startsWith(prefix)) commits[day] = n;
+  }
+
+  const days = Object.entries(activityByDay(rv, year)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
   const byWeekday = [0, 0, 0, 0, 0, 0, 0];
   const byMonth = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -41,7 +68,8 @@ export function rhythm(dayCommits: Record<string, number> | null | undefined, ye
   let run = 0;
 
   for (let i = 0; i < days.length; i++) {
-    const [day, n] = days[i];
+    const [day] = days[i];
+    const n = commits[day] || 0;
     byWeekday[weekday(day)] += n;
     byMonth[+day.slice(5, 7) - 1] += n;
     // A streak continues while the next day is exactly one midnight away.

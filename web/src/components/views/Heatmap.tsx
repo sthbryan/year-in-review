@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import type { Review } from '../../api';
 import { yearPRs } from '../../lib/aggregate';
 import { dayLabel, fmt } from '../../lib/format';
+import { activityByDay } from '../../lib/rhythm';
 import type { Lang } from '../../i18n';
 
 const LEVELS = [0, 1, 2, 3, 4];
@@ -17,8 +18,8 @@ export function Heatmap({ data, year, lang, t }: {
     (byDay[k] ||= []).push(p.title);
   }
   const dc = data.dayCommits || {};
-  const totals: Record<string, number> = {};
-  for (const k of new Set([...Object.keys(prsDay), ...Object.keys(dc)])) totals[k] = (prsDay[k] || 0) + (dc[k] || 0);
+  // The same map the rhythm and the share card read: commits and the PRs opened.
+  const totals = activityByDay(data, year);
   const max = Math.max(1, ...Object.values(totals));
   const start = new Date(Date.UTC(year, 0, 1));
   start.setUTCDate(1 - start.getUTCDay());

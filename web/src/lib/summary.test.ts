@@ -71,13 +71,23 @@ describe('summary', () => {
   it('states the rhythm facts the page shows', () => {
     expect(md).toContain('## Rhythm');
     expect(md).toContain('- **Longest streak** — 1 day: Jan 5 → Jan 5');
-    expect(md).toContain('- **Active days** — 1, 0% of the year');
+    // The March PR is a day of its own, with no commit of its own.
+    expect(md).toContain('- **Active days** — 2, 1% of the year');
     expect(md).toContain('- **Busiest weekday** — Sun, 4 commits');
+  });
+
+  it('counts a PR-only day as active, without inventing a weekday', () => {
+    const prsOnly: Review = { ...rv, dayCommits: {}, prs: [rv.prs[1]] };
+    const out = summary(prsOnly, 2025, 'en', t);
+    expect(out).toContain('- **Longest streak** — 1 day: Mar 1 → Mar 1');
+    expect(out).toContain('- **Active days** — 1, 0% of the year');
+    expect(out).not.toContain('Busiest weekday');
   });
 
   it('counts a run of consecutive days as one streak', () => {
     const busy: Review = {
       ...rv,
+      prs: [],
       dayCommits: { '2025-01-01': 3, '2025-01-02': 1, '2025-01-03': 1 },
     };
     const out = summary(busy, 2025, 'en', t);
@@ -86,8 +96,8 @@ describe('summary', () => {
     expect(out).toContain('- **Busiest weekday** — Wed, 3 commits');
   });
 
-  it('drops the rhythm section when the year has no commits', () => {
-    expect(summary({ ...rv, dayCommits: {} }, 2025, 'en', t)).not.toContain('## Rhythm');
+  it('drops the rhythm section when the year has no activity', () => {
+    expect(summary({ ...rv, dayCommits: {}, prs: [] }, 2025, 'en', t)).not.toContain('## Rhythm');
   });
 
   it('closes with where it came from', () => {

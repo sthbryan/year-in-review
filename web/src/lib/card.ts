@@ -5,6 +5,7 @@ import type { Lang } from '../i18n';
 import { agg, monthPRs, monthTotals, projects, yearPRs, yearTotals } from './aggregate';
 import { big, fmt, mName, shortDate } from './format';
 import { repoLabel } from './privacy';
+import { activityByDay } from './rhythm';
 
 type T = (k: string, v?: Record<string, string>) => string;
 
@@ -31,16 +32,9 @@ export function cardFilename(rv: Review, year: number): string {
   return `yir-${year}-${slug(name) || 'year'}.png`;
 }
 
-/** Same buckets as the on-page heatmap, so the card and the report agree. */
+/** The on-page activity map, so the card and the report agree by construction. */
 function weeks(rv: Review, year: number): number[][] {
-  const dc = rv.dayCommits || {};
-  const prsDay: Record<string, number> = {};
-  for (const p of yearPRs(rv, year)) {
-    const k = p.createdAt.slice(0, 10);
-    prsDay[k] = (prsDay[k] || 0) + 1;
-  }
-  const totals: Record<string, number> = {};
-  for (const k of new Set([...Object.keys(prsDay), ...Object.keys(dc)])) totals[k] = (prsDay[k] || 0) + (dc[k] || 0);
+  const totals = activityByDay(rv, year);
   const max = Math.max(1, ...Object.values(totals));
   const start = new Date(Date.UTC(year, 0, 1));
   start.setUTCDate(1 - start.getUTCDay());

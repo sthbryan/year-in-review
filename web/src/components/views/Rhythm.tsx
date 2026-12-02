@@ -13,8 +13,11 @@ export function Rhythm({ data, year, lang, t }: {
   data: Review; year: number; lang: Lang;
   t: (k: string, v?: Record<string, string>) => string;
 }): JSX.Element | null {
-  const r = rhythm(data.dayCommits, year);
+  const r = rhythm(data, year);
   if (!r.activeDays || !r.longest) return null;
+  // The weekday ledger is about commits; with none in the year there is no
+  // weekday to crown, even when PRs keep the streak alive.
+  const commits = r.byMonth.reduce((s, n) => s + n, 0);
   const span = (n: number) => t(n === 1 ? 'streakOne' : 'streakDays', { n: fmt(n, lang) });
   const buckets = r.byWeekday.map((n, i) => ({
     label: t(`wd${i}`),
@@ -39,8 +42,8 @@ export function Rhythm({ data, year, lang, t }: {
         </div>
         <div class="rh-fact">
           <span class="k">{t('busiestWeekday')}</span>
-          <span class="t">{t(`wd${r.busiest}`)}</span>
-          <span class="s">{t('weekdaySub', { n: fmt(r.byWeekday[r.busiest], lang) })}</span>
+          <span class="t">{commits ? t(`wd${r.busiest}`) : '—'}</span>
+          <span class="s">{commits ? t('weekdaySub', { n: fmt(r.byWeekday[r.busiest], lang) }) : ''}</span>
         </div>
         <div class="rh-fact">
           <span class="k">{t('longestGap')}</span>
