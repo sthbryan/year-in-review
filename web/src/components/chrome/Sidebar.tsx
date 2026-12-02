@@ -6,6 +6,7 @@ import type { Review } from '../../api';
 import type { Theme } from '../../lib/theme';
 import type { Accent } from '../../lib/accent';
 import { listTarget } from '../../lib/roving';
+import { useScrollX } from '../../app/useScrollX';
 import { SettingsDialog } from './SettingsDialog';
 
 export function Sidebar({ org, login, years, year, data, lang, theme, accent, hide, t, onOrg, onYear, onLang, onTheme, onAccent, onHide, onRefresh, refreshing }: {
@@ -23,6 +24,9 @@ export function Sidebar({ org, login, years, year, data, lang, theme, accent, hi
   const tabYear = list.includes(year) ? year : list[0];
   const [settings, setSettings] = useState(false);
   const setBtn = useRef<HTMLButtonElement>(null);
+  // The narrow rail turns the years into a strip: the arrow says there are
+  // more years to the right, and leaves once the strip reaches its end.
+  const [yearsRef, yearsMore] = useScrollX<HTMLDivElement>();
 
   return (
     <>
@@ -47,7 +51,7 @@ export function Sidebar({ org, login, years, year, data, lang, theme, accent, hi
         {/* Years as a ledger index: one column, the year in force carrying the ink. */}
         <nav class="years" aria-label={t('years')}>
           <p class="sb-lab">{t('years')}<span aria-hidden="true">{list.length}</span></p>
-          <div class="year-list">
+          <div class="year-list" ref={yearsRef}>
             {/* The year in force rides inside the block, so the numeral and its ink
                 never separate mid-slide. */}
             <span class="ymark" style={{ '--i': String(at) }} aria-hidden="true">{year}</span>
@@ -66,6 +70,11 @@ export function Sidebar({ org, login, years, year, data, lang, theme, accent, hi
                 onClick={() => onYear(y)}>{y}</button>
             ))}
           </div>
+          {yearsMore ? (
+            <span class="year-fade" aria-hidden="true">
+              <ChevronRight size={14} strokeWidth={1.8} />
+            </span>
+          ) : null}
         </nav>
 
         {/* One door for the four choices that used to sit here as a switch, two

@@ -1,5 +1,7 @@
 import type { JSX } from 'preact';
+import { ChevronRight } from 'lucide-preact';
 import type { Review } from '../../api';
+import { useScrollX } from '../../app/useScrollX';
 import { yearPRs } from '../../lib/aggregate';
 import { dayLabel, fmt } from '../../lib/format';
 import { activityByDay } from '../../lib/rhythm';
@@ -23,6 +25,9 @@ export function Heatmap({ data, year, lang, t }: {
   const max = Math.max(1, ...Object.values(totals));
   const start = new Date(Date.UTC(year, 0, 1));
   start.setUTCDate(1 - start.getUTCDay());
+  // The year needs 53 columns and a phone does not: the arrow marks the side
+  // where the weeks continue, and goes once the grid reaches December.
+  const [wrapRef, more] = useScrollX<HTMLDivElement>();
   const cells: JSX.Element[] = [];
   for (let w = 0; w < 53; w++) for (let d = 0; d < 7; d++) {
     const dt = new Date(start.getTime() + (w * 7 + d) * 864e5);
@@ -35,7 +40,10 @@ export function Heatmap({ data, year, lang, t }: {
   }
   return (
     <div>
-      <div class="heat-wrap"><div class="heat" role="img" aria-label={t('dayHeat')}>{cells}</div></div>
+      <div class="heat-scroll">
+        <div class="heat-wrap" ref={wrapRef}><div class="heat" role="img" aria-label={t('dayHeat')}>{cells}</div></div>
+        {more ? <span class="heat-fade" aria-hidden="true"><ChevronRight size={14} strokeWidth={1.8} /></span> : null}
+      </div>
       <div class="heat-legend">{t('heatLess')} {LEVELS.map((l) => <i key={l} data-l={l}></i>)} {t('heatMore')} · {t('heatMax', { n: fmt(max, lang) })}</div>
     </div>
   );

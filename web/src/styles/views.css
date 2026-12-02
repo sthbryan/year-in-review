@@ -55,6 +55,12 @@ main section{margin-top:52px}
 .heat i[data-tip]:hover,.heat i[data-tip]:focus-visible{outline:2px solid var(--text);outline-offset:-2px;border-radius:3px}
 .heat i.blank{background:transparent;pointer-events:none}
 .heat-wrap{overflow-x:auto;padding-bottom:4px}
+/* The year is 53 weeks wide. On a phone it scrolls, and the card's edge keeps
+   a fade and an arrow while there are weeks to the right, so the cut week
+   reads as "more" and not as the end of December. */
+.heat-scroll{position:relative}
+.heat-fade{position:absolute;inset-block:0 4px;right:0;width:38px;display:flex;align-items:center;justify-content:flex-end;
+  pointer-events:none;color:var(--ink2);background:linear-gradient(to right,transparent,var(--surface) 58%)}
 .heat-legend{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-top:14px;flex-wrap:wrap}
 .heat-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
 
