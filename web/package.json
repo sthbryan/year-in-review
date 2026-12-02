@@ -12,6 +12,7 @@
     "lint": "oxlint src"
   },
   "dependencies": {
+    "lucide-preact": "^1.85.0",
     "preact": "^10.26.0",
     "wouter": "3"
   },

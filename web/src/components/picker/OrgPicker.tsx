@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
+import { ArrowLeft, Search } from 'lucide-preact';
 import { choices } from '../../lib/pick';
 import { DitherVeil } from '../art/DitherVeil';
 import type { Lang } from '../../i18n';
@@ -8,25 +9,6 @@ type T = (k: string, v?: Record<string, string>) => string;
 
 const avatarURL = (name: string) => `https://github.com/${encodeURIComponent(name)}.png?size=96`;
 
-/** Back arrow: same 16px box and stroke as every other icon in the chrome. */
-function BackIcon(): JSX.Element {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M13 8H3.5M7 3.5 2.5 8 7 12.5" stroke="currentColor" stroke-width="1.5"
-        stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  );
-}
-
-/** Search glyph, drawn at the same 16px / 1.5 stroke as the rest of the chrome. */
-function SearchIcon(): JSX.Element {
-  return (
-    <svg class="pick-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="7" cy="7" r="4.25" stroke="currentColor" stroke-width="1.5" />
-      <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-    </svg>
-  );
-}
 
 /**
  * The app's cover: an index card of accounts over a dithered ground. Rows keep
@@ -77,13 +59,13 @@ export function OrgPicker({ login, orgs, orgsError, lang, t, onPick, onCancel }:
           </div>
           {onCancel ? (
             <button class="pick-back" type="button" onClick={onCancel}>
-              <BackIcon />{t('pickBack')}
+              <ArrowLeft size={12} strokeWidth={1.6} aria-hidden="true" />{t('pickBack')}
             </button>
           ) : null}
         </header>
 
         <div class="pick-search">
-          <SearchIcon />
+          <Search class="pick-ico" size={16} strokeWidth={1.5} aria-hidden="true" />
           <label class="visually-hidden" for="orgq">{t('pickSearch')}</label>
           <input id="orgq" ref={input} type="search" value={q} placeholder={t('pickSearch')}
             autocomplete="off" spellcheck={false} onInput={(e) => setQ((e.target as HTMLInputElement).value)}

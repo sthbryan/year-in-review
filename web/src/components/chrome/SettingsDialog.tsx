@@ -8,6 +8,7 @@ import { ACCENTS, ACCENT_NAMES, type Accent } from '../../lib/accent';
 import { readAt } from '../../lib/format';
 import { ThemeGlyph } from './ThemeGlyph';
 import { Seg } from './Seg';
+import { RefreshCw, X } from 'lucide-preact';
 
 const LANGS: { lang: Lang; name: string }[] = [{ lang: 'en', name: 'English' }, { lang: 'es', name: 'Español' }];
 // "Auto" is the label; the stored value is still "system".
@@ -60,7 +61,7 @@ export function SettingsDialog({ lang, theme, accent, hide, data, refreshing, t,
         <div class="set-head">
           <h2 id="set-title">{t('settings')}</h2>
           <button class="set-x" type="button" onClick={onClose} aria-label={t('close')}>
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.2 4.2 7.6 7.6M11.8 4.2l-7.6 7.6" /></svg>
+            <X size={14} strokeWidth={1.6} aria-hidden="true" />
           </button>
         </div>
         <div class="set-body">
@@ -107,7 +108,7 @@ export function SettingsDialog({ lang, theme, accent, hide, data, refreshing, t,
             <div class="set-row">
               <span class="fetched">{data ? <><span>{data.cached ? t('fetchedCache') : t('fetchedNow')}</span>{readAt(data.fetchedAt, lang)}</> : '—'}</span>
               <button class={`refresh ${refreshing ? 'busy' : ''}`} disabled={refreshing} onClick={onRefresh}>
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M13.4 8a5.4 5.4 0 1 1-1.58-3.82" /><path d="M13.6 1.9v3.1h-3.1" /></svg>
+                <RefreshCw size={14} strokeWidth={1.4} aria-hidden="true" />
                 {refreshing ? t('refreshing') : t('refresh')}
               </button>
             </div>

@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { ArrowUp } from 'lucide-preact';
 import { prefersReducedMotion } from '../../lib/viewTransition';
 
 type T = (k: string, v?: Record<string, string>) => string;
@@ -37,7 +38,7 @@ export function Footer({ org, t }: { org: string; t: T }): JSX.Element {
         <p>{t('footSig')}</p>
         <button class="foot-top" onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}>
           {t('footTop')}
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5V3.5M4 7.5 8 3.5l4 4" /></svg>
+          <ArrowUp size={13} strokeWidth={1.6} aria-hidden="true" />
         </button>
       </div>
     </footer>

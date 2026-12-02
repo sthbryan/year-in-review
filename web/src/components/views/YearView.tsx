@@ -1,5 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
+import { Download } from 'lucide-preact';
 import type { Review } from '../../api';
 import { agg, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, STATUS_KEY, weekLabel, weekPRs, yearPRs, yearTotals } from '../../lib/aggregate';
 import { big, fmt, mName, pct } from '../../lib/format';
@@ -76,10 +77,7 @@ export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
         {pending ? null : (
           <div class="hero-act rise" style={{ '--d': '180ms' }}>
             <button class="dl" type="button" ref={cardBtn} onClick={() => setCard(cardModel(data, year, lang, t))}>
-              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none"
-                stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 2.5v6.5M5.2 6.4 8 9.2l2.8-2.8M2.5 13.2h11" />
-              </svg>
+              <Download size={12} strokeWidth={1.4} aria-hidden="true" />
               {t('shareCard')}
             </button>
             <SummaryButton text={summary(data, year, lang, t)} filename={summaryFilename(data, year)}

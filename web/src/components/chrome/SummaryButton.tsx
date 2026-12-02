@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { Download } from 'lucide-preact';
 
 /** Writes the Markdown summary to a file. The only thing this app exports. */
 export function SummaryButton({ text, filename, label, quiet }: {
@@ -18,10 +19,7 @@ export function SummaryButton({ text, filename, label, quiet }: {
   };
   return (
     <button class={`dl${quiet ? ' quiet' : ''}`} type="button" onClick={save}>
-      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none"
-        stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 2.5v6.5M5.2 6.4 8 9.2l2.8-2.8M2.5 13.2h11" />
-      </svg>
+      <Download size={12} strokeWidth={1.4} aria-hidden="true" />
       {label}
     </button>
   );

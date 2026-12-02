@@ -105,9 +105,12 @@ a blur — the page has no drop shadows except the tooltip and hover lifts.
 - **Sidebar:** the report's cover. The account is a card with the name set in
   the large mono and a chevron for changing it; the years are a ledger index
   where the year in force is an ink block that *slides* between rows (38px
-  pitch); the colophon holds two menus — language (each named in its own tongue)
-  and theme (screen, sun, moon) — plus the read stamp and refresh. Menus open
-  upward as the only floating surface in the rail.
+  pitch); the colophon is one Settings door. Light, palette, language, private
+  names and the read stamp live in the sheet behind it.
+- **Icons:** UI glyphs come from Lucide (`lucide-preact`), on its 24px grid at
+  12–16px and 1.4–1.6 stroke, so they carry the same weight as the mono labels.
+  The brand mark (four squares on an accent tile) is the one icon drawn here;
+  chart marks are data, not icons, and stay hand-made SVG.
 - **Stats:** one surface divided by hairlines, not six floating cards.
 - **Tables:** sticky header, hairline rows, hover tint `#faf9f7`.
 - **Footer:** the report's colophon, and a real `<footer>`: the mark, then a

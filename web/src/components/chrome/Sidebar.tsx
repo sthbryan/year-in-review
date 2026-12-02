@@ -1,4 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
+import { ChevronRight, Settings as Cog } from 'lucide-preact';
 import type { JSX } from 'preact';
 import type { Lang } from '../../i18n';
 import type { Review } from '../../api';
@@ -37,7 +38,7 @@ export function Sidebar({ org, login, years, year, data, lang, theme, accent, hi
             <span class="os-l">{t('orgLabel')}</span>
             <span class="os-v">{org}</span>
             <span class="os-x">{t('change')}
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 3.6 10.6 8l-4.4 4.4" /></svg>
+              <ChevronRight size={13} strokeWidth={1.6} aria-hidden="true" />
             </span>
           </button>
           <p class="sb-user"><span>{t('userLabel')}</span><b>{login}</b></p>
@@ -72,10 +73,7 @@ export function Sidebar({ org, login, years, year, data, lang, theme, accent, hi
         <div class="side-foot">
           <button class="set-btn" ref={setBtn} aria-haspopup="dialog" aria-expanded={settings}
             onClick={() => setSettings(true)}>
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="8" cy="8" r="2.2" />
-              <path d="M8 1.4h.9l.3 1.9 1.3.7 1.7-.9.7.8-.8 1.7.3 1.5 1.6 1v1l-1.6 1-.3 1.5.8 1.7-.7.8-1.7-.9-1.3.7-.3 1.9H8l-.3-1.9-1.3-.7-1.7.9-.7-.8.8-1.7-.3-1.5-1.6-1v-1l1.6-1 .3-1.5-.8-1.7.7-.8 1.7.9 1.3-.7.3-1.9Z" />
-            </svg>
+            <Cog size={15} strokeWidth={1.4} aria-hidden="true" />
             <span>{t('settings')}</span>
           </button>
         </div>
