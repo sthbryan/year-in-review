@@ -68,6 +68,28 @@ describe('summary', () => {
     expect(md).toContain('| acme/web | 1 | 3 | +5 | −1 |');
   });
 
+  it('states the rhythm facts the page shows', () => {
+    expect(md).toContain('## Rhythm');
+    expect(md).toContain('- **Longest streak** — 1 day: Jan 5 → Jan 5');
+    expect(md).toContain('- **Active days** — 1, 0% of the year');
+    expect(md).toContain('- **Busiest weekday** — Sun, 4 commits');
+  });
+
+  it('counts a run of consecutive days as one streak', () => {
+    const busy: Review = {
+      ...rv,
+      dayCommits: { '2025-01-01': 3, '2025-01-02': 1, '2025-01-03': 1 },
+    };
+    const out = summary(busy, 2025, 'en', t);
+    expect(out).toContain('- **Longest streak** — 3 days: Jan 1 → Jan 3');
+    expect(out).toContain('- **Active days** — 3, 1% of the year');
+    expect(out).toContain('- **Busiest weekday** — Wed, 3 commits');
+  });
+
+  it('drops the rhythm section when the year has no commits', () => {
+    expect(summary({ ...rv, dayCommits: {} }, 2025, 'en', t)).not.toContain('## Rhythm');
+  });
+
   it('closes with where it came from', () => {
     expect(md.trimEnd().endsWith('_Year in Review · acme · Dec 31_')).toBe(true);
   });

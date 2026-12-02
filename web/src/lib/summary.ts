@@ -3,8 +3,9 @@
 import type { Review } from '../api';
 import type { Lang } from '../i18n';
 import { agg, monthPRs, monthTotals, projects, yearPRs, yearTotals } from './aggregate';
-import { big, fmt, mName, shortDate } from './format';
+import { big, fmt, mName, pct, shortDate } from './format';
 import { repoLabel } from './privacy';
+import { rhythm } from './rhythm';
 
 type T = (k: string, v?: Record<string, string>) => string;
 
@@ -34,6 +35,7 @@ export function summary(rv: Review, year: number, lang: Lang, t: T): string {
     (b, p) => ((p.additions + p.deletions) > (b ? b.additions + b.deletions : -1) ? p : b),
     null as (typeof prs)[number] | null,
   );
+  const r = rhythm(rv.dayCommits, year);
   const out: string[] = [];
 
   out.push(`# ${year} — @${rv.login} · ${rv.org}`, '');
@@ -80,6 +82,20 @@ export function summary(rv: Review, year: number, lang: Lang, t: T): string {
       out.push(`| ${cell(name(x.repo, x.private, t))} | ${fmt(x.prs, lang)} | ${fmt(x.commits, lang)} | `
         + `${x.add ? '+' + big(x.add, lang) : '0'} | ${x.del ? '−' + big(x.del, lang) : '0'} |`);
     }
+    out.push('');
+  }
+
+  // The file carries the same three facts the Rhythm section prints, from the
+  // same pass over dayCommits, so the two can never disagree.
+  if (r.longest && r.activeDays) {
+    const span = t(r.longest.days === 1 ? 'streakOne' : 'streakDays', { n: fmt(r.longest.days, lang) });
+    out.push(`## ${t('rhythm')}`, '');
+    out.push(`- **${t('longestStreak')}** — ${span}: `
+      + `${shortDate(r.longest.from, lang)} → ${shortDate(r.longest.to, lang)}`);
+    out.push(`- **${t('activeDays')}** — ${fmt(r.activeDays, lang)}, `
+      + `${t('activeSub', { n: pct(r.activeDays / r.yearDays) })}`);
+    out.push(`- **${t('busiestWeekday')}** — ${t(`wd${r.busiest}`)}, `
+      + `${t('weekdaySub', { n: fmt(r.byWeekday[r.busiest], lang) })}`);
     out.push('');
   }
 
