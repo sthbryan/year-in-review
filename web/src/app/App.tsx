@@ -20,10 +20,7 @@ import { useTheme } from './useTheme';
 import { useAccent } from './useAccent';
 
 // wouter owns the hash: everything below navigates through the same helper, so
-// a click in the sidebar, the crumbs or a chart changes the route at once. A
-// view transition here used to hold the update while Chrome snapshotted the
-// page, which left the old screen up for seconds: the route is the truth and it
-// applies on the click, not after a snapshot.
+// a click in the sidebar, the crumbs or a chart changes the route at once.
 const go = (path: string) => navigateHash('/' + path.replace(/^\/+/, ''));
 
 const saveOrg = (org: string | null) => {
@@ -84,8 +81,6 @@ export function App(): JSX.Element {
   const pick = (next: string) => {
     saveOrg(next);
     reset();
-    setRepo(null);
-    setFilter('all');
     setOrg(next);
     setPicking(false);
     navigate('/' + route.year);

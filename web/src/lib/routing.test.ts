@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePath, pathFor } from './routing';
+import { parsePath } from './routing';
 
 describe('parsePath', () => {
   it('reads a year', () => {
@@ -24,17 +24,3 @@ describe('parsePath', () => {
   });
 });
 
-describe('pathFor', () => {
-  it('builds every level from 0-based values', () => {
-    expect(pathFor(2026)).toBe('/2026');
-    expect(pathFor(2026, 3)).toBe('/2026/4');
-    expect(pathFor(2026, 3, 1)).toBe('/2026/4/2');
-  });
-
-  it('round-trips through parsePath', () => {
-    for (const p of ['/2026', '/2026/4', '/2026/4/2']) {
-      const r = parsePath(p);
-      expect(pathFor(r.year, r.month, r.week)).toBe(p);
-    }
-  });
-});

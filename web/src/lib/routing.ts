@@ -11,8 +11,3 @@ export function parsePath(path: string, thisYear = new Date().getFullYear()): Ro
 }
 
 // Human-facing months and weeks are 1-based; the route keeps them 0-based.
-export function pathFor(year: number, month: number | null = null, week: number | null = null): string {
-  if (month == null) return `/${year}`;
-  if (week == null) return `/${year}/${month + 1}`;
-  return `/${year}/${month + 1}/${week + 1}`;
-}

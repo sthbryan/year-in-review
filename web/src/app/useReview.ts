@@ -24,10 +24,7 @@ export function useReview(org: string | null, year: number) {
     setStartedAt(Date.now());
     setPartial(null);
     const onProgress = (p: Progress) => { if (my === reqId.current) setProgress(p); };
-    const onPartial = (rv: Review) => {
-      if (my !== reqId.current) return;
-      setPartial(rv);
-    };
+    const onPartial = (rv: Review) => { if (my === reqId.current) setPartial(rv); };
     try {
       let j: Review;
       try {
