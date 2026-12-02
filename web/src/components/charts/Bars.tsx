@@ -3,6 +3,7 @@ import type { JSX } from 'preact';
 import { fmt } from '../../lib/format';
 import type { Bucket, Seg } from './types';
 import { axis, DotField, DitherFill, GRID, INK, MUTED, MONO, PeakMark } from './marks';
+import { useWidth } from './useWidth';
 
 export function Bars({ buckets, segs, t, label, fill = 0.6, maxBar = 44, dither = {}, id, values = 'all', w = 600, h = 260 }: {
   buckets: Bucket[]; segs: Seg[]; t: (k: string, v?: Record<string, string>) => string;
@@ -16,14 +17,15 @@ export function Bars({ buckets, segs, t, label, fill = 0.6, maxBar = 44, dither 
 }): JSX.Element {
   const pat = (k: string) => `dither-${id}-${k}`;
   const fillOf = (s: Seg) => (dither[s.key] != null && dither[s.key] < 1 ? `url(#${pat(s.key)})` : s.color);
-  const W = w, H = h, pl = 34, pr = 6, pt = values === 'peak' ? 32 : 24, pb = 28;
+  const [ref, W] = useWidth(w);
+  const H = h, pl = 34, pr = 6, pt = values === 'peak' ? 32 : 24, pb = 28;
   const iw = W - pl - pr, ih = H - pt - pb;
   const totals = buckets.map((b) => segs.reduce((s, g) => s + (b.vals[g.key] || 0), 0));
   const peakAt = totals.indexOf(Math.max(...totals));
   const { marks, top } = axis(Math.max(1, ...totals));
   const slot = iw / buckets.length, bw = Math.min(slot * fill, maxBar);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       <defs>
         <DotField id={`dots-${id}`} />
         {segs.filter((s) => dither[s.key] != null && dither[s.key] < 1)

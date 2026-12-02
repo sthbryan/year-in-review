@@ -6,6 +6,7 @@
 import type { JSX } from 'preact';
 import { fmt } from '../../lib/format';
 import { INK, MONO, MUTED } from './marks';
+import { useWidth } from './useWidth';
 
 export function Pace({ values, t, lang, label, w = 520, h = 236 }: {
   /** commits per month, January first */
@@ -14,7 +15,8 @@ export function Pace({ values, t, lang, label, w = 520, h = 236 }: {
   lang: 'en' | 'es'; label: string;
   w?: number; h?: number;
 }): JSX.Element {
-  const W = w, H = h, pl = 10, pr = 12, pt = 30, pb = 20;
+  const [ref, W] = useWidth(w);
+  const H = h, pl = 10, pr = 12, pt = 30, pb = 20;
   const iw = W - pl - pr, ih = H - pt - pb;
   const total = values.reduce((s, v) => s + v, 0);
   const max = Math.max(1, total);
@@ -29,7 +31,7 @@ export function Pace({ values, t, lang, label, w = 520, h = 236 }: {
   const evenAt = (f: number) => pt + ih - f * ih;
   const last = pts[pts.length - 1];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       <line x1={pl} x2={W - pr} y1={pt + ih} y2={pt + ih} stroke={INK} stroke-width="1" stroke-opacity=".45" />
       <path d={area} fill="var(--chart)" fill-opacity=".09" />
       {/* The even year: same total, spread flat. */}

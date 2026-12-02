@@ -2,20 +2,22 @@
 import type { JSX } from 'preact';
 import { fmt, fmtK } from '../../lib/format';
 import { axis, DotField, DitherFill, GRID, INK, MUTED, MONO } from './marks';
+import { useWidth } from './useWidth';
 
 export function Diverging({ buckets, t, label, id, w = 600, h = 260 }: {
   buckets: { label: string; go?: string; add: number; del: number; tip?: string }[];
   t: (k: string, v?: Record<string, string>) => string; label: string; id: string;
   w?: number; h?: number;
 }): JSX.Element {
-  const W = w, H = h, pl = 42, pr = 6, pt = 12, pb = 28;
+  const [ref, W] = useWidth(w);
+  const H = h, pl = 42, pr = 6, pt = 12, pb = 28;
   const iw = W - pl - pr, ih = H - pt - pb;
   const { top } = axis(Math.max(1, ...buckets.flatMap((b) => [b.add, b.del])));
   const mid = pt + ih / 2, half = ih / 2;
   const slot = iw / buckets.length, bw = Math.min(slot * 0.42, 30);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       <defs>
         <DotField id={`dots-${id}`} />
         <DitherFill id={`dither-${id}-del`} color="var(--negative)" density={0.72} />
