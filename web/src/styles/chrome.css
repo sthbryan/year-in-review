@@ -63,7 +63,7 @@ nav.years button:focus-visible{outline:2px solid var(--chart);outline-offset:2px
 .hide-sw input:checked + .sw-track{background:var(--ink-bg);border-color:var(--ink-bg)}
 .hide-sw input:checked + .sw-track .sw-knob{transform:translateX(12px);background:var(--ink-fg)}
 .hide-sw input:focus-visible + .sw-track{outline:3px solid var(--chart);outline-offset:2px}
-.fetched{font:12px/1.6 var(--mono);color:var(--ink2);padding-left:4px;white-space:nowrap}
+.fetched{font:12px/1.6 var(--mono);color:var(--ink2);white-space:nowrap}
 .fetched span{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .refresh{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);padding:7px 3px 7px 4px;min-block-size:30px;transition:color .15s}
 .refresh svg{width:14px;height:14px;flex:none;transition:transform .45s var(--ease)}
@@ -80,19 +80,29 @@ nav.years button:focus-visible{outline:2px solid var(--chart);outline-offset:2px
   border-radius:14px;box-shadow:var(--shadow-lg),0 0 0 1px var(--border)}
 .set-dlg:focus,.set-dlg:focus-visible{outline:none}
 .set-head{position:sticky;inset-block-start:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
-  gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--rule);background:var(--surface)}
+  gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--rule);background:var(--surface)}
 .set-head h2{font:600 18px/1.2 var(--sans);letter-spacing:-.015em;margin:0}
 .set-x{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
   inline-size:30px;block-size:30px;border-radius:8px;color:var(--muted);transition:background .15s,color .15s}
 .set-x svg{width:14px;height:14px}
 .set-x:hover{background:var(--raised);color:var(--text)}
 .set-x:focus-visible{outline:2px solid var(--chart);outline-offset:2px}
-.set-body{padding:2px 20px 20px}
-.set-grp{padding-top:16px}
-.set-grp+.set-grp{margin-top:16px;border-top:1px solid var(--rule)}
+.set-body{padding:0 22px}
+/* Form sections, not report sections: their spacing comes from the sheet. */
+.set-grp{padding:18px 0}
+.set-grp+.set-grp{border-top:1px solid var(--rule)}
 .set-grp h3{font:11.5px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
-.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+/* Labels share one column so the controls line up, instead of floating at the
+   far edge of the sheet with a hole between them. */
+.set-row{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px 16px}
+.set-row>.card-seg{justify-self:start}
+.set-row+.set-row{margin-top:10px}
+/* The read stamp and its action share the row: they are not a label and a value. */
+.set-row-data{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .set-l{font-size:14.5px;color:var(--text)}
+@media (max-width:480px){
+  .set-row{grid-template-columns:1fr;gap:8px}
+}
 /* The sheet's segmented controls read as words, not as ledger headings. */
 .set-dlg .card-seg button{font:12px/1 var(--mono);letter-spacing:.02em;text-transform:none;padding:8px 11px;
   display:inline-flex;align-items:center;gap:6px}

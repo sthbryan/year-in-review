@@ -105,7 +105,7 @@ export function SettingsDialog({ lang, theme, accent, hide, data, refreshing, t,
 
           <section class="set-grp">
             <h3>{t('data')}</h3>
-            <div class="set-row">
+            <div class="set-row-data">
               <span class="fetched">{data ? <><span>{data.cached ? t('fetchedCache') : t('fetchedNow')}</span>{readAt(data.fetchedAt, lang)}</> : '—'}</span>
               <button class={`refresh ${refreshing ? 'busy' : ''}`} disabled={refreshing} onClick={onRefresh}>
                 <RefreshCw size={14} strokeWidth={1.4} aria-hidden="true" />
