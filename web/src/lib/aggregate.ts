@@ -95,8 +95,8 @@ export function projects(prs: PR[], commitLists: RepoCount[][]): Project[] {
  * the month where it committed the most. Null when nothing can be dated.
  */
 export function busiestMonth(data: Review, year: number, repo: string): number | null {
-  const prs = new Array<number>(12).fill(0);
-  const commits = new Array<number>(12).fill(0);
+  const prs = Array.from({ length: 12 }, () => 0);
+  const commits = Array.from({ length: 12 }, () => 0);
   for (const p of yearPRs(data, year)) {
     if (p.repository.nameWithOwner === repo) prs[monthOf(p)]++;
   }
