@@ -39,35 +39,15 @@ nav.years button.on{color:transparent}
 nav.years button.on:hover{background:none}
 nav.years button:focus-visible{outline:2px solid var(--chart);outline-offset:2px}
 
-/* Colophon: two menus and the read stamp. The year index is the only thing in
-   the rail that should look like a list of choices. */
-.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:16px 0 0;border-top:1px solid var(--rule)}
-.foot-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:4px}
-
-/* A trigger is a quiet text line; the panel is the only floating surface. */
-.menu{position:relative}
-.menu-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
-  font:12px/1 var(--mono);letter-spacing:.05em;color:var(--ink2);padding:7px 9px;border-radius:8px;
-  transition:background .15s,color .15s,box-shadow .15s}
-.menu-btn:hover{background:var(--raised);color:var(--text)}
-.menu-btn[aria-expanded=true]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--border)}
-.menu-btn:focus-visible{outline:2px solid var(--chart);outline-offset:2px}
-.menu-btn svg{width:15px;height:15px;flex:none}
-.menu-btn .chev{width:12px;height:12px;color:var(--muted)}
-.menu-panel{position:absolute;bottom:calc(100% + 6px);left:0;z-index:60;min-width:172px;padding:5px;
-  border-radius:11px;background:var(--surface);box-shadow:0 0 0 1px var(--border),var(--shadow-raise);
-  animation:menu-in .14s var(--ease) both}
-.menu-panel.end{left:auto;right:0}
-@keyframes menu-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.menu-item{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;
-  padding:8px 9px;border-radius:7px;font-size:14px;color:var(--ink2);transition:background .12s,color .12s}
-.menu-item:hover{background:var(--raised);color:var(--text)}
-.menu-item:focus-visible{outline:2px solid var(--chart);outline-offset:-2px;background:var(--raised);color:var(--text)}
-.menu-item svg{width:15px;height:15px;flex:none;color:var(--muted)}
-.menu-item[aria-checked=true]{color:var(--text);font-weight:500}
-.menu-item[aria-checked=true] svg{color:var(--chart)}
-.menu-item .mk{margin-left:auto;color:var(--chart);opacity:0;transition:opacity .12s}
-.menu-item[aria-checked=true] .mk{opacity:1}
+/* Colophon: one door. Everything that changes how the page reads lives in the
+   sheet behind it; the rail keeps its list of years and nothing else. */
+.side-foot{margin-top:auto;padding:16px 0 0;border-top:1px solid var(--rule)}
+.set-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;
+  font:12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);
+  padding:9px 8px;border-radius:8px;transition:background .15s,color .15s}
+.set-btn:hover{background:var(--raised);color:var(--text)}
+.set-btn:focus-visible{outline:2px solid var(--chart);outline-offset:2px}
+.set-btn svg{width:15px;height:15px;flex:none;color:var(--muted)}
 /* The privacy switch sits with the menus: same line height, same weight, and a
    track small enough to read as a setting and not as a chart. */
 .hide-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px;
@@ -91,9 +71,37 @@ nav.years button:focus-visible{outline:2px solid var(--chart);outline-offset:2px
 .refresh:disabled{opacity:.55;cursor:progress}
 .refresh.busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* ---- Settings sheet -------------------------------------------------------
+   Theme, language, private names and the read stamp were four stacked controls
+   in a 250px rail. They are one sheet now, each with room to say what it does. */
+.set-dlg{width:min(100%,560px);max-block-size:min(88vh,760px);overflow:auto;background:var(--surface);
+  border-radius:14px;box-shadow:var(--shadow-lg),0 0 0 1px var(--border)}
+.set-dlg:focus,.set-dlg:focus-visible{outline:none}
+.set-head{position:sticky;inset-block-start:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.set-head h2{font:600 18px/1.2 var(--sans);letter-spacing:-.015em;margin:0}
+.set-x{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  inline-size:30px;block-size:30px;border-radius:8px;color:var(--muted);transition:background .15s,color .15s}
+.set-x svg{width:14px;height:14px}
+.set-x:hover{background:var(--raised);color:var(--text)}
+.set-x:focus-visible{outline:2px solid var(--chart);outline-offset:2px}
+.set-body{padding:2px 20px 20px}
+.set-grp{padding-top:16px}
+.set-grp+.set-grp{margin-top:16px;border-top:1px solid var(--rule)}
+.set-grp h3{font:11.5px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.set-l{font-size:14.5px;color:var(--text)}
+/* The sheet's segmented controls read as words, not as ledger headings. */
+.set-dlg .card-seg button{font:12px/1 var(--mono);letter-spacing:.02em;text-transform:none;padding:8px 11px;
+  display:inline-flex;align-items:center;gap:6px}
+.set-glyph svg{width:13px;height:13px}
+/* Private names: the rail's track, with a sentence beside it. */
+.set-sw{align-items:flex-start;padding:0;gap:18px;font:inherit}
+.set-sw .sw-l b{display:block;font:400 14.5px/1.35 var(--sans);color:var(--text)}
+.set-sw .sw-l span{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-top:3px;max-width:46ch;text-wrap:pretty}
+.set-sw .sw-track{margin-top:2px}
 @media (prefers-reduced-motion:reduce){
   .refresh svg,.refresh.busy svg{animation:none;transition:none}
-  .menu-panel{animation:none}
   .ymark{transition:none}
 }
 
