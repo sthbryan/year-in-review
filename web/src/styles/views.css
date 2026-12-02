@@ -231,6 +231,10 @@ td.nw{white-space:nowrap}
    Twelve tiles on one shared scale. Each one prints its own number and its
    tallest week, so the section needs no axis: the eye reads silhouettes. */
 .mtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(186px,1fr));gap:10px}
+/* On a full report the twelve months sit four across, in three rows of a
+   quarter. auto-fit alone gave five columns and left three holes under
+   November, which read as a missing month. */
+@media (min-width:1100px){.mtiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:7px;
   padding:12px 12px 11px;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--border);
   transition:box-shadow .15s,transform .2s var(--ease);animation:rise .5s var(--ease) both;animation-delay:var(--d,0ms)}
