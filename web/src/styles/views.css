@@ -89,6 +89,8 @@ main section{margin-top:52px}
   color:var(--muted);padding:9px 12px;border-radius:7px;transition:color .15s,background .15s,box-shadow .15s}
 .more:hover{color:var(--text);background:var(--hover);box-shadow:0 0 0 1px var(--border)}
 .more:focus-visible{outline:3px solid var(--chart);outline-offset:2px}
+/* The project opened from the ranking: its own list, under the row that owns it. */
+.proj-open{margin-top:18px}
 .proj.on{background:var(--ground)}
 .proj .pn{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proj .pn small{display:block;font-weight:400;color:var(--muted);font-size:13px}

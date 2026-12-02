@@ -5,9 +5,9 @@ import { repoLabel } from '../../lib/privacy';
 import type { Lang } from '../../i18n';
 
 /**
- * The project ranking. Picking a row filters the pull requests by that repo:
- * below in the month, and in the year by opening the month where the project
- * did the most. Clicking never leaves the app.
+ * The project ranking. Picking a row filters the pull requests by that repo,
+ * in place: the month's table below, or the project's own list in the year.
+ * Clicking never leaves the app and never changes the route.
  */
 export function ProjectRows({ list, repo, lang, t, onPick, hide = false }: {
   list: Project[]; repo?: string | null; lang: Lang; hide?: boolean;

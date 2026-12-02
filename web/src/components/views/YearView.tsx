@@ -2,8 +2,8 @@ import { useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { Download } from 'lucide-preact';
 import type { Review } from '../../api';
-import { agg, busiestMonth, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, STATUS_KEY, weekLabel, weekPRs, yearPRs, yearTotals } from '../../lib/aggregate';
-import { big, fmt, mName, pct } from '../../lib/format';
+import { agg, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, STATUS_KEY, weekLabel, weekPRs, yearPRs, yearTotals } from '../../lib/aggregate';
+import { big, fmt, mName, pct, short } from '../../lib/format';
 import { StatsRow } from './Stats';
 import { Heatmap } from './Heatmap';
 import { MonthTiles } from '../charts/MonthTiles';
@@ -16,6 +16,7 @@ import { CardDialog } from '../chrome/CardDialog';
 import { cardFilename, cardModel } from '../../lib/card';
 import { summary, summaryFilename } from '../../lib/summary';
 import { ProjectRows } from './ProjectRows';
+import { PRTable } from './PRTable';
 import { Footer } from '../chrome/Footer';
 import { Rhythm } from './Rhythm';
 import { repoLabel } from '../../lib/privacy';
@@ -25,14 +26,16 @@ const TOP_PROJECTS = 5;
 
 const SEG_STATUS: Seg[] = STATUSES.map((k) => ({ key: k, name: STATUS_KEY[k], color: SCOLOR[k] }));
 
-export function YearView({ data, year, lang, t, onGo, onOpenRepo, pending, hide = false }: {
+export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
   data: Review; year: number; lang: Lang; pending?: boolean; hide?: boolean;
   t: (k: string, v?: Record<string, string>) => string; onGo: (path: string) => void;
-  onOpenRepo: (repo: string, month: number) => void;
 }): JSX.Element {
   const [card, setCard] = useState<ReturnType<typeof cardModel> | null>(null);
   const cardBtn = useRef<HTMLButtonElement>(null);
   const [allProj, setAllProj] = useState(false);
+  // A row opens that project's pull requests right here, in the same page: the
+  // ranking is an index of the year, not a door into some other month.
+  const [picked, setPicked] = useState<string | null>(null);
   const prs = yearPRs(data, year), a = agg(prs), tt = yearTotals(data, year);
   const months = [...Array(12)].map((_, m) => ({ m, a: agg(monthPRs(data, year, m)), t: monthTotals(data, year, m) }));
   const projs = projects(prs, data.commitRepos);
@@ -51,11 +54,14 @@ export function YearView({ data, year, lang, t, onGo, onOpenRepo, pending, hide 
   // One shared scale for the twelve tiles: a tall week in March and a tall week
   // in August must read as the same height, or the comparison is a lie.
   const maxWeek = Math.max(1, ...months.flatMap((x) => [...Array(numWeeks(year, x.m))].map((_, w) => agg(weekPRs(data, year, x.m, w)).total)));
-  // The ranking is also an index of the year: a row opens the month where
-  // that project did the most, with its repo already filtered.
-  const openRepo = (r: string | null) => {
-    const m = r ? busiestMonth(data, year, r) : null;
-    if (r && m != null) onOpenRepo(r, m);
+  const pickedPRs = picked
+    ? prs.filter((p) => p.repository.nameWithOwner === picked).sort((x, y) => +new Date(y.createdAt) - +new Date(x.createdAt))
+    : [];
+  // Collapsing the ranking must not leave a list open under a row nobody sees.
+  const toggleAll = () => {
+    const next = !allProj;
+    setAllProj(next);
+    if (!next && picked && !projs.slice(0, TOP_PROJECTS).some((x) => x.repo === picked)) setPicked(null);
   };
   const tiles = months.map((x) => ({
     m: x.m,
@@ -134,14 +140,25 @@ export function YearView({ data, year, lang, t, onGo, onOpenRepo, pending, hide 
         <div class="sec rise" style={{ '--d': '620ms' }}><h2>{t('projects')}</h2>
           <span class="hint">{allProj ? t('projectsAll', { n: fmt(projs.length, lang) }) : t('projectsTop', { n: fmt(shownProj.length, lang) })}</span>
         </div>
-        {/* Clicking a row does not leave the app: it opens the month where
-            that project did the most, already filtered by its repo. */}
         <div class="card rise" style={{ '--d': '660ms' }}>
-          <ProjectRows list={shownProj} lang={lang} t={t} onPick={openRepo} hide={hide} />
+          <ProjectRows list={shownProj} repo={picked} lang={lang} t={t} onPick={setPicked} hide={hide} />
         </div>
+        {picked ? (
+          <div class="proj-open rise">
+            <div class="sec"><h2>{t('projectPRs')}</h2><span class="hint">{t('projectPRsN', { n: fmt(pickedPRs.length, lang) })}</span></div>
+            <div class="seg">
+              <button class="pill-x" type="button" title={t('clearFilter')} onClick={() => setPicked(null)}>
+                {repoLabel(short(picked), projs.find((x) => x.repo === picked)?.private, hide, t('privateProject'))} ✕
+              </button>
+            </div>
+            {later ? <div class="empty-msg">{t('readingPRs')}…</div>
+              : pickedPRs.length ? <PRTable rows={pickedPRs} lang={lang} t={t} hide={hide} />
+                : <div class="empty-msg">{t('nothingFilter')}</div>}
+          </div>
+        ) : null}
         {projs.length > TOP_PROJECTS ? (
           <div class="more-row rise" style={{ '--d': '700ms' }}>
-            <button class="more" type="button" onClick={() => setAllProj(!allProj)}>
+            <button class="more" type="button" onClick={toggleAll}>
               {allProj ? t('showTop') : t('showAll', { n: fmt(projs.length, lang) })}
             </button>
           </div>
