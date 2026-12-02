@@ -88,6 +88,28 @@ export function projects(prs: PR[], commitLists: RepoCount[][]): Project[] {
   return [...map.values()].sort((a, b) => (b.prs + b.commits) - (a.prs + a.commits));
 }
 
+/**
+ * The month a project's row should open: the one where that repo did the
+ * most, PRs first and commits for a repo that only ever landed commits. A
+ * repo with nothing that can be dated has no month and no page to open.
+ */
+export function busiestMonth(data: Review, year: number, repo: string): number | null {
+  const prs = new Array<number>(12).fill(0);
+  const commits = new Array<number>(12).fill(0);
+  for (const p of yearPRs(data, year)) {
+    if (p.repository.nameWithOwner === repo) prs[monthOf(p)]++;
+  }
+  for (const [m, list] of (data.commitRepos || []).entries()) {
+    for (const rc of list || []) if (rc.repo === repo) commits[m] += rc.count;
+  }
+  let best: number | null = null, top = 0;
+  for (let m = 0; m < 12; m++) {
+    const n = prs[m] + commits[m];
+    if (n > top) { top = n; best = m; }
+  }
+  return best;
+}
+
 /** Global 0..1 progress from the current phase (for the loader). */
 export function overall(p: { phase: string; done: number; total: number }) {
   const f = p.total ? p.done / p.total : 0;

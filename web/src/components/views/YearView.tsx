@@ -2,7 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { Download } from 'lucide-preact';
 import type { Review } from '../../api';
-import { agg, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, STATUS_KEY, weekLabel, weekPRs, yearPRs, yearTotals } from '../../lib/aggregate';
+import { agg, busiestMonth, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, STATUS_KEY, weekLabel, weekPRs, yearPRs, yearTotals } from '../../lib/aggregate';
 import { big, fmt, mName, pct } from '../../lib/format';
 import { StatsRow } from './Stats';
 import { Heatmap } from './Heatmap';
@@ -25,9 +25,10 @@ const TOP_PROJECTS = 5;
 
 const SEG_STATUS: Seg[] = STATUSES.map((k) => ({ key: k, name: STATUS_KEY[k], color: SCOLOR[k] }));
 
-export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
+export function YearView({ data, year, lang, t, onGo, onOpenRepo, pending, hide = false }: {
   data: Review; year: number; lang: Lang; pending?: boolean; hide?: boolean;
   t: (k: string, v?: Record<string, string>) => string; onGo: (path: string) => void;
+  onOpenRepo: (repo: string, month: number) => void;
 }): JSX.Element {
   const [card, setCard] = useState<ReturnType<typeof cardModel> | null>(null);
   const cardBtn = useRef<HTMLButtonElement>(null);
@@ -50,6 +51,12 @@ export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
   // One shared scale for the twelve tiles: a tall week in March and a tall week
   // in August must read as the same height, or the comparison is a lie.
   const maxWeek = Math.max(1, ...months.flatMap((x) => [...Array(numWeeks(year, x.m))].map((_, w) => agg(weekPRs(data, year, x.m, w)).total)));
+  // The ranking is also an index of the year: a row opens the month where
+  // that project did the most, with its repo already filtered.
+  const openRepo = (r: string | null) => {
+    const m = r ? busiestMonth(data, year, r) : null;
+    if (r && m != null) onOpenRepo(r, m);
+  };
   const tiles = months.map((x) => ({
     m: x.m,
     name: mName(x.m, lang),
@@ -127,9 +134,11 @@ export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
         <div class="sec rise" style={{ '--d': '620ms' }}><h2>{t('projects')}</h2>
           <span class="hint">{allProj ? t('projectsAll', { n: fmt(projs.length, lang) }) : t('projectsTop', { n: fmt(shownProj.length, lang) })}</span>
         </div>
-        {/* The year has no PR table to filter, so these rows are a ranking and
-            not a control; the month view is where clicking does something. */}
-        <div class="card rise" style={{ '--d': '660ms' }}><ProjectRows list={shownProj} lang={lang} t={t} hide={hide} /></div>
+        {/* Clicking a row does not leave the app: it opens the month where
+            that project did the most, already filtered by its repo. */}
+        <div class="card rise" style={{ '--d': '660ms' }}>
+          <ProjectRows list={shownProj} lang={lang} t={t} onPick={openRepo} hide={hide} />
+        </div>
         {projs.length > TOP_PROJECTS ? (
           <div class="more-row rise" style={{ '--d': '700ms' }}>
             <button class="more" type="button" onClick={() => setAllProj(!allProj)}>

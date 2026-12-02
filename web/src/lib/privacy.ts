@@ -11,15 +11,6 @@ export function repoLabel(name: string, isPrivate: boolean | undefined, hide: bo
   return hide && isPrivate ? mask : name;
 }
 
-/**
- * The repository URL a row may offer, or null when the reader asked to hide
- * private names and this is one: a masked label over a real link still hands
- * the path to anyone who copies it or reads the status bar.
- */
-export function repoHref(name: string, isPrivate: boolean | undefined, hide: boolean): string | null {
-  return hide && isPrivate ? null : `https://github.com/${name}`;
-}
-
 /** The persisted choice. Absent or unreadable storage means "show names". */
 export function readHide(get: (k: string) => string | null): boolean {
   try {

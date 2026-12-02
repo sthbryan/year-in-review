@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agg, monthTotals, projects, status, weekIdx, yearTotals } from './aggregate';
+import { agg, busiestMonth, monthTotals, projects, status, weekIdx, yearTotals } from './aggregate';
 import type { PR, Review } from '../api';
 
 const pr = (over: Partial<PR>): PR => ({
@@ -63,6 +63,26 @@ describe('monthTotals / projects', () => {
     const list = projects([pr({}), pr({ number: 2 })], [[{ repo: 'org/b', count: 10 }]]);
     expect(list[0].repo).toBe('org/b');
     expect(list).toHaveLength(2);
+  });
+
+  it('busiestMonth picks the month with the most PRs for that repo', () => {
+    const r = review([
+      pr({ createdAt: '2026-03-02T10:00:00Z' }),
+      pr({ number: 2, createdAt: '2026-03-09T10:00:00Z' }),
+      pr({ number: 3, createdAt: '2026-07-01T10:00:00Z' }),
+    ]);
+    expect(busiestMonth(r, 2026, 'org/a')).toBe(2);
+  });
+
+  it('busiestMonth falls back to commits for a repo with no PRs', () => {
+    const r = review([]);
+    r.commitRepos[4] = [{ repo: 'org/a', count: 3 }];
+    r.commitRepos[8] = [{ repo: 'org/a', count: 9 }];
+    expect(busiestMonth(r, 2026, 'org/a')).toBe(8);
+  });
+
+  it('busiestMonth is null when nothing for that repo can be dated', () => {
+    expect(busiestMonth(review([]), 2026, 'org/a')).toBe(null);
   });
 
   it('a repo is private when either source says so', () => {

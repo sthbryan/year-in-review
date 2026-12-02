@@ -74,12 +74,6 @@ main section{margin-top:52px}
 .proj{display:grid;grid-template-columns:minmax(160px,200px) minmax(0,1fr) 168px;gap:20px;align-items:center;padding:12px 10px;margin:0 -10px;border-radius:8px;border:0;background:none;width:calc(100% + 20px);text-align:left;cursor:pointer;transition:background .15s}
 .proj+.proj{border-top:1px solid var(--rule)}
 .proj:hover{background:var(--hover)}
-a.proj{color:inherit;text-decoration:none}
-a.proj:hover .pn{text-decoration:underline;text-underline-offset:3px}
-/* A row with no link keeps its place in the ranking, but it must not read as
-   something to open. */
-div.proj{cursor:default}
-div.proj:hover{background:none}
 .proj:focus-visible{outline:2px solid var(--chart);outline-offset:2px}
 .proj .pt{font:11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--axis)}
 .proj .pt.priv{color:var(--muted)}

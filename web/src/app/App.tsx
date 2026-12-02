@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { navigate as navigateHash, useHashLocation } from 'wouter/use-hash-location';
 import { DICT, detectLang, type Lang } from '../i18n';
 import { fetchMeta, type Meta, type Review } from '../api';
 import { readOrg } from '../lib/pick';
-import { parsePath } from '../lib/routing';
+import { parsePath, pathFor } from '../lib/routing';
 import { prefersReducedMotion, withViewTransition } from '../lib/viewTransition';
 import { Sidebar } from '../components/chrome/Sidebar';
 import { Crumbs } from '../components/chrome/Crumbs';
@@ -45,6 +45,9 @@ export function App(): JSX.Element {
   const route = useMemo(() => parsePath(path), [path]);
   const [filter, setFilter] = useState('all');
   const [repo, setRepo] = useState<string | null>(null);
+  // A project row opens its month already filtered; the reset below runs
+  // after the route changes, so the repo travels beside it or is dropped.
+  const pendingRepo = useRef<string | null>(null);
   const { theme, set: setTheme } = useTheme();
   const { accent, set: setAccent } = useAccent();
   const setHide = (v: boolean) => { setHideState(v); writeHide((k, val) => localStorage.setItem(k, val), v); };
@@ -79,9 +82,17 @@ export function App(): JSX.Element {
   // its scroll position left the reader halfway down a page they had not seen.
   useLayoutEffect(() => {
     setFilter('all');
-    setRepo(null);
+    setRepo(pendingRepo.current);
+    pendingRepo.current = null;
     window.scrollTo(0, 0);
   }, [path, org]);
+
+  // A project row opens the month where that project did the most, with its
+  // repo filtered, instead of sending the reader to GitHub in another tab.
+  const openRepo = (next: string, month: number) => {
+    pendingRepo.current = next;
+    go(pathFor(route.year, month));
+  };
 
   const pick = (next: string) => {
     saveOrg(next);
@@ -125,7 +136,7 @@ export function App(): JSX.Element {
             : <>
                 {!full ? <ReadingBar progress={progress} lang={lang} t={t} /> : null}
                 {route.month == null
-                  ? <YearView data={view} year={route.year} lang={lang} t={t} onGo={go} pending={!full} hide={hide} />
+                  ? <YearView data={view} year={route.year} lang={lang} t={t} onGo={go} onOpenRepo={openRepo} pending={!full} hide={hide} />
                   : <MonthView data={view} year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go} hide={hide}
                       filter={filter} onFilter={setFilter} repo={repo} onRepo={setRepo} />}
               </>}
