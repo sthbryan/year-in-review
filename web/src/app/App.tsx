@@ -44,7 +44,6 @@ export function App(): JSX.Element {
   const route = useMemo(() => parsePath(path), [path]);
   const [filter, setFilter] = useState('all');
   const [repo, setRepo] = useState<string | null>(null);
-  const [slow, setSlow] = useState(false);
   const { theme, set: setTheme } = useTheme();
   const setHide = (v: boolean) => { setHideState(v); writeHide((k, val) => localStorage.setItem(k, val), v); };
   const { data, partial, progress, error, startedAt, refreshing, refresh, retry, reset } = useReview(org, route.year);
@@ -73,13 +72,6 @@ export function App(): JSX.Element {
   useEffect(() => {
     fetchMeta().then(setMeta).catch((e) => setMeta({ login: '', years: [], orgs: [], orgsError: (e as Error).message }));
   }, []);
-
-  // A read that lands from cache in milliseconds should not flash a loader.
-  useEffect(() => {
-    if (view || error) { setSlow(false); return; }
-    const id = setTimeout(() => setSlow(true), 200);
-    return () => clearTimeout(id);
-  }, [view, error, org, route.year]);
 
   useEffect(() => {
     setFilter('all');
@@ -122,11 +114,9 @@ export function App(): JSX.Element {
         <Crumbs year={route.year} month={route.month} week={route.week} lang={lang} t={t} onGo={go} />
         {error ? <ErrorView error={error} t={t} onRetry={retry} />
           : !view
-            ? slow
-              ? (shaped
-                ? <Skeleton key={`${org}|${route.year}`} year={route.year} t={t} />
-                : <Loader key={`${org}|${route.year}`} progress={progress} startedAt={startedAt} lang={lang} t={t} />)
-              : null
+            ? (shaped
+              ? <Skeleton key={`${org}|${route.year}`} year={route.year} t={t} />
+              : <Loader key={`${org}|${route.year}`} progress={progress} startedAt={startedAt} lang={lang} t={t} />)
             : <>
                 {!full ? <ReadingBar progress={progress} lang={lang} t={t} /> : null}
                 {route.month == null

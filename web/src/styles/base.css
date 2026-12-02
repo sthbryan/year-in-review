@@ -35,6 +35,9 @@ main{width:100%;max-width:1240px;padding:40px clamp(24px,4vw,48px) 80px;min-widt
    the content crossfades with a small vertical drift so the year feels like it
    moves rather than blinks. Nothing runs when the API is missing or the reader
    prefers reduced motion (the helper does not even start the transition). */
+/* The overlay sits over the whole page while it morphs; without this it also
+   swallows every click for those 300ms and the app looks frozen. */
+::view-transition{pointer-events:none}
 aside{view-transition-name:side}
 main{view-transition-name:content}
 ::view-transition-group(side){animation:none}

@@ -22,5 +22,11 @@ export function prefersReducedMotion(): boolean {
 // returning: the browser then captures the new layout, not the old one.
 export function withViewTransition(host: TransitionHost, reduceMotion: boolean, update: () => void): void {
   if (!canTransition(host, reduceMotion)) { update(); return; }
-  host.startViewTransition!(() => { update(); return nextFrame(); });
+  try {
+    host.startViewTransition!(() => { update(); return nextFrame(); });
+  } catch {
+    // A browser that refuses a second transition mid-flight must not eat the
+    // navigation with it: the page changes either way.
+    update();
+  }
 }
