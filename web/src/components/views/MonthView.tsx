@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import type { Review } from '../../api';
 import { agg, dayOf, daysIn, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, status, STATUS_KEY, weekLabel, weekPRs } from '../../lib/aggregate';
-import { big, dayLabel, fmt, mName, short, shortDate } from '../../lib/format';
+import { big, dayLabel, fmt, mName, short } from '../../lib/format';
 import { StatsRow } from './Stats';
 import { Bars } from '../charts/Bars';
 import { Diverging } from '../charts/Diverging';
@@ -9,6 +9,7 @@ import { Legend, LegendLines } from '../charts/Legend';
 import type { Seg } from '../charts/types';
 import { DitherVeil } from '../art/DitherVeil';
 import { ProjectRows } from './ProjectRows';
+import { PRTable } from './PRTable';
 import { Brief } from './Brief';
 import { Footer } from '../chrome/Footer';
 import { repoLabel } from '../../lib/privacy';
@@ -108,31 +109,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
           {repo ? <button class="pill-x" title={t('clearFilter')} onClick={() => onRepo(null)}>{repoLabel(short(repo), base.find((p) => p.repository.nameWithOwner === repo)?.repository.isPrivate, hide, t('privateProject'))} ✕</button> : null}
         </div>
         {shown.length ? (
-          <div class="tblwrap rise" style={{ '--d': '580ms' }} tabindex={0} role="region" aria-label={t('prsH')}>
-            <table>
-              <caption class="visually-hidden">{t('prsH')}</caption>
-              <thead><tr>
-                <th scope="col">{t('tableCreated')}</th><th scope="col">{t('tableTitle')}</th><th scope="col">{t('tableRepo')}</th>
-                <th scope="col">{t('tableStatus')}</th><th scope="col" class="n">{t('tableAdd')}</th><th scope="col" class="n">{t('tableDel')}</th><th scope="col" class="n">{t('tableFiles')}</th>
-              </tr></thead>
-              <tbody>
-                {shown.map((p) => {
-                  const s = status(p);
-                  return (
-                    <tr key={p.number}>
-                      <td class="muted nw">{shortDate(p.createdAt, lang)}</td>
-                      <td class="t"><a href={p.url} target="_blank" rel="noopener">{p.title}</a> <span class="muted nw">#{p.number}</span></td>
-                      <td class="nw muted">{repoLabel(short(p.repository.nameWithOwner), p.repository.isPrivate, hide, t('privateProject'))}</td>
-                      <td class="nw"><span class="st"><i class="dot" style={{ background: SCOLOR[s] }}></i>{t(STATUS_KEY[s])}</span></td>
-                      <td class="n pos">+{fmt(p.additions, lang)}</td>
-                      <td class="n neg">−{fmt(p.deletions, lang)}</td>
-                      <td class="n muted">{fmt(p.changedFiles, lang)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <div class="rise" style={{ '--d': '580ms' }}><PRTable rows={shown} lang={lang} t={t} hide={hide} /></div>
         ) : <div class="empty-msg">{t('nothingFilter')}</div>}
       </section>
       <Footer org={data.org} t={t} />
