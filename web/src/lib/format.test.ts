@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { big, fmtK } from './format';
+import { big, fmtK, ordinal } from './format';
 
 describe('big', () => {
   // The month view printed this as "−87239": under 100k the number was written
@@ -26,5 +26,16 @@ describe('big', () => {
 
   it('rounds the halves it is given', () => {
     expect(big(1234.4, 'en')).toBe('1,234');
+  });
+});
+
+describe('ordinal', () => {
+  it('gives English dates their suffix, including the teens', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 25, 31].map((n) => ordinal(n, 'en')))
+      .toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '25th', '31st']);
+  });
+
+  it('leaves Spanish dates as the bare number', () => {
+    expect(ordinal(25, 'es')).toBe('25');
   });
 });

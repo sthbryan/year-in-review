@@ -12,6 +12,13 @@ export const big = (n: number, lang: Lang) => {
   return a >= 1e6 ? (a / 1e6).toFixed(2) + ' M' : a >= 1e5 ? fmtK(a) : fmt(Math.round(n), lang);
 };
 export const pct = (x: number) => Math.round(x * 100) + '%';
+// A day read out loud: "the 25th" in English, "el 25" in Spanish, which does
+// not use a suffix for dates.
+const ORDINAL: Record<string, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+export function ordinal(n: number, lang: Lang): string {
+  if (lang !== 'en') return String(n);
+  return n + ORDINAL[new Intl.PluralRules('en', { type: 'ordinal' }).select(n)];
+}
 export const short = (r: string) => r.split('/')[1] || r;
 
 export function mName(m: number, lang: Lang, style: 'long' | 'short' = 'long') {

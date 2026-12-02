@@ -9,8 +9,10 @@ import { Legend, LegendLines } from '../charts/Legend';
 import type { Seg } from '../charts/types';
 import { DitherVeil } from '../art/DitherVeil';
 import { ProjectRows } from './ProjectRows';
+import { Brief } from './Brief';
 import { Footer } from '../chrome/Footer';
 import { repoLabel } from '../../lib/privacy';
+import { projectBrief } from '../../lib/brief';
 import type { Lang } from '../../i18n';
 
 const SEG_STATUS: Seg[] = STATUSES.map((k) => ({ key: k, name: STATUS_KEY[k], color: SCOLOR[k] }));
@@ -34,6 +36,8 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
   const shown = (repo ? base.filter((p) => p.repository.nameWithOwner === repo) : base)
     .filter((p) => filter === 'all' || status(p) === filter)
     .sort((x, y) => +new Date(y.createdAt) - +new Date(x.createdAt));
+  const picked = repo ? projs.find((x) => x.repo === repo) : undefined;
+  const brief = repo && picked ? projectBrief(picked, base.filter((p) => p.repository.nameWithOwner === repo), lang, t) : '';
   const wpath = (w: number) => `${year}/${month + 1}/${w + 1}`;
   const story = tt.total
     ? t('storyMonth', { m: mName(month, lang), total: fmt(tt.total, lang), prs: fmt(tt.prs, lang), commits: fmt(tt.commits, lang), reviews: fmt(tt.reviews, lang), projects: fmt(projs.length, lang) })
@@ -92,6 +96,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
         <div class="card rise" style={{ '--d': '500ms' }}>
           <ProjectRows list={projs} repo={repo} lang={lang} t={t} onPick={onRepo} hide={hide} />
         </div>
+        {repo ? <Brief text={brief} rows={base.filter((p) => p.repository.nameWithOwner === repo).length} t={t} /> : null}
       </section>
       <section>
         <div class="sec rise" style={{ '--d': '540ms' }}><h2>{t('prsH')}</h2><span class="hint">{t('showingOf', { n: fmt(shown.length, lang), total: fmt(base.length, lang) })}</span></div>
