@@ -2,24 +2,24 @@
    the SVG charts use the same names as `var(--…)` fills, so nothing carries a
    colour of its own.
 
-   The ground is warm paper and the accent is iris: the one hue in the page, so
+   The ground is warm paper and the accent is clay: the one hue in the page, so
    a bar of yours reads as ink in a second colour rather than as a link. */
 :root{
   color-scheme:light;
-  --ground:#f5f3ee; --surface:#fffdf9; --raised:#efebe4; --border:#e5e1d8; --rule:#ece8e0;
-  --hover:#fbf8f2; --sheen:#fdfbf6;
-  --text:#141310; --ink2:#3c3933; --muted:#6c6960; --axis:#8a867c;
-  --grid-line:#e2ddd3; --dots:#e9e4da;
-  --chart:#5443c9; --chart-soft:#b3a8ee; --chart-draft:#cbc6bd; --on-chart:#fffdf9;
-  --positive:#2f7040; --negative:#b2332e;
-  --seg-commits:#8b877e; --seg-issues:#8f8b82;
-  --heat-0:#ebe7df; --heat-1:#d6cff3; --heat-2:#ab9de9; --heat-3:#7f6cdd; --heat-4:#5443c9;
-  --tip-bg:#171512; --tip-fg:#fffdf9;
-  --ink-bg:#141310; --ink-fg:#fffdf9;
-  --ink-dim:rgba(255,253,249,.55); --ink-dim2:rgba(255,253,249,.72); --ink-line:rgba(255,253,249,.35);
-  --dot-hover:rgba(20,19,16,.18); --backdrop:rgba(20,19,16,.42);
-  --shadow-lg:0 30px 60px -40px rgba(20,19,16,.55);
-  --shadow-raise:0 10px 24px -12px rgba(20,19,16,.25);
+  --ground:#f6f2ec; --surface:#fffcf7; --raised:#f0e9df; --border:#e6ddd0; --rule:#ebe4d8;
+  --hover:#fcf8f1; --sheen:#fdfaf4;
+  --text:#17130f; --ink2:#3e362d; --muted:#6f675b; --axis:#8b8276;
+  --grid-line:#e3dbcd; --dots:#eae2d5;
+  --chart:#b3441f; --chart-soft:#edc7b5; --chart-draft:#cec8bd; --on-chart:#fffcf7;
+  --positive:#2f7040; --negative:#a3252c;
+  --seg-commits:#8c8277; --seg-issues:#8f877a;
+  --heat-0:#ece6db; --heat-1:#f1d0be; --heat-2:#dd9d80; --heat-3:#c66c47; --heat-4:#b3441f;
+  --tip-bg:#17130f; --tip-fg:#fffcf7;
+  --ink-bg:#17130f; --ink-fg:#fffcf7;
+  --ink-dim:rgba(255,252,247,.55); --ink-dim2:rgba(255,252,247,.72); --ink-line:rgba(255,252,247,.35);
+  --dot-hover:rgba(23,19,15,.18); --backdrop:rgba(23,19,15,.42);
+  --shadow-lg:0 30px 60px -40px rgba(23,19,15,.55);
+  --shadow-raise:0 10px 24px -12px rgba(23,19,15,.25);
   --radius:10px;
   /* Geist covers Latin, Cyrillic and Vietnamese; Greek is the Inter face that
      fonts.css loads, and CJK is the platform's own — one name per script, so a
@@ -35,16 +35,16 @@
    so it keeps its contrast, and the dither ramps invert their direction. */
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --ground:#121110; --surface:#1a1917; --raised:#232220; --border:#2c2a27; --rule:#252320;
-  --hover:#201f1c; --sheen:#1d1c19;
-  --text:#f4f1ea; --ink2:#c8c4bb; --muted:#918d84; --axis:#807c72;
-  --grid-line:#2c2a27; --dots:#242220;
-  --chart:#b3a6fb; --chart-soft:#3c3470; --chart-draft:#4a4740; --on-chart:#121110;
-  --positive:#6fbb79; --negative:#e77f77;
-  --seg-commits:#6e6a62; --seg-issues:#615d56;
-  --heat-0:#1e1d1a; --heat-1:#2b2547; --heat-2:#403574; --heat-3:#5f4fac; --heat-4:#b3a6fb;
-  --tip-bg:#2b2825; --tip-fg:#f4f1ea;
-  --ink-bg:#f4f1ea; --ink-fg:#121110;
+  --ground:#121110; --surface:#1a1816; --raised:#241f1a; --border:#2d2822; --rule:#262220;
+  --hover:#211e1a; --sheen:#1e1b17;
+  --text:#f5f1e9; --ink2:#c9c2b6; --muted:#938c80; --axis:#837b6f;
+  --grid-line:#2d2822; --dots:#25211d;
+  --chart:#e98a60; --chart-soft:#4b2d21; --chart-draft:#4a453e; --on-chart:#121110;
+  --positive:#74be7d; --negative:#ee847b;
+  --seg-commits:#6f6a61; --seg-issues:#625d55;
+  --heat-0:#1f1c18; --heat-1:#38241a; --heat-2:#5b3526; --heat-3:#8b4d31; --heat-4:#d97a52;
+  --tip-bg:#2a231d; --tip-fg:#f5f1e9;
+  --ink-bg:#f5f1e9; --ink-fg:#121110;
   --ink-dim:rgba(18,17,16,.55); --ink-dim2:rgba(18,17,16,.72); --ink-line:rgba(18,17,16,.4);
   --dot-hover:rgba(255,255,255,.12); --backdrop:rgba(0,0,0,.62);
   --shadow-lg:0 30px 60px -34px rgba(0,0,0,.9);
