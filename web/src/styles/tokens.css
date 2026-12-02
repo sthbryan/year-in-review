@@ -147,7 +147,7 @@
   --chart:#8f5f0e; --chart-soft:#eddbb2; --chart-draft:#cdc6b6; --on-chart:#fffdf6;
   --positive:#2f7040; --negative:#a3252c;
   --seg-commits:#8c8277; --seg-issues:#8f877a;
-  --heat-0:#ece5d3; --heat-1:#f0dcb0; --heat-2:#dcbb79; --heat-3:#bd9236; --heat-4:#8f5f0e;
+  --heat-0:#ece5d3; --heat-1:#ebcf9a; --heat-2:#dcbb79; --heat-3:#bd9236; --heat-4:#8f5f0e;
   --tip-bg:#1a1610; --tip-fg:#fffdf6;
   --ink-bg:#1a1610; --ink-fg:#fffdf6;
   --ink-dim:rgba(255,253,246,.55); --ink-dim2:rgba(255,253,246,.72); --ink-line:rgba(255,253,246,.35);
@@ -164,7 +164,7 @@
   --chart:#e3b455; --chart-soft:#4a3a1b; --chart-draft:#46423a; --on-chart:#131110;
   --positive:#74be7d; --negative:#ee847b;
   --seg-commits:#6f6a61; --seg-issues:#625d55;
-  --heat-0:#201c15; --heat-1:#33291a; --heat-2:#574321; --heat-3:#8a6a25; --heat-4:#e3b455;
+  --heat-0:#201c15; --heat-1:#3a2d1b; --heat-2:#574321; --heat-3:#8a6a25; --heat-4:#e3b455;
   --tip-bg:#2d251a; --tip-fg:#f6f1e5;
   --ink-bg:#f6f1e5; --ink-fg:#131110;
   --ink-dim:rgba(19,17,16,.55); --ink-dim2:rgba(19,17,16,.72); --ink-line:rgba(19,17,16,.4);

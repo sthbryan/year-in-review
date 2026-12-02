@@ -1,6 +1,6 @@
 // Paints the share card on a canvas. The palette is read from tokens.css, so
-// the image follows the same two palettes as the page and no colour is written
-// twice. Nothing here is Preact: it takes a model and returns a PNG data URL.
+// the image follows the page's accent and theme and no colour is written twice.
+// Nothing here is Preact: it takes a model and returns a PNG data URL.
 import { CARD_H, CARD_W, type CardModel } from '../../lib/card';
 
 const SCALE = 2;
