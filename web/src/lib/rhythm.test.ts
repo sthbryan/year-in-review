@@ -48,4 +48,20 @@ describe('rhythm', () => {
   it('knows a leap year has one more day', () => {
     expect(rhythm(days(['2024-02-29']), 2024).yearDays).toBe(366);
   });
+
+  it('finds the longest break between two active days', () => {
+    // Nothing before the first commit or after the last one counts: that is
+    // the calendar, not a habit.
+    const r = rhythm(days(['2025-01-01', '2025-01-04', '2025-01-06']), 2025);
+    expect(r.longestGap).toEqual({ days: 2, from: '2025-01-02', to: '2025-01-03' });
+  });
+
+  it('has no break with a single active day', () => {
+    expect(rhythm(days(['2025-05-05']), 2025).longestGap).toBeNull();
+  });
+
+  it('splits commits by calendar month', () => {
+    const r = rhythm({ '2025-01-31': 2, '2025-02-01': 3, '2025-12-30': 1 }, 2025);
+    expect(r.byMonth).toEqual([2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+  });
 });

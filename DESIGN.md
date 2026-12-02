@@ -134,6 +134,14 @@ matrix** (`web/src/lib/dither.ts`) instead of being blended.
   mono `PEAK n` callout, and the rest of the bars keep their numbers only where
   there is room for them (months, weeks). A day chart with 30 labelled bars is a
   table: it shows the peak and leaves the rest to the hover.
+- **Small multiples**: the twelve months are twelve tiles, not one chart with a
+  y axis. Each tile prints its own total and its tallest week, and every tile
+  shares one square-root scale — a 317-PR week would flatten the other eleven
+  into a line. The exact numbers sit on the tiles, so the scale changes the
+  distance and never the order.
+- **Pace**: the year's commits accumulated against the straight line of an even
+  year, labelled at the last point and on the reference and nowhere else. It
+  answers "late or early" without an axis.
 
 ## Motion
 

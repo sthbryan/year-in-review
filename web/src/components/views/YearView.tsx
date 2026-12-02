@@ -1,11 +1,11 @@
 import { useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import type { Review } from '../../api';
-import { agg, monthPRs, monthTotals, projects, SCOLOR, STATUSES, yearPRs, yearTotals } from '../../lib/aggregate';
+import { agg, monthPRs, monthTotals, numWeeks, projects, SCOLOR, STATUSES, STATUS_KEY, weekLabel, weekPRs, yearPRs, yearTotals } from '../../lib/aggregate';
 import { big, fmt, mName, pct } from '../../lib/format';
 import { StatsRow } from './Stats';
 import { Heatmap } from './Heatmap';
-import { Bars } from '../charts/Bars';
+import { MonthTiles } from '../charts/MonthTiles';
 import { Diverging } from '../charts/Diverging';
 import { Legend, LegendLines } from '../charts/Legend';
 import type { Seg } from '../charts/types';
@@ -22,16 +22,7 @@ import type { Lang } from '../../i18n';
 
 const TOP_PROJECTS = 5;
 
-const SEG_YEAR: Seg[] = [
-  { key: 'prs', name: 'prsH', color: 'var(--chart)' },
-  { key: 'commits', name: 'commitsW', color: 'var(--seg-commits)' },
-  { key: 'reviews', name: 'reviewsW', color: 'var(--text)' },
-  { key: 'issues', name: 'issuesW', color: 'var(--seg-issues)' },
-];
-
-// Ink densities for the dither fills: PRs stay solid (the accent), the rest are
-// printed as tonal steps so the stack reads as one dithered ramp.
-const DITHER_YEAR: Record<string, number> = { commits: 0.72, reviews: 0.45, issues: 0.22 };
+const SEG_STATUS: Seg[] = STATUSES.map((k) => ({ key: k, name: STATUS_KEY[k], color: SCOLOR[k] }));
 
 export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
   data: Review; year: number; lang: Lang; pending?: boolean; hide?: boolean;
@@ -55,8 +46,24 @@ export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
     : a.total
       ? t('story', { prs: fmt(a.total, lang), projects: fmt(projs.length, lang), merged: pct(a.merged / a.total), commits: fmt(tt.commits, lang), reviews: fmt(tt.reviews, lang) })
       : t('storyNone', { y: String(year), org: data.org });
-  const tipOf = (x: (typeof months)[number]) =>
-    `${mName(x.m, lang)}\n${fmt(x.t.total, lang)} ${t('contributionsWord')}\n${fmt(x.t.prs, lang)} PRs · ${fmt(x.t.commits, lang)} commits · ${fmt(x.t.reviews, lang)} ${t('reviewsW').toLowerCase()}`;
+  // One shared scale for the twelve tiles: a tall week in March and a tall week
+  // in August must read as the same height, or the comparison is a lie.
+  const maxWeek = Math.max(1, ...months.flatMap((x) => [...Array(numWeeks(year, x.m))].map((_, w) => agg(weekPRs(data, year, x.m, w)).total)));
+  const tiles = months.map((x) => ({
+    m: x.m,
+    name: mName(x.m, lang),
+    prs: x.a.total,
+    contribs: x.t.total,
+    go: `${year}/${x.m + 1}`,
+    weeks: [...Array(numWeeks(year, x.m))].map((_, w) => {
+      const wa = agg(weekPRs(data, year, x.m, w));
+      return {
+        label: weekLabel(year, x.m, w),
+        vals: { merged: wa.merged, open: wa.open, draft: wa.draft, closed: wa.closed },
+        tip: `${mName(x.m, lang)} · ${weekLabel(year, x.m, w)}\n${fmt(wa.total, lang)} ${t('prWord')}`,
+      };
+    }),
+  }));
 
   return (
     <div>
@@ -99,19 +106,16 @@ export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
         <div class="card rise" style={{ '--d': '260ms' }}><Heatmap data={data} year={year} lang={lang} t={t} /></div>
       </section>
       <section>
-        <div class="sec rise" style={{ '--d': '300ms' }}><h2>{t('months')}</h2><span class="hint">{t('contribsHint')}</span></div>
-        <div class="grid2">
-          <figure class="card rise" style={{ '--d': '340ms' }}>
-            <h3>{t('contribs')}</h3>
-            <Bars id="year" buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, vals: x.t as unknown as Record<string, number>, tip: tipOf(x) }))} segs={SEG_YEAR} dither={DITHER_YEAR} t={t} label={t('contribsSeries')} w={440} />
-            <Legend segs={SEG_YEAR} t={t} dither={DITHER_YEAR} />
-          </figure>
-          <figure class="card rise" style={{ '--d': '380ms' }}>
-            <h3>{t('linesYear')}</h3>
-            <Diverging buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, add: x.a.add, del: x.a.del, tip: mName(x.m, lang) }))} t={t} label={t('linesYear')} id="year-lines" w={440} />
-            <LegendLines t={t} />
-          </figure>
+        <div class="sec rise" style={{ '--d': '300ms' }}><h2>{t('months')}</h2><span class="hint">{t('monthTilesHint')}</span></div>
+        <div class="rise" style={{ '--d': '340ms' }}>
+          <MonthTiles tiles={tiles} segs={SEG_STATUS} max={maxWeek} lang={lang} t={t} onGo={onGo} />
+          <Legend segs={SEG_STATUS} t={t} />
         </div>
+        <figure class="card rise" style={{ '--d': '400ms', marginTop: '18px' }}>
+          <h3>{t('linesYear')}</h3>
+          <Diverging buckets={months.map((x) => ({ label: mName(x.m, lang, 'short'), go: `${year}/${x.m + 1}`, add: x.a.add, del: x.a.del, tip: mName(x.m, lang) }))} t={t} label={t('linesYear')} id="year-lines" w={1120} h={240} />
+          <LegendLines t={t} />
+        </figure>
       </section>
       <section>
         <div class="sec rise" style={{ '--d': '420ms' }}><h2>{t('highlights')}</h2></div>
@@ -135,22 +139,6 @@ export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
             </button>
           </div>
         ) : null}
-      </section>
-      <section>
-        <div class="sec rise" style={{ '--d': '700ms' }}><h2>{t('months')}</h2><span class="hint">{t('monthsHint')}</span></div>
-        <div class="months">
-          {months.map((x, i) => {
-            const bar = STATUSES.filter((k) => x.a[k]).map((k) => <span key={k} style={{ width: `${(x.a[k] / Math.max(x.a.total, 1)) * 100}%`, background: SCOLOR[k] }}></span>);
-            return (
-              <button key={x.m} class={`mo${x.t.total ? '' : ' empty'}`} style={{ '--d': `${i * 45}ms` }} onClick={() => onGo(`${year}/${x.m + 1}`)}>
-                <span class="mn">{mName(x.m, lang)}</span>
-                <span class="mc">{fmt(x.t.total, lang)}</span>
-                <span class="md">{fmt(x.a.total, lang)} {t('prWord')} · {fmt(x.t.commits, lang)} commits</span>
-                <span class="mbar">{bar}</span>
-              </button>
-            );
-          })}
-        </div>
       </section>
       <Rhythm data={data} year={year} lang={lang} t={t} />
       <Footer org={data.org} t={t} />
