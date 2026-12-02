@@ -43,7 +43,7 @@ nav.years button:focus-visible{outline:2px solid var(--chart);outline-offset:2px
 
 /* Colophon: one door. Everything that changes how the page reads lives in the
    sheet behind it; the rail keeps its list of years and nothing else. */
-.side-foot{margin-top:auto;padding:16px 0 0;border-top:1px solid var(--rule)}
+.side-foot{margin-top:auto;padding:16px 0 0}
 .set-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;width:100%;
   font:12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);
   padding:9px 8px;border-radius:8px;transition:background .15s,color .15s}
