@@ -54,15 +54,12 @@ export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
   // One shared scale for the twelve tiles: a tall week in March and a tall week
   // in August must read as the same height, or the comparison is a lie.
   const maxWeek = Math.max(1, ...months.flatMap((x) => [...Array(numWeeks(year, x.m))].map((_, w) => agg(weekPRs(data, year, x.m, w)).total)));
-  const pickedPRs = picked
-    ? prs.filter((p) => p.repository.nameWithOwner === picked).sort((x, y) => +new Date(y.createdAt) - +new Date(x.createdAt))
+  // The list follows its row: collapse the ranking and it goes with it, expand
+  // and it comes back. No second piece of state to keep in step.
+  const pickedShown = shownProj.find((x) => x.repo === picked) ?? null;
+  const pickedPRs = pickedShown
+    ? prs.filter((p) => p.repository.nameWithOwner === pickedShown.repo).sort((x, y) => +new Date(y.createdAt) - +new Date(x.createdAt))
     : [];
-  // Collapsing the ranking must not leave a list open under a row nobody sees.
-  const toggleAll = () => {
-    const next = !allProj;
-    setAllProj(next);
-    if (!next && picked && !projs.slice(0, TOP_PROJECTS).some((x) => x.repo === picked)) setPicked(null);
-  };
   const tiles = months.map((x) => ({
     m: x.m,
     name: mName(x.m, lang),
@@ -143,25 +140,23 @@ export function YearView({ data, year, lang, t, onGo, pending, hide = false }: {
         <div class="card rise" style={{ '--d': '660ms' }}>
           <ProjectRows list={shownProj} repo={picked} lang={lang} t={t} onPick={setPicked} hide={hide} />
         </div>
-        {picked ? (
-          <div class="proj-open rise">
-            <div class="sec"><h2>{t('projectPRs')}</h2><span class="hint">{t('projectPRsN', { n: fmt(pickedPRs.length, lang) })}</span></div>
-            <div class="seg">
-              <button class="pill-x" type="button" title={t('clearFilter')} onClick={() => setPicked(null)}>
-                {repoLabel(short(picked), projs.find((x) => x.repo === picked)?.private, hide, t('privateProject'))} ✕
-              </button>
-            </div>
-            {later ? <div class="empty-msg">{t('readingPRs')}…</div>
-              : pickedPRs.length ? <PRTable rows={pickedPRs} lang={lang} t={t} hide={hide} />
-                : <div class="empty-msg">{t('nothingFilter')}</div>}
-          </div>
-        ) : null}
         {projs.length > TOP_PROJECTS ? (
           <div class="more-row rise" style={{ '--d': '700ms' }}>
-            <button class="more" type="button" onClick={toggleAll}>
+            <button class="more" type="button" onClick={() => setAllProj(!allProj)}>
               {allProj ? t('showTop') : t('showAll', { n: fmt(projs.length, lang) })}
             </button>
           </div>
+        ) : null}
+        {pickedShown ? (
+          <section class="rise">
+            <div class="sec"><h2>{t('projectPRs')}</h2><span class="hint">{t('projectPRsN', { n: fmt(pickedPRs.length, lang) })}</span></div>
+            <div class="seg">
+              <button class="pill-x" type="button" title={t('clearFilter')} onClick={() => setPicked(null)}>
+                {repoLabel(short(pickedShown.repo), pickedShown.private, hide, t('privateProject'))} ✕
+              </button>
+            </div>
+            <PRTable rows={pickedPRs} lang={lang} t={t} hide={hide} empty={later ? `${t('readingPRs')}…` : t('projectNoPRs')} />
+          </section>
         ) : null}
       </section>
       <Rhythm data={data} year={year} lang={lang} t={t} />

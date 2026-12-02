@@ -7,11 +7,13 @@ import type { Lang } from '../../i18n';
 
 /**
  * The pull request list itself: a scrollable region with sticky headers, the
- * same columns in the month and in a project opened from the year.
+ * same columns in the month and in a project opened from the year. It owns the
+ * empty case too, so a view never guesses whether there are rows to show.
  */
-export function PRTable({ rows, lang, t, hide = false }: {
-  rows: PR[]; lang: Lang; t: (k: string, v?: Record<string, string>) => string; hide?: boolean;
+export function PRTable({ rows, lang, t, hide = false, empty }: {
+  rows: PR[]; lang: Lang; t: (k: string, v?: Record<string, string>) => string; hide?: boolean; empty?: string;
 }): JSX.Element {
+  if (!rows.length) return <div class="empty-msg">{empty ?? t('nothingFilter')}</div>;
   return (
     <div class="tblwrap" tabindex={0} role="region" aria-label={t('prsH')}>
       <table>

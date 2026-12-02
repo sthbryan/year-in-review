@@ -108,9 +108,7 @@ export function MonthView({ data, year, month, week, lang, t, onGo, filter, onFi
           })}
           {repo ? <button class="pill-x" title={t('clearFilter')} onClick={() => onRepo(null)}>{repoLabel(short(repo), base.find((p) => p.repository.nameWithOwner === repo)?.repository.isPrivate, hide, t('privateProject'))} ✕</button> : null}
         </div>
-        {shown.length ? (
-          <div class="rise" style={{ '--d': '580ms' }}><PRTable rows={shown} lang={lang} t={t} hide={hide} /></div>
-        ) : <div class="empty-msg">{t('nothingFilter')}</div>}
+        <div class="rise" style={{ '--d': '580ms' }}><PRTable rows={shown} lang={lang} t={t} hide={hide} /></div>
       </section>
       <Footer org={data.org} t={t} />
     </div>
