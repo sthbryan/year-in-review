@@ -1,13 +1,41 @@
 /* Geist, self-hosted. The binary is a single file that runs offline, so the type
-   cannot depend on a network round trip to a font CDN. Two files, both variable:
-   every weight in the app comes from one 28KB and one 22KB woff2, latin only. */
+   cannot depend on a network round trip to a font CDN. Each face is split by
+   script and every file carries a unicode-range, so a page read in Latin never
+   downloads the 25KB of Cyrillic it will not draw.
+
+   Geist has no lowercase Greek: prose takes Inter, already the second face of
+   the stack, and the mono ledger takes Noto Sans Mono, which advances at the
+   same 600/1000 as Geist Mono so a Greek name stays on the rail's grid. Neither
+   has CJK; those names take the platform's own face (named in tokens.css),
+   because a slice that covers arbitrary Chinese, Japanese or Korean names
+   weighs megabytes. */
 @font-face{
   font-family:"Geist";font-style:normal;font-weight:100 900;font-display:swap;
   src:url("/fonts/geist-var.woff2") format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 @font-face{
+  font-family:"Geist";font-style:normal;font-weight:100 900;font-display:swap;
+  src:url("/fonts/geist-intl.woff2") format("woff2");
+  unicode-range:U+100-113,U+116-12B,U+12E-137,U+139-13E,U+141-148,U+14A-14D,U+150-17E,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+1CD-1CE,U+1E4-1E9,U+218-21B,U+237,U+259,U+2B9,U+2C7-2C8,U+2DD,U+300-301,U+303-304,U+308-309,U+323,U+400-45F,U+462-463,U+46A-46B,U+472-475,U+490-493,U+496-497,U+49A-49B,U+4A2-4A3,U+4AE-4B3,U+4B6-4B7,U+4BA-4BB,U+4C0,U+4CF,U+4D8-4D9,U+4E2-4E3,U+4E8-4E9,U+4EE-4EF,U+1E20-1E21,U+1E80-1E85,U+1E9E,U+1EA0-1EF9,U+2020,U+20AA,U+20B1,U+20B4,U+20B9,U+20BD,U+2116,U+A78B-A78C;
+}
+@font-face{
+  font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;
+  src:url("/fonts/inter-greek.woff2") format("woff2");
+  unicode-range:U+374-376,U+37A-37F,U+384-38A,U+38C,U+38E-3A1,U+3A3-3D7,U+3DC-3DD,U+3F0-3F6,U+3F9-3FA,U+3FC-3FF;
+}
+@font-face{
   font-family:"Geist Mono";font-style:normal;font-weight:100 900;font-display:swap;
   src:url("/fonts/geist-mono-var.woff2") format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:"Geist Mono";font-style:normal;font-weight:100 900;font-display:swap;
+  src:url("/fonts/geist-mono-intl.woff2") format("woff2");
+  unicode-range:U+100-113,U+116-12B,U+12E-131,U+134-137,U+139-13E,U+141-148,U+14A-14D,U+150-17E,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+1CD-1CE,U+1E4-1E9,U+218-21B,U+237,U+259,U+2B9,U+2C7-2C8,U+2DD,U+300-301,U+303-304,U+308-309,U+323,U+400-45F,U+462-463,U+46A-46B,U+472-475,U+490-493,U+496-497,U+49A-49B,U+4A2-4A3,U+4AE-4B3,U+4B6-4B7,U+4BA-4BB,U+4C0,U+4CF,U+4D8-4D9,U+4E2-4E3,U+4E8-4E9,U+4EE-4EF,U+1E20-1E21,U+1E80-1E85,U+1E9E,U+1EA0-1EF9,U+2020,U+20AA,U+20B1,U+20B4,U+20B9,U+20BD,U+2116,U+A78B-A78C;
+}
+@font-face{
+  font-family:"Noto Sans Mono";font-style:normal;font-weight:100 900;font-display:swap;
+  src:url("/fonts/noto-mono-greek.woff2") format("woff2");
+  unicode-range:U+370-377,U+37A-37F,U+384-38A,U+38C,U+38E-3A1,U+3A3-3E1,U+3F0-3FF;
 }

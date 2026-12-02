@@ -65,6 +65,12 @@ paint, so a dark reader never sees a white flash.
 - Mono (`Geist Mono` → ui-monospace) for anything the tool reads from an
   identity: org names, logins, row labels, keyboard hints. Uppercase, `0.09em`
   tracking, 11.5–12px — the rail is read at arm's length, not squinted at.
+- Scripts: Geist carries Latin, Latin Extended, Cyrillic and Vietnamese. It has
+  no lowercase Greek, so Greek comes from Inter in prose and from Noto Sans
+  Mono in the ledger, which advances at the same 600/1000 as Geist Mono. CJK
+  takes the platform's own face, since a slice that covers arbitrary names
+  weighs megabytes. Every file carries a `unicode-range`, so a page read in
+  Latin downloads only the two Latin files.
 - Body 15px/1.5; prose 22px; section titles 22px/600; stat numerals
   `clamp(25px, 2.6vw, 34px)`.
 - `font-variant-numeric: tabular-nums` everywhere: numbers must not jump.
