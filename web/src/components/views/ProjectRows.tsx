@@ -1,13 +1,14 @@
 import type { JSX } from 'preact';
 import type { Project } from '../../lib/aggregate';
 import { fmt, fmtK, short } from '../../lib/format';
-import { repoLabel } from '../../lib/privacy';
+import { repoHref, repoLabel } from '../../lib/privacy';
 import type { Lang } from '../../i18n';
 
 /**
  * The project ranking. With `onPick` the rows filter the pull requests below
- * (the month view). Without it the year has no list to filter, so each row is a
- * link to its repository on GitHub: the ranking is also an index of the year.
+ * (the month view). Without it the year has no list to filter, so each public
+ * row is a link to its repository on GitHub: the ranking is also an index of the
+ * year. A private repo whose name is hidden keeps its row but not the link.
  */
 export function ProjectRows({ list, repo, lang, t, onPick, hide = false }: {
   list: Project[]; repo?: string | null; lang: Lang; hide?: boolean;
@@ -34,11 +35,17 @@ export function ProjectRows({ list, repo, lang, t, onPick, hide = false }: {
           </>
         );
         const delay = { '--d': `${i * 30}ms` } as JSX.CSSProperties;
-        return onPick
-          ? <button key={x.repo} class={`proj${repo === x.repo ? ' on' : ''} rise`} style={delay}
-              onClick={() => onPick(repo === x.repo ? null : x.repo)}>{body}</button>
-          : <a key={x.repo} class="proj rise" style={delay} href={`https://github.com/${x.repo}`}
-              target="_blank" rel="noopener">{body}</a>;
+        if (onPick) return (
+          <button key={x.repo} class={`proj${repo === x.repo ? ' on' : ''} rise`} style={delay}
+            onClick={() => onPick(repo === x.repo ? null : x.repo)}>{body}</button>
+        );
+        // The row is still part of the ranking, but with private names hidden
+        // it must not hand out the path the reader asked to keep off screen.
+        const href = repoHref(x.repo, x.private, hide);
+        return href
+          ? <a key={x.repo} class="proj rise" style={delay} href={href}
+              target="_blank" rel="noopener">{body}</a>
+          : <div key={x.repo} class="proj rise" style={delay}>{body}</div>;
       })}
     </div>
   );

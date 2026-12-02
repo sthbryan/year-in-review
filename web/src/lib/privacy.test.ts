@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HIDE_KEY, readHide, repoLabel, writeHide } from './privacy';
+import { HIDE_KEY, readHide, repoHref, repoLabel, writeHide } from './privacy';
 
 const MASK = 'a private project';
 
@@ -12,6 +12,13 @@ describe('privacy', () => {
 
   it('treats an unknown repo as public', () => {
     expect(repoLabel('acme/x', undefined, true, MASK)).toBe('acme/x');
+  });
+
+  it('offers a repository link unless it hides a private name', () => {
+    expect(repoHref('acme/dotfiles', true, true)).toBeNull();
+    expect(repoHref('acme/dotfiles', true, false)).toBe('https://github.com/acme/dotfiles');
+    expect(repoHref('acme/website', false, true)).toBe('https://github.com/acme/website');
+    expect(repoHref('acme/x', undefined, true)).toBe('https://github.com/acme/x');
   });
 
   it('reads the stored flag', () => {
