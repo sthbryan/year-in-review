@@ -70,6 +70,7 @@ describe('summary', () => {
 
   it('states the rhythm facts the page shows', () => {
     expect(md).toContain('## Rhythm');
+    expect(md).toContain('_Days with at least one commit or PR · UTC_');
     expect(md).toContain('- **Longest streak** — 1 day: Jan 5 → Jan 5');
     // The March PR is a day of its own, with no commit of its own.
     expect(md).toContain('- **Active days** — 2, 1% of the year');
@@ -128,11 +129,13 @@ describe('summary', () => {
   });
 
   it('translates its headings', () => {
-    expect(summary(rv, 2025, 'es', (k, v) => {
+    const es = summary(rv, 2025, 'es', (k, v) => {
       let s = (DICT.es as Record<string, string>)[k] ?? k;
       if (v) for (const key in v) s = s.split(`{${key}}`).join(v[key]);
       return s;
-    })).toContain('## Meses');
+    });
+    expect(es).toContain('## Meses');
+    expect(es).toContain('_Días con al menos un commit o un PR · UTC_');
   });
 });
 

@@ -93,6 +93,8 @@ export function summary(rv: Review, year: number, lang: Lang, t: T): string {
     // no weekday to crown.
     const commits = r.byMonth.reduce((s, n) => s + n, 0);
     out.push(`## ${t('rhythm')}`, '');
+    // The file says what a day counts, like the section hint on the page.
+    out.push(`_${t('rhythmHint')}_`, '');
     out.push(`- **${t('longestStreak')}** — ${span}: `
       + `${shortDate(r.longest.from, lang)} → ${shortDate(r.longest.to, lang)}`);
     out.push(`- **${t('activeDays')}** — ${fmt(r.activeDays, lang)}, `
